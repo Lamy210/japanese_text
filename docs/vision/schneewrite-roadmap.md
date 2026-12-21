@@ -1,6 +1,6 @@
 # SchneeWrite Roadmap — 日本語文章のリファクタリングと視覚的静的解析
 
-> **Status**: Phase 0 PoC完了 / Phase 1 (P0) 進行中
+> **Status**: Phase 0 PoC完了 / Phase 1 (P0) 完了（PR #109 マージ済み）
 > **Last Updated**: 2026-12-22
 > **Related**: [Analysis Packs v5 Design](../superpowers/specs/2026-10-23-analysis-packs-nlp-detailed-design-v5.md), [Phase 0 PoC Initiative](../../hindsight/kp-b50979ad8515407da84f9db77c329bf0)
 
@@ -44,15 +44,19 @@ SchneeWriteは、japanese_textに「文章リファクタリング＋視覚的�
 | Vite 8 / WASM統合 | ✅ 完了 | `vite.config.ts` | `vite-plugin-top-level-await`削除、ネイティブサポート切替 |
 | E2E自動検証 | ✅ 完了 | `e2e/schneewrite-poc.spec.ts` | Playwright 6/6パス |
 
-### 🔄 Phase 1 (P0): 「見える化」と「基本リファクタリング」
+### ✅ Phase 1 (P0): 「見える化」と「基本リファクタリング」（完了）
 
-| 優先度 | 機能 | 状態 | 備考 |
-|--------|------|------|------|
-| P0 | 品詞別シンタックスハイライト | 未着手 | Lindera WASM + CM6 decoration |
-| P0 | 日本語・Markdown診断強化 | 進行中 | 既存40+ルールの体系化 |
-| P0 | 冗長表現の強調と短縮候補 | ✅ 一部完了 | Safe Fix限定、Suggestion追加済み |
-| P0 | 文の長さ・複雑性ヒートマップ | ✅ 完了 | Gutter背景色で視覚化 |
-| P0 | Prose Smell診断の体系化 | 未着手 | 既存ルールのSmellカテゴリ再編 |
+| 優先度 | 機能 | 状態 | ファイル | 備考 |
+|--------|------|------|----------|------|
+| P0 | 品詞別シンタックスハイライト | ✅ 完了 | `src/editor/pos-highlight.ts` | Lindera WASM + CM6 Decoration.mark()。9品詞の色分け+アクセシビリティ配慮 |
+| P0 | NLP Controller統合 | ✅ 完了 | `src/state/nlp-controller.ts` | morphTokens signal + 1500msデバウンス + ライセンス同意ゲート |
+| P0 | 冗長表現の強調と短縮候補 | ✅ 完了 | `src/core/rules/fast/redundancy.ts` | 5エントリ追加（fixKind: suggestion）。phase5e安全性原則準拠 |
+| P0 | 文の長さ・複雑性ヒートマップ | ✅ 完了 | `src/editor/complexity-gutter.ts` | Gutter背景色で視覚化。300msデバウンス付きリアクティブ更新 |
+| P0 | 改善ダッシュボード | ✅ 完了 | `src/components/MetricsDashboard.tsx` | 基本統計・複雑度バーチャート・冗長度・暫定リーダビリティスコア |
+| P0 | Prose Smell診断の体系化 | ✅ 完了 | `src/core/rules/smell-mapping.ts` | 12ルール→9 Smellマッピング + DiagnosticsPanelバッジ表示 |
+| P0 | IPADICライセンス承認フロー | ✅ 完了 | `src/components/SettingsDialog.tsx` | Settings UIチェックボックス + app-config-projectionラウンドトリップ |
+| P0 | Vite 8 / WASM統合 | ✅ 完了 | `vite.config.ts` | vite-plugin-top-level-await削除、ネイティブサポート切替 |
+| P0 | E2E自動検証 | ✅ 完了 | `e2e/schneewrite-poc.spec.ts` | Playwright 9/9パス |
 
 ### 📋 Phase 2 (P1): 「改善支援」と「比較」
 
@@ -62,7 +66,7 @@ SchneeWriteは、japanese_textに「文章リファクタリング＋視覚的�
 | P1 | 文章分割・箇条書き化候補 | 長い文の分割Suggestion |
 | P1 | リファクタリング前後の比較表示 | インラインdiff UI |
 | P1 | 複数候補ピッカーUI | Quick Fixの単一候補制限を解除 |
-| P1 | Linderaライセンス承認フロー | Settings UIにIPADIC利用同意チェックボックス追加 |
+| P1 | Linderaライセンス承認フロー | ✅ 完了 | Settings UIにIPADIC利用同意チェックボックス追加（Phase 1 P0で前倒し実装） |
 
 ### 🔮 Phase 3 (P2): 「高度解析」（Optional）
 
