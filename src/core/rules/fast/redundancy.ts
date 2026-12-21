@@ -68,6 +68,36 @@ const ENTRIES: RedundancyEntry[] = [
     message: '「出来ます」はひらがなの「できます」が一般的です。'
   },
   {
+    pattern: /ということになります/g,
+    replacement: 'となります',
+    fixKind: 'suggestion',
+    message: '「ということになります」は「となります」で簡潔に表現できます。'
+  },
+  {
+    pattern: /このような理由から/g,
+    replacement: 'そのため',
+    fixKind: 'suggestion',
+    message: '「このような理由から」は「そのため」で簡潔に表現できます。'
+  },
+  {
+    pattern: /に関する情報/g,
+    replacement: 'の情報',
+    fixKind: 'suggestion',
+    message: '「に関する情報」は「の情報」で簡潔に表現できる場合があります。'
+  },
+  {
+    pattern: /事前にあらかじめ/g,
+    replacement: '事前に',
+    fixKind: 'suggestion',
+    message: '「事前にあらかじめ」は重複表現です。「事前に」で十分です。'
+  },
+  {
+    pattern: /現時点において/g,
+    replacement: '現時点で',
+    fixKind: 'suggestion',
+    message: '「現時点において」は「現時点で」で簡潔に表現できます。'
+  },
+  {
     pattern: /色々/g,
     fixKind: 'none',
     message: '技術文書では「色々」の具体化や言い換えを検討できます。「さまざま」を使う場合も、後続の助詞・品詞を確認してください（直接の置換候補は提示しません）。'

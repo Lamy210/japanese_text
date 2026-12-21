@@ -1,0 +1,73 @@
+/* 複雑性ヒートマップ Gutter */
+.cm-complexity-gutter {
+  width: 6px;
+  min-width: 6px;
+  padding: 0;
+  margin-right: 2px;
+}
+
+.cm-complexity-gutter .cm-gutterElement {
+  width: 100%;
+  padding: 0;
+}
+
+/* レベル別背景色 — ライトテーマ */
+.cm-complexity-simple .cm-gutterElement {
+  background-color: #d4edda; /* 緑 */
+}
+
+.cm-complexity-moderate .cm-gutterElement {
+  background-color: #fff3cd; /* 黄 */
+}
+
+.cm-complexity-complex .cm-gutterElement {
+  background-color: #ffeaa7; /* オレンジ */
+}
+
+.cm-complexity-very-complex .cm-gutterElement {
+  background-color: #f8d7da; /* 赤 */
+}
+
+/* ダークテーマ対応 */
+@media (prefers-color-scheme: dark) {
+  .cm-complexity-simple .cm-gutterElement {
+    background-color: #1b4332;
+  }
+  .cm-complexity-moderate .cm-gutterElement {
+    background-color: #5c4b1e;
+  }
+  .cm-complexity-complex .cm-gutterElement {
+    background-color: #7c4a1e;
+  }
+  .cm-complexity-very-complex .cm-gutterElement {
+    background-color: #6b2020;
+  }
+}
+
+/* アプリのテーマクラスでのダークモード対応 */
+.dark .cm-complexity-simple .cm-gutterElement {
+  background-color: #1b4332;
+}
+.dark .cm-complexity-moderate .cm-gutterElement {
+  background-color: #5c4b1e;
+}
+.dark .cm-complexity-complex .cm-gutterElement {
+  background-color: #7c4a1e;
+}
+.dark .cm-complexity-very-complex .cm-gutterElement {
+  background-color: #6b2020;
+}
+
+/* data-theme属性でのダークモード対応（global.cssと整合） */
+[data-theme='dark'] .cm-complexity-simple .cm-gutterElement {
+  background-color: #1b4332;
+}
+[data-theme='dark'] .cm-complexity-moderate .cm-gutterElement {
+  background-color: #5c4b1e;
+}
+[data-theme='dark'] .cm-complexity-complex .cm-gutterElement {
+  background-color: #7c4a1e;
+}
+[data-theme='dark'] .cm-complexity-very-complex .cm-gutterElement {
+  background-color: #6b2020;
+}

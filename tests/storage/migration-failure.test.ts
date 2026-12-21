@@ -62,7 +62,7 @@ async function createFailureInjectionDatabase(factory: IDBFactory): Promise<IDBD
   })
 
   const config = createDefaultConfig()
-  config.privacy = { autoSave: true, privacyMode: false }
+  config.privacy = { autoSave: true, privacyMode: false, ipadicLicenseAccepted: false }
   const tx = db.transaction(
     [STORE_WORKSPACES, LEGACY_SETTINGS_STORE, LEGACY_DOCUMENTS_STORE],
     'readwrite'

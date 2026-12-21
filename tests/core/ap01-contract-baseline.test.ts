@@ -46,27 +46,27 @@ describe('AP-01: privacy mode projection contract', () => {
   test('normal config changes cannot silently persist a private workspace', () => {
     const state = createDefaultWorkspaceState(100)
     const config = composeAppConfig(state)
-    expect(config.privacy).toEqual({ autoSave: false, privacyMode: true })
-    config.privacy = { autoSave: true, privacyMode: false }
+    expect(config.privacy).toEqual({ autoSave: false, privacyMode: true, ipadicLicenseAccepted: false })
+    config.privacy = { autoSave: true, privacyMode: false, ipadicLicenseAccepted: false }
     const next = splitAppConfigPreservingStorageMode(config, state, 200)
     expect(next.workspace.storageMode).toBe('private-session')
-    expect(composeAppConfig(next).privacy).toEqual({ autoSave: false, privacyMode: true })
+    expect(composeAppConfig(next).privacy).toEqual({ autoSave: false, privacyMode: true, ipadicLicenseAccepted: false })
   })
 
   test('normal config changes cannot silently turn off an explicit local-library mode', () => {
     const state = createDefaultWorkspaceState(100)
     state.workspace.storageMode = 'local-library'
     const config = composeAppConfig(state)
-    config.privacy = { autoSave: false, privacyMode: true }
+    config.privacy = { autoSave: false, privacyMode: true, ipadicLicenseAccepted: false }
     const next = splitAppConfigPreservingStorageMode(config, state, 200)
     expect(next.workspace.storageMode).toBe('local-library')
-    expect(composeAppConfig(next).privacy).toEqual({ autoSave: true, privacyMode: false })
+    expect(composeAppConfig(next).privacy).toEqual({ autoSave: true, privacyMode: false, ipadicLicenseAccepted: false })
   })
 
   test('only the legacy migration projection interprets old privacy flags as storage intent', () => {
     const state = createDefaultWorkspaceState(100)
     const config = composeAppConfig(state)
-    config.privacy = { autoSave: true, privacyMode: false }
+    config.privacy = { autoSave: true, privacyMode: false, ipadicLicenseAccepted: false }
     const migrated = splitAppConfigForMigration(config, state, 200)
     expect(migrated.workspace.storageMode).toBe('local-library')
     expect(migrated.preferences.defaultStorageMode).toBe('local-library')

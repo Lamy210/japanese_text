@@ -152,7 +152,7 @@ describe('WorkspaceService active selection', () => {
       createdAt: 500
     })
     expect(active.profile.id).toBe(DEFAULT_PROFILE_ID)
-    expect(active.config.privacy).toEqual({ autoSave: false, privacyMode: true })
+    expect(active.config.privacy).toEqual({ autoSave: false, privacyMode: true, ipadicLicenseAccepted: false })
     await expect(memory.repositories.selection.getActiveWorkspaceId()).resolves.toBe(DEFAULT_WORKSPACE_ID)
   })
 

@@ -49,6 +49,26 @@ describe('review-only Japanese wording must not offer syntactically unsafe direc
     expect(diagnostics[0]?.source).toBe('core')
   })
 
+  test('detects low-risk suggestion entries without auto-applying them', () => {
+    const suggestions = [
+      ['これは問題ということになります。', 'ということになります', 'となります'],
+      ['このような理由から中止した。', 'このような理由から', 'そのため'],
+      ['APIに関する情報を確認する。', 'に関する情報', 'の情報'],
+      ['事前にあらかじめ準備する。', '事前にあらかじめ', '事前に'],
+      ['現時点において未定です。', '現時点において', '現時点で']
+    ] as const
+    for (const [text, fragment, replacement] of suggestions) {
+      const diagnostics = check(text)
+      const matched = diagnostics.filter(d => text.slice(d.start, d.end) === fragment)
+      expect(matched.length).toBeGreaterThanOrEqual(1)
+      expect(matched[0]?.fixKind).toBe('suggestion')
+      expect(matched[0]?.replacement).toBe(replacement)
+      // suggestion は collectSafeFixes の対象外なので Format Document では自動適用されない
+      expect(collectSafeFixes(diagnostics)).toEqual([])
+      expect(formatDocument(text, diagnostics).text).toBe(text)
+    }
+  })
+
   test('does not offer a replacement for masked code examples', () => {
     expect(check('`色々`')).toEqual([])
     expect(check('```text\n休ませていただきます。\n```')).toEqual([])

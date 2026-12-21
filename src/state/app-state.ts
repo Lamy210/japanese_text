@@ -7,6 +7,7 @@
 import { createMemo, createSignal, createRoot } from 'solid-js'
 import { createStore } from 'solid-js/store'
 import type { Diagnostic, DocumentType, RuleError, RuleTier } from '../core/types'
+import { splitSentences, isSubstantiveSentence } from '../core/text/segmenter'
 import {
   type AppConfig,
   type NgWordEntry,
@@ -18,10 +19,12 @@ import { createDefaultConfig, validateAppConfig } from '../core/config/validate'
 import { getPreset } from '../core/config/presets'
 import type { DocumentSnapshot } from '../core/workspace/types'
 import type { DocumentSummary } from '../document/types'
+import type { MorphToken } from '../core/nlp/types'
 import type { SnapshotSummary } from '../history/types'
 import type { WorkspaceSummary } from '../workspace/workspace-service'
 import type { StorageCapability } from '../workspace/storage-capability'
 import { WELCOME_DOCUMENT } from './welcome-document'
+import { scheduleNlpAnalysis } from './nlp-controller'
 import {
   MAX_IGNORED_PER_DOCUMENT,
   createIgnoredDiagnostic,
@@ -132,9 +135,23 @@ const derived = createRoot(() => {
     }
   })
 
-  return { allDiagnostics, diagnostics, filteredDiagnostics, diagnosticCounts, activeRuleErrors, lastTimings }
+  const documentMetrics = createMemo(() => {
+    const text = documentText()
+    if (!text) return { charCount: 0, lineCount: 0, sentenceCount: 0, paragraphCount: 0 }
+    const lines = text.split('\n')
+    const sentences = splitSentences(text).filter(s => isSubstantiveSentence(s.text))
+    const paragraphs = lines.filter(l => l.trim().length > 0 && !/^\s*#{1,6}\s/.test(l) && !/^\s*[-*+]/.test(l))
+    return {
+      charCount: text.length,
+      lineCount: lines.length,
+      sentenceCount: sentences.length,
+      paragraphCount: Math.max(1, paragraphs.length)
+    }
+  })
+
+  return { allDiagnostics, diagnostics, filteredDiagnostics, diagnosticCounts, activeRuleErrors, lastTimings, documentMetrics }
 })
-const { allDiagnostics, diagnostics, filteredDiagnostics, diagnosticCounts, activeRuleErrors, lastTimings } = derived
+const { allDiagnostics, diagnostics, filteredDiagnostics, diagnosticCounts, activeRuleErrors, lastTimings, documentMetrics } = derived
 
 const [config, setConfigState] = createStore<AppConfig>(createDefaultConfig())
 const [configLoaded, setConfigLoaded] = createSignal(false)
@@ -148,6 +165,9 @@ const [workspaceReady, setWorkspaceReady] = createSignal(false)
 const [workspaceManagerOpen, setWorkspaceManagerOpen] = createSignal(false)
 const [workspaceMutationPending, setWorkspaceMutationPending] = createSignal(false)
 const [storageCapability, setStorageCapability] = createSignal<StorageCapability | undefined>(undefined)
+
+const [morphTokens, setMorphTokens] = createSignal<readonly MorphToken[]>([])
+const [nlpStatus, setNlpStatus] = createSignal<'idle' | 'analyzing' | 'ready' | 'error'>('idle')
 
 const [analysisStatus, setAnalysisStatus] = createSignal<AnalysisStatus>('idle')
 const [workerStatus, setWorkerStatus] = createSignal<WorkerStatus>('starting')
@@ -191,6 +211,7 @@ export const appState = {
   onDocumentEdited: (text: string): void => {
     setDocumentText(text)
     setRevision((r) => r + 1)
+    scheduleNlpAnalysis()
   },
   /** Reject in-flight lint results computed under the previous RuleProfile. */
   invalidateAnalysisForConfigChange: (): void => {
@@ -392,6 +413,11 @@ export const appState = {
   storageCapability,
   setStorageCapability,
 
+  morphTokens,
+  setMorphTokens,
+  nlpStatus,
+  setNlpStatus,
+
   analysisStatus,
   setAnalysisStatus,
   workerStatus,
@@ -411,7 +437,9 @@ export const appState = {
   setSettingsTab,
 
   toasts,
-  pushToast
+  pushToast,
+
+  documentMetrics
 }
 
 function unwrap(store: AppConfig): AppConfig {

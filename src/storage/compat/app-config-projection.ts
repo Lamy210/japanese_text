@@ -6,13 +6,18 @@ export interface ProjectedStorageState {
   preferences: GlobalPreferences
   workspace: Workspace
   profile: RuleProfile
+  /** Preserved across compose/split round-trips; not derived from storage mode. */
+  ipadicLicenseAccepted?: boolean
 }
 
-function compatibilityPrivacy(workspace: Workspace): AppConfig['privacy'] {
+function compatibilityPrivacy(
+  workspace: Workspace,
+  ipadicLicenseAccepted: boolean
+): AppConfig['privacy'] {
   if (workspace.storageMode === 'local-library') {
-    return { autoSave: true, privacyMode: false }
+    return { autoSave: true, privacyMode: false, ipadicLicenseAccepted }
   }
-  return { autoSave: false, privacyMode: true }
+  return { autoSave: false, privacyMode: true, ipadicLicenseAccepted }
 }
 
 function storageModeFromConfig(config: AppConfig): 'private-session' | 'local-library' {
@@ -31,7 +36,7 @@ export function composeAppConfig(state: ProjectedStorageState): AppConfig {
     citation: structuredClone(state.profile.citation),
     formatter: structuredClone(state.profile.formatter),
     editor: structuredClone(state.preferences.editor),
-    privacy: compatibilityPrivacy(state.workspace),
+    privacy: compatibilityPrivacy(state.workspace, state.ipadicLicenseAccepted ?? false),
     theme: state.preferences.theme
   }
 }
@@ -70,7 +75,8 @@ function splitCommon(
       customRules: structuredClone(current.profile.customRules),
       createdAt: current.profile.createdAt,
       updatedAt: now
-    }
+    },
+    ipadicLicenseAccepted: config.privacy.ipadicLicenseAccepted
   }
 }
 

@@ -23,7 +23,7 @@ describe('AP-03b legacy JSON import preserves active Analysis settings', () => {
       preset: 'technical',
       rules: { 'wording/common-typo': { enabled: false, severity: 'error' } },
       terminology: [{ id: 't', preferred: '検証', rejected: ['試験'] }],
-      privacy: { autoSave: true, privacyMode: false }
+      privacy: { autoSave: true, privacyMode: false, ipadicLicenseAccepted: false }
     }
     const result = prepareConfigImport(raw, current)
     expect(result.schemaVersion).toBe(2)
@@ -31,7 +31,7 @@ describe('AP-03b legacy JSON import preserves active Analysis settings', () => {
     expect(result.analysis).not.toBe(current.analysis)
     expect(result.rules['wording/common-typo']).toMatchObject({ enabled: false, severity: 'error' })
     expect(result.terminology[0]).toMatchObject({ preferred: '検証' })
-    expect(result.privacy).toEqual({ autoSave: false, privacyMode: true })
+    expect(result.privacy).toEqual({ autoSave: false, privacyMode: true, ipadicLicenseAccepted: false })
     expect(current).toEqual(snapshot)
     expect(raw.schemaVersion).toBe(1)
   })
@@ -53,7 +53,7 @@ describe('AP-03b legacy JSON import preserves active Analysis settings', () => {
         ...initial.analysis,
         packs: { ...initial.analysis.packs, dictionary: true, style: false }
       },
-      privacy: { autoSave: true, privacyMode: false }
+      privacy: { autoSave: true, privacyMode: false, ipadicLicenseAccepted: false }
     }
     const result = prepareConfigImport(JSON.parse(JSON.stringify(incoming)), current)
     expect(result.analysis.packs.dictionary).toBe(true)
@@ -78,7 +78,7 @@ describe('AP-03b legacy JSON import preserves active Analysis settings', () => {
     const raw = {
       schemaVersion: 1,
       analysis: { packs: { dictionary: true }, arbitrary: 'malicious' },
-      privacy: { autoSave: true, privacyMode: false }
+      privacy: { autoSave: true, privacyMode: false, ipadicLicenseAccepted: false }
     }
     const result = prepareConfigImport(raw, current)
     expect(result.analysis).toEqual(current.analysis)

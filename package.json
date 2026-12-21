@@ -32,12 +32,15 @@
     "@textlint/textlint-plugin-text": "^15.8.0",
     "assert": "^2.1.0",
     "codemirror": "^6.0.2",
+    "lindera-wasm": "^7.4.2",
     "solid-js": "^1.9.17",
     "textlint-rule-no-hankaku-kana": "^2.0.1",
     "textlint-rule-no-nfd": "^2.0.2",
-    "textlint-rule-sentence-length": "^5.2.1"
+    "textlint-rule-sentence-length": "^5.2.1",
+    "vite-plugin-wasm": "^3.6.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "fake-indexeddb": "6.2.5",
     "typescript": "^7.0.2",
     "vite": "^8.3.4",

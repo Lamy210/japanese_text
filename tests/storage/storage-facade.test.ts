@@ -146,7 +146,7 @@ describe('legacy-compatible storage facade', () => {
     const facade = await loadFacade(new IDBFactory())
 
     await expect(facade.loadConfig()).resolves.toMatchObject({
-      privacy: { autoSave: false, privacyMode: true },
+      privacy: { autoSave: false, privacyMode: true, ipadicLicenseAccepted: false },
       preset: 'general'
     })
   })
@@ -156,7 +156,7 @@ describe('legacy-compatible storage facade', () => {
     const config = createDefaultConfig()
     config.theme = 'dark'
     config.editor.fontSize = 19
-    config.privacy = { autoSave: true, privacyMode: false }
+    config.privacy = { autoSave: true, privacyMode: false, ipadicLicenseAccepted: false }
     config.ngWords = [{ id: 'ng-1', word: '禁止', severity: 'error' }]
 
     await facade.saveConfig(config)
@@ -165,7 +165,7 @@ describe('legacy-compatible storage facade', () => {
       theme: 'dark',
       editor: { fontSize: 19 },
       ngWords: [{ id: 'ng-1', word: '禁止', severity: 'error' }],
-      privacy: { autoSave: false, privacyMode: true }
+      privacy: { autoSave: false, privacyMode: true, ipadicLicenseAccepted: false }
     })
   })
 
@@ -209,7 +209,7 @@ describe('legacy-compatible storage facade', () => {
   it('restores a migrated local-library recent document', async () => {
     const factory = new IDBFactory()
     const config = createDefaultConfig()
-    config.privacy = { autoSave: true, privacyMode: false }
+    config.privacy = { autoSave: true, privacyMode: false, ipadicLicenseAccepted: false }
     const document = { name: 'legacy.md', content: 'legacy body', docType: 'markdown' as const, updatedAt: 123 }
     await createLegacyDatabase(factory, config, document)
     const facade = await loadFacade(factory)
@@ -220,7 +220,7 @@ describe('legacy-compatible storage facade', () => {
   it('does not restore a stale legacy body for a migrated private user', async () => {
     const factory = new IDBFactory()
     const config = createDefaultConfig()
-    config.privacy = { autoSave: false, privacyMode: true }
+    config.privacy = { autoSave: false, privacyMode: true, ipadicLicenseAccepted: false }
     await createLegacyDatabase(factory, config, {
       name: 'secret.md', content: 'stale secret', docType: 'markdown', updatedAt: 123
     })
@@ -232,7 +232,7 @@ describe('legacy-compatible storage facade', () => {
   it('explicit deletion removes v2 body and legacy recent body without dropping the legacy store', async () => {
     const factory = new IDBFactory()
     const config = createDefaultConfig()
-    config.privacy = { autoSave: true, privacyMode: false }
+    config.privacy = { autoSave: true, privacyMode: false, ipadicLicenseAccepted: false }
     const document = { name: 'legacy.md', content: 'legacy body', docType: 'markdown' as const, updatedAt: 123 }
     await createLegacyDatabase(factory, config, document)
     const facade = await loadFacade(factory)
@@ -279,7 +279,7 @@ describe('legacy-compatible storage facade', () => {
     const facade = await loadFacade(failingFactory)
 
     await expect(facade.loadConfig()).resolves.toMatchObject({
-      privacy: { autoSave: false, privacyMode: true }
+      privacy: { autoSave: false, privacyMode: true, ipadicLicenseAccepted: false }
     })
   })
 })

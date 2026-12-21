@@ -236,6 +236,9 @@ export function validateAppConfig(input: unknown): AppConfig {
     if (!isRecord(input.privacy)) throw new ConfigValidationError('privacyはオブジェクトである必要があります。')
     if (input.privacy.autoSave !== undefined) config.privacy.autoSave = Boolean(input.privacy.autoSave)
     if (input.privacy.privacyMode !== undefined) config.privacy.privacyMode = Boolean(input.privacy.privacyMode)
+    if (input.privacy.ipadicLicenseAccepted !== undefined) {
+      config.privacy.ipadicLicenseAccepted = Boolean(input.privacy.ipadicLicenseAccepted)
+    }
   }
 
   // --- theme ---

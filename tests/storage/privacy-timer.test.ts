@@ -16,7 +16,7 @@ describe('legacy privacy settings compatibility', () => {
     const before = JSON.parse(JSON.stringify(appState.config.privacy)) as { autoSave: boolean; privacyMode: boolean }
 
     appState.updateConfig((draft) => {
-      draft.privacy = { autoSave: true, privacyMode: false }
+      draft.privacy = { autoSave: true, privacyMode: false, ipadicLicenseAccepted: false }
     })
     actions.onPrivacyModeChanged(false)
 

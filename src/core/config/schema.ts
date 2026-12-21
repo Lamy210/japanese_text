@@ -58,6 +58,8 @@ export interface PrivacyPolicy {
   autoSave: boolean
   /** プライバシーモード (本文をIndexedDBへ保存しない、設定のみ保存) — §28 */
   privacyMode: boolean
+  /** Lindera IPADIC辞書の利用に同意済みか (OPFSへの辞書インストールを許可) */
+  ipadicLicenseAccepted: boolean
 }
 
 export interface AppConfig {
@@ -96,7 +98,8 @@ export const DEFAULT_EDITOR: EditorPreferences = {
 /** 新規ユーザーは本文を永続化しない Private Session から開始する。 */
 export const DEFAULT_PRIVACY: PrivacyPolicy = {
   autoSave: false,
-  privacyMode: true
+  privacyMode: true,
+  ipadicLicenseAccepted: false
 }
 
 /** 内蔵デフォルト用語集 (Technical Writing 向けの標準的な表記統一) */

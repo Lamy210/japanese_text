@@ -498,6 +498,41 @@
     border-color: var(--accent);
   }
 
+  /* Prose Smell バッジ */
+  .smell-badge {
+    display: inline-block;
+    font-size: 10px;
+    line-height: 1;
+    padding: 2px 5px;
+    border-radius: 3px;
+    background: var(--bg-subtle);
+    color: var(--fg-muted);
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+
+  /* Smell種別ごとのアクセント色（ライトテーマ） */
+  .smell-long-sentence { background: #fff3cd; color: #856404; }
+  .smell-dense-paragraph { background: #ffeaa7; color: #7c4a1e; }
+  .smell-redundant-expression { background: #e8f0fe; color: #1c5fb8; }
+  .smell-nested-clause { background: #f8d7da; color: #721c24; }
+  .smell-duplicated-statement { background: #e2f3ec; color: #1a7f5a; }
+  .smell-mixed-terminology { background: #fce4ec; color: #880e4f; }
+  .smell-mixed-tone { background: #f3e5f5; color: #6a1b9a; }
+  .smell-nominalized-action { background: #e0f2f1; color: #00695c; }
+  .smell-double-honorific { background: #fff8e1; color: #ff6f00; }
+
+  /* ダークテーマ対応 */
+  [data-theme='dark'] .smell-long-sentence { background: #5c4b1e; color: #e3b341; }
+  [data-theme='dark'] .smell-dense-paragraph { background: #7c4a1e; color: #ffa726; }
+  [data-theme='dark'] .smell-redundant-expression { background: #1b2f47; color: #79b8ff; }
+  [data-theme='dark'] .smell-nested-clause { background: #6b2020; color: #ff7b72; }
+  [data-theme='dark'] .smell-duplicated-statement { background: #1d3a30; color: #3ecf8e; }
+  [data-theme='dark'] .smell-mixed-terminology { background: #4a1942; color: #f48fb1; }
+  [data-theme='dark'] .smell-mixed-tone { background: #3c1f5c; color: #ce93d8; }
+  [data-theme='dark'] .smell-nominalized-action { background: #1b4332; color: #80cbc4; }
+  [data-theme='dark'] .smell-double-honorific { background: #5c4b1e; color: #ffb74d; }
+
   .diagnostic-fix-preview {
     display: flex;
     align-items: center;

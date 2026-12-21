@@ -85,11 +85,11 @@ describe('AP-03b AppConfig v2 import/export and migration', () => {
     const config = composeAppConfig(state)
     const changed = { ...config, analysis: {
       ...config.analysis, packs: { ...config.analysis.packs, dictionary: false }
-    }, privacy: { autoSave: true, privacyMode: false } }
+    }, privacy: { autoSave: true, privacyMode: false, ipadicLicenseAccepted: false } }
     const next = splitAppConfigPreservingStorageMode(changed, state, 2)
     expect(next.workspace.storageMode).toBe('private-session')
     expect(next.profile.analysis?.packs.dictionary).toBe(false)
-    expect(composeAppConfig(next).privacy).toEqual({ autoSave: false, privacyMode: true })
+    expect(composeAppConfig(next).privacy).toEqual({ autoSave: false, privacyMode: true, ipadicLicenseAccepted: false })
     expect(composeAppConfig(next).analysis).toEqual(validateAppConfig(changed).analysis)
     expect(state.profile.analysis).toBeUndefined()
   })

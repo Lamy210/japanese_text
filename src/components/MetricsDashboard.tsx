@@ -1,0 +1,200 @@
+/**
+ * MetricsDashboard — 文章改善ダッシュボード
+ *
+ * エディタ右側に表示される改善メトリクスパネル。
+ * 基本統計・複雑度・冗長度・全体評価をリアクティブに表示する。
+ */
+
+import { createMemo, createSignal, onCleanup } from 'solid-js'
+import { appState } from '../state/app-state'
+import { scoreSentenceComplexity } from '../core/metrics/sentence-complexity'
+import '../styles/metrics-dashboard.css'
+
+export function MetricsDashboard() {
+  // デバウンス付き複雑度計算
+  const [complexityResult, setComplexityResult] = createSignal<ReturnType<typeof scoreSentenceComplexity>>([])
+  let debounceTimer: ReturnType<typeof setTimeout> | undefined
+
+  const scheduleComplexityUpdate = (text: string) => {
+    if (debounceTimer !== undefined) clearTimeout(debounceTimer)
+    debounceTimer = setTimeout(() => {
+      setComplexityResult(scoreSentenceComplexity(text))
+    }, 500)
+  }
+
+  // documentText の変更を検知してデバウンス更新
+  const textTracker = createMemo(() => {
+    const text = appState.documentText()
+    scheduleComplexityUpdate(text)
+    return text
+  })
+
+  onCleanup(() => {
+    if (debounceTimer !== undefined) clearTimeout(debounceTimer)
+  })
+
+  // 基本統計
+  const basicStats = () => appState.documentMetrics()
+
+  // 複雑度集計
+  const complexitySummary = createMemo(() => {
+    const results = complexityResult()
+    if (results.length === 0) {
+      return {
+        avgScore: 0,
+        maxScore: 0,
+        counts: { simple: 0, moderate: 0, complex: 0, 'very-complex': 0 },
+        total: 0,
+      }
+    }
+    let sum = 0
+    let max = 0
+    const counts = { simple: 0, moderate: 0, complex: 0, 'very-complex': 0 }
+    for (const r of results) {
+      sum += r.score
+      if (r.score > max) max = r.score
+      counts[r.level]++
+    }
+    return {
+      avgScore: sum / results.length,
+      maxScore: max,
+      counts,
+      total: results.length,
+    }
+  })
+
+  // 冗長度
+  const redundancyStats = createMemo(() => {
+    const counts = appState.diagnosticCounts()
+    const diags = appState.diagnostics()
+    // 冗長表現関連の診断をフィルタ（ruleId に redundancy/wording が含まれるもの）
+    const redundancyDiags = diags.filter(
+      (d) => d.ruleId.includes('redundancy') || d.ruleId.includes('wording')
+    )
+    const fixable = redundancyDiags.filter(
+      (d) => d.fixKind !== 'none' && d.replacement !== undefined
+    ).length
+    return {
+      redundancyCount: redundancyDiags.length,
+      fixableCount: fixable,
+      suggestionCount: counts.fixable,
+    }
+  })
+
+  // 全体評価（暫定: 平均複雑度スコアの逆数ベース 0-100）
+  const overallReadability = createMemo(() => {
+    const avg = complexitySummary().avgScore
+    if (avg === 0) return 100
+    // スコア10で0点、スコア0で100点の線形補間
+    return Math.max(0, Math.round((1 - avg / 10) * 100))
+  })
+
+  // バーチャート用パーセント
+  const barPercents = createMemo(() => {
+    const s = complexitySummary()
+    const total = s.total || 1
+    return {
+      simple: (s.counts.simple / total) * 100,
+      moderate: (s.counts.moderate / total) * 100,
+      complex: (s.counts.complex / total) * 100,
+      veryComplex: (s.counts['very-complex'] / total) * 100,
+    }
+  })
+
+  // textTracker を参照して memo の依存関係を確立
+  void textTracker()
+
+  return (
+    <aside class="metrics-dashboard" aria-label="文章改善ダッシュボード">
+      <div class="panel-header">
+        <h2 class="panel-title">改善メトリクス</h2>
+      </div>
+
+      {/* 基本統計 */}
+      <section class="metrics-section">
+        <h3>基本統計</h3>
+        <dl class="metrics-grid">
+          <div class="metric-item">
+            <dt>文字数</dt>
+            <dd>{basicStats().charCount.toLocaleString('ja-JP')}</dd>
+          </div>
+          <div class="metric-item">
+            <dt>行数</dt>
+            <dd>{basicStats().lineCount.toLocaleString('ja-JP')}</dd>
+          </div>
+          <div class="metric-item">
+            <dt>文数</dt>
+            <dd>{basicStats().sentenceCount.toLocaleString('ja-JP')}</dd>
+          </div>
+          <div class="metric-item">
+            <dt>段落数</dt>
+            <dd>{basicStats().paragraphCount.toLocaleString('ja-JP')}</dd>
+          </div>
+        </dl>
+      </section>
+
+      {/* 複雑度 */}
+      <section class="metrics-section">
+        <h3>複雑度</h3>
+        <div class="complexity-bars">
+          <div class="bar simple" style={{ width: `${barPercents().simple}%` }} />
+          <div class="bar moderate" style={{ width: `${barPercents().moderate}%` }} />
+          <div class="bar complex" style={{ width: `${barPercents().complex}%` }} />
+          <div class="bar very-complex" style={{ width: `${barPercents().veryComplex}%` }} />
+        </div>
+        <p class="metrics-detail">
+          平均: {complexitySummary().avgScore.toFixed(1)} / 最大: {complexitySummary().maxScore.toFixed(1)}
+        </p>
+        <dl class="metrics-grid" style={{ 'margin-top': '8px' }}>
+          <div class="metric-item">
+            <dt>Simple</dt>
+            <dd>{complexitySummary().counts.simple}</dd>
+          </div>
+          <div class="metric-item">
+            <dt>Moderate</dt>
+            <dd>{complexitySummary().counts.moderate}</dd>
+          </div>
+          <div class="metric-item">
+            <dt>Complex</dt>
+            <dd>{complexitySummary().counts.complex}</dd>
+          </div>
+          <div class="metric-item">
+            <dt>Very Complex</dt>
+            <dd>{complexitySummary().counts['very-complex']}</dd>
+          </div>
+        </dl>
+      </section>
+
+      {/* 冗長度 */}
+      <section class="metrics-section">
+        <h3>冗長度</h3>
+        <dl class="metrics-grid">
+          <div class="metric-item">
+            <dt>冗長表現</dt>
+            <dd>{redundancyStats().redundancyCount}</dd>
+          </div>
+          <div class="metric-item">
+            <dt>修正可能</dt>
+            <dd>{redundancyStats().fixableCount}</dd>
+          </div>
+          <div class="metric-item">
+            <dt>Suggestion</dt>
+            <dd>{redundancyStats().suggestionCount}</dd>
+          </div>
+        </dl>
+      </section>
+
+      {/* 全体評価 */}
+      <section class="metrics-section">
+        <h3>全体評価</h3>
+        <dl class="metrics-grid">
+          <div class="metric-item">
+            <dt>リーダビリティ</dt>
+            <dd>{overallReadability()}</dd>
+          </div>
+        </dl>
+        <p class="metrics-detail">平均複雑度の逆数ベース（暫定）</p>
+      </section>
+    </aside>
+  )
+}

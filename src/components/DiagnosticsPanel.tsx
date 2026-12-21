@@ -13,6 +13,7 @@ import type { Diagnostic } from '../core/types'
 import { appState } from '../state/app-state'
 import { allowDiagnosticSpelling, ignoreDiagnosticForDocument, restoreDocumentDiagnostic, jumpToDiagnostic, quickFix } from '../state/actions'
 import { createIgnoredDiagnostic } from '../state/ignored-diagnostics'
+import { getProseSmellForRule, PROSE_SMELL_META } from '../core/rules/smell-mapping'
 
 const SEVERITY_META: Record<string, { icon: string; label: string }> = {
   error: { icon: '✕', label: 'Error' },
@@ -109,6 +110,11 @@ export function DiagnosticsPanel() {
                     </Show>
                     <Show when={d.fixKind !== 'none' && d.replacement !== undefined}>
                       <span class={`fix-badge fix-${d.fixKind}`}>{FIX_LABEL[d.fixKind]}</span>
+                    </Show>
+                    <Show when={getProseSmellForRule(d.ruleId) !== undefined}>
+                      <span class={`smell-badge smell-${getProseSmellForRule(d.ruleId)}`} title={PROSE_SMELL_META[getProseSmellForRule(d.ruleId)!].description}>
+                        {PROSE_SMELL_META[getProseSmellForRule(d.ruleId)!].label}
+                      </span>
                     </Show>
                   </p>
                   <Show when={d.replacement !== undefined && d.fixKind !== 'none'}>
