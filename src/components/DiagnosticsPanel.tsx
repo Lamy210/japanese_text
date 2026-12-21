@@ -8,7 +8,7 @@
  * - ルール実行エラー (§41) も表示
  */
 
-import { For, Show, createMemo } from 'solid-js'
+import { For, Show, createMemo, createSignal } from 'solid-js'
 import type { Diagnostic } from '../core/types'
 import { appState } from '../state/app-state'
 import { allowDiagnosticSpelling, ignoreDiagnosticForDocument, restoreDocumentDiagnostic, jumpToDiagnostic, quickFix } from '../state/actions'
@@ -117,24 +117,8 @@ export function DiagnosticsPanel() {
                       </span>
                     </Show>
                   </p>
-                  <Show when={d.replacement !== undefined && d.fixKind !== 'none'}>
-                    <div class="diagnostic-fix-preview">
-                      <span class="fix-arrow" aria-label="修正候補">
-                        →
-                      </span>
-                      <code class="fix-replacement">{d.replacement === '' ? '(削除)' : d.replacement}</code>
-                      <button
-                        type="button"
-                        class="btn btn-small btn-fix"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          quickFix(d)
-                        }}
-                        title="この修正を適用"
-                      >
-                        修正
-                      </button>
-                    </div>
+                  <Show when={(d.replacement !== undefined || (d.alternatives !== undefined && d.alternatives.length > 0)) && d.fixKind !== 'none'}>
+                    <AlternativePicker diagnostic={d} />
                   </Show>
                   <Show when={appState.activeDocumentId() !== undefined &&
                     createIgnoredDiagnostic(d, appState.documentText()) !== null}>
@@ -200,5 +184,67 @@ export function DiagnosticsPanel() {
         </section>
       </Show>
     </aside>
+  )
+}
+
+/** alternatives がある場合はピッカーUIを表示、なければ単一候補のFixボタンを表示 */
+function AlternativePicker(props: { diagnostic: Diagnostic }) {
+  const d = props.diagnostic
+  const hasAlternatives = d.alternatives !== undefined && d.alternatives.length > 0
+  const candidates = (): string[] => {
+    if (hasAlternatives) return [...d.alternatives!]
+    if (d.replacement !== undefined) return [d.replacement]
+    return []
+  }
+  const [selectedIndex, setSelectedIndex] = createSignal(0)
+
+  return (
+    <div class="diagnostic-fix-preview">
+      <span class="fix-arrow" aria-label="修正候補">→</span>
+      <Show
+        when={hasAlternatives && candidates().length > 1}
+        fallback={
+          <>
+            <code class="fix-replacement">{candidates()[0] === '' ? '(削除)' : candidates()[0]}</code>
+            <button
+              type="button"
+              class="btn btn-small btn-fix"
+              onClick={(e) => {
+                e.stopPropagation()
+                quickFix(d)
+              }}
+              title="この修正を適用"
+            >
+              修正
+            </button>
+          </>
+        }
+      >
+        <select
+          class="fix-alternative-select"
+          value={selectedIndex()}
+          onChange={(e) => setSelectedIndex(Number(e.currentTarget.value))}
+          onClick={(e) => e.stopPropagation()}
+          aria-label="修正候補を選択"
+        >
+          <For each={candidates()}>
+            {(candidate, i) => (
+              <option value={i()}>{candidate === '' ? '(削除)' : candidate}</option>
+            )}
+          </For>
+        </select>
+        <button
+          type="button"
+          class="btn btn-small btn-fix"
+          onClick={(e) => {
+            e.stopPropagation()
+            quickFix(d, selectedIndex())
+          }}
+          title="選択した修正を適用"
+        >
+          修正
+        </button>
+      </Show>
+    </div>
   )
 }

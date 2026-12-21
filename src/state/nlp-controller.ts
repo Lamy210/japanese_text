@@ -7,6 +7,8 @@
 
 import { NlpWorkerClient } from '../core/nlp/worker-client'
 import type { NlpSnapshotIdentity } from '../core/nlp/session-coordinator'
+import { findParaphraseCandidates, SIMPLE_PPDB_RULE_ID } from '../core/nlp/simple-ppdb-provider'
+import type { Diagnostic } from '../core/types'
 import { appState } from './app-state'
 
 const NLP_DEBOUNCE_MS = 1500
@@ -74,11 +76,31 @@ async function runNlpAnalysis(): Promise<void> {
   if (outcome.status === 'completed') {
     appState.setMorphTokens(outcome.value)
     appState.setNlpStatus('ready')
+
+    // Simple PPDB Provider: 形態素解析結果から言い換え候補を生成
+    const rawDiags = findParaphraseCandidates(outcome.value)
+    const diagnostics: Diagnostic[] = rawDiags.map((raw) => ({
+      id: raw.id,
+      ruleId: SIMPLE_PPDB_RULE_ID,
+      severity: raw.severity ?? 'info',
+      message: raw.message,
+      start: raw.start,
+      end: raw.end,
+      line: 1, // NLP由来は行番号不要（エディタ側で計算）
+      column: raw.start + 1,
+      fixKind: raw.fixKind ?? 'none',
+      replacement: raw.replacement,
+      alternatives: raw.alternatives,
+      source: 'core' as const
+    }))
+    appState.setNlpDiagnostics(diagnostics)
   } else if (outcome.status === 'failed') {
     appState.setMorphTokens([])
+    appState.setNlpDiagnostics([])
     appState.setNlpStatus('error')
   } else {
     // rejected or skipped
+    appState.setNlpDiagnostics([])
     appState.setNlpStatus('idle')
   }
 }

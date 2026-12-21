@@ -33,6 +33,8 @@ export interface Diagnostic {
   fixKind: FixKind
   /** 修正候補テキスト ([start, end) を置換する文字列) */
   replacement?: string
+  /** 追加の修正候補 (replacement がデフォルト、こちらはピッカーUI用) */
+  alternatives?: readonly string[]
   /** ルール説明 (Explainability要件, 仕様書 §36) */
   documentation?: string
   source: DiagnosticSource
@@ -46,6 +48,8 @@ export interface RawDiagnostic {
   severity?: Severity
   fixKind?: FixKind
   replacement?: string
+  /** 追加の修正候補 (ピッカーUI用) */
+  alternatives?: readonly string[]
 }
 
 export type RuleTier = 'fast' | 'deep' | 'idle'

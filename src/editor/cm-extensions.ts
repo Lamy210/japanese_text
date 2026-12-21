@@ -31,18 +31,40 @@ export const lineNumbersCompartment = new Compartment()
 export function toCodeMirrorDiagnostics(diagnostics: Diagnostic[]): CMDiagnostic[] {
   return diagnostics.map((d) => {
     const actions: Action[] = []
-    if (d.replacement !== undefined) {
+    // alternatives があれば最初の候補をデフォルトActionに、選択肢はtooltipに表示
+    const defaultReplacement = d.alternatives && d.alternatives.length > 0
+      ? d.alternatives[0]
+      : d.replacement
+
+    if (defaultReplacement !== undefined) {
+      const label = d.fixKind === 'safe' ? '修正 (Safe Fix)' : '修正 (Suggestion)'
       actions.push({
-        name: d.fixKind === 'safe' ? '修正 (Safe Fix)' : '修正 (Suggestion)',
+        name: label,
         apply: (view: EditorView) => {
           // §42: Quick FixはEditor Historyへ統合
           view.dispatch({
-            changes: { from: d.start, to: d.end, insert: d.replacement ?? '' },
-            selection: { anchor: d.start + (d.replacement ?? '').length },
+            changes: { from: d.start, to: d.end, insert: defaultReplacement },
+            selection: { anchor: d.start + defaultReplacement.length },
             userEvent: 'input.quickfix'
           })
         }
       })
+      // alternatives が複数ある場合、各候補を個別Actionとしても追加
+      if (d.alternatives && d.alternatives.length > 1) {
+        for (let i = 1; i < d.alternatives.length; i++) {
+          const alt = d.alternatives[i]
+          actions.push({
+            name: `候補${i + 1}: ${alt}`,
+            apply: (view: EditorView) => {
+              view.dispatch({
+                changes: { from: d.start, to: d.end, insert: alt },
+                selection: { anchor: d.start + alt.length },
+                userEvent: 'input.quickfix'
+              })
+            }
+          })
+        }
+      }
     }
     const severityLabel = d.severity === 'error' ? 'Error' : d.severity === 'warning' ? 'Warning' : 'Info'
     return {

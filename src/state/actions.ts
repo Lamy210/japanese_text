@@ -24,18 +24,31 @@ import {
   type StoredDocument
 } from '../storage/storage'
 
-export function quickFix(diagnostic: Diagnostic): void {
+export function quickFix(diagnostic: Diagnostic, alternativeIndex?: number): void {
   // A diagnostic retained by an old UI event may refer to a previous Profile,
   // Pack, or document revision. Never apply that replacement to fresh content.
   if (
     diagnostic.fixKind === 'none' ||
-    diagnostic.replacement === undefined ||
     !isCurrentDiagnostic(diagnostic)
   ) {
     appState.pushToast('warning', '診断結果が古くなったため修正できません。再解析結果を確認してください。')
     return
   }
-  applyReplacement(diagnostic.start, diagnostic.end, diagnostic.replacement, 'input.quickfix')
+
+  // Determine the replacement text: alternatives[index] > replacement
+  let replacement: string | undefined
+  if (alternativeIndex !== undefined && diagnostic.alternatives && alternativeIndex >= 0 && alternativeIndex < diagnostic.alternatives.length) {
+    replacement = diagnostic.alternatives[alternativeIndex]
+  } else {
+    replacement = diagnostic.replacement
+  }
+
+  if (replacement === undefined) {
+    appState.pushToast('warning', '修正候補が見つかりません。')
+    return
+  }
+
+  applyReplacement(diagnostic.start, diagnostic.end, replacement, 'input.quickfix')
   appState.pushToast('success', '修正を適用しました。')
 }
 

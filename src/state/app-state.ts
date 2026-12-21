@@ -75,6 +75,10 @@ const ignoredForActiveDocument = (): readonly IgnoredDiagnostic[] => {
   return scope === null ? [] : (ignoredByDocument()[scope] ?? [])
 }
 
+// NLP由来の診断（Simple PPDB等）。derived ブロックより前に宣言することで
+// allDiagnostics メモ内での参照を安全にする。
+const [nlpDiagnostics, setNlpDiagnostics] = createSignal<Diagnostic[]>([])
+
 const derived = createRoot(() => {
   const allDiagnostics = createMemo<Diagnostic[]>(() => {
     const rev = revision()
@@ -83,6 +87,8 @@ const derived = createRoot(() => {
       const result = tierResults[tier]
       if (result !== undefined && result.revision === rev) merged.push(...result.diagnostics)
     }
+    // NLP由来の診断（Simple PPDB等）も合流。revisionガードはController側で実施済み。
+    merged.push(...nlpDiagnostics())
     return merged.sort((a, b) => a.start - b.start || a.end - b.end || a.ruleId.localeCompare(b.ruleId))
   })
 
@@ -417,6 +423,8 @@ export const appState = {
   setMorphTokens,
   nlpStatus,
   setNlpStatus,
+  nlpDiagnostics,
+  setNlpDiagnostics,
 
   analysisStatus,
   setAnalysisStatus,

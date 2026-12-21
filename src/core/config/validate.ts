@@ -13,6 +13,8 @@ import {
   DEFAULT_EDITOR,
   DEFAULT_PRIVACY,
   DEFAULT_TERMINOLOGY,
+  MAX_ALTERNATIVES_COUNT,
+  MAX_ALTERNATIVE_LENGTH,
   type AppConfig,
   type CitationScope,
   type NgWordEntry,
@@ -250,6 +252,21 @@ export function validateAppConfig(input: unknown): AppConfig {
   }
 
   return config
+}
+
+/**
+ * Diagnostic.alternatives のサニタイズ (配列長・文字列長の上限適用)
+ * ルールエンジンやWorkerから返された alternatives をUI表示前に正規化する。
+ */
+export function sanitizeAlternatives(
+  alternatives: readonly string[] | undefined
+): readonly string[] | undefined {
+  if (!Array.isArray(alternatives) || alternatives.length === 0) return undefined
+  const sanitized = alternatives
+    .filter((s): s is string => typeof s === 'string' && s.length > 0)
+    .slice(0, MAX_ALTERNATIVES_COUNT)
+    .map((s) => (s.length > MAX_ALTERNATIVE_LENGTH ? s.slice(0, MAX_ALTERNATIVE_LENGTH) : s))
+  return sanitized.length > 0 ? sanitized : undefined
 }
 
 /**

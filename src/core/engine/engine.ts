@@ -12,6 +12,7 @@ import { buildRuleRegistry } from '../rules/registry'
 import { runnableLegacyBuiltinRuleIds } from '../analysis/legacy-runtime-gate'
 import { maskDocument } from '../text/mask'
 import { splitLines, computeLineStarts, LineIndex } from '../text/positions'
+import { sanitizeAlternatives } from '../config/validate'
 
 export interface EngineResult {
   diagnostics: Diagnostic[]
@@ -91,6 +92,7 @@ export function normalizeDiagnostics(
       column: pos.column,
       fixKind: raw.fixKind ?? 'none',
       replacement: raw.replacement,
+      alternatives: sanitizeAlternatives(raw.alternatives),
       documentation,
       source
     }

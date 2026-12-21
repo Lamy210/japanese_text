@@ -10,6 +10,11 @@ import type { ProfileAnalysisSettingsV2 } from '../analysis/profile-settings'
 
 export const CONFIG_SCHEMA_VERSION = 2
 
+/** Diagnostic.alternatives の最大要素数 (UIピッカーの表示上限) */
+export const MAX_ALTERNATIVES_COUNT = 10
+/** Diagnostic.alternatives 各文字列の最大長 */
+export const MAX_ALTERNATIVE_LENGTH = 200
+
 export type PresetId = 'general' | 'technical' | 'strict' | 'minimal' | 'custom'
 export type ThemeMode = 'light' | 'dark' | 'system'
 export type CitationScope = 'sentence' | 'paragraph' | 'section'
