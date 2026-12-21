@@ -44,6 +44,7 @@ export const PROSE_SMELL_META: Record<ProseSmellId, { label: string; description
 /** ルールID → Prose Smell ID のマッピング。1つのルールが複数のSmellに対応することはない。 */
 const RULE_TO_SMELL: ReadonlyMap<string, ProseSmellId> = new Map([
   ['style/sentence-length', 'long-sentence'],
+  ['style/sentence-split', 'long-sentence'],
   ['style/paragraph-density', 'dense-paragraph'],
   ['wording/redundancy', 'redundant-expression'],
   ['style/repeated-phrase', 'duplicated-statement'],

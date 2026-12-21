@@ -1,6 +1,6 @@
 # SchneeWrite Roadmap — 日本語文章のリファクタリングと視覚的静的解析
 
-> **Status**: Phase 0 PoC完了 / Phase 1 (P0) 完了（PR #109 マージ済み）
+> **Status**: Phase 0 PoC完了 / Phase 1 (P0) 完了 / Phase 2 (P1) 進行中（Simple PPDB・候補ピッカー・文分割）
 > **Last Updated**: 2026-12-22
 > **Related**: [Analysis Packs v5 Design](../superpowers/specs/2026-10-23-analysis-packs-nlp-detailed-design-v5.md), [Phase 0 PoC Initiative](../../hindsight/kp-b50979ad8515407da84f9db77c329bf0)
 
@@ -58,14 +58,15 @@ SchneeWriteは、japanese_textに「文章リファクタリング＋視覚的�
 | P0 | Vite 8 / WASM統合 | ✅ 完了 | `vite.config.ts` | vite-plugin-top-level-await削除、ネイティブサポート切替 |
 | P0 | E2E自動検証 | ✅ 完了 | `e2e/schneewrite-poc.spec.ts` | Playwright 9/9パス |
 
-### 📋 Phase 2 (P1): 「改善支援」と「比較」
+### 🚧 Phase 2 (P1): 「改善支援」と「比較」
 
-| 優先度 | 機能 | 備考 |
-|--------|------|------|
-| P1 | 類義語・平易な言い換え候補 | Simple PPDB Japanese評価 + Sudachi同義語辞書 |
-| P1 | 文章分割・箇条書き化候補 | 長い文の分割Suggestion |
-| P1 | リファクタリング前後の比較表示 | インラインdiff UI |
-| P1 | 複数候補ピッカーUI | Quick Fixの単一候補制限を解除 |
+| 優先度 | 機能 | 状態 | 備考 |
+|--------|------|------|------|
+| P1 | 類義語・平易な言い換え候補 | ✅ Simple PPDB完了 | Simple PPDB Japanese評価済み。Sudachi同義語辞書は未対応 |
+| P1 | 文章分割候補 | ✅ 完了 | `style/sentence-split`。文末表現+接続表現の安全境界のみ対象。複数候補対応 |
+| P1 | 箇条書き化候補 | ⏳ 未着手 | 名詞句の列挙判定に形態素解析が必要 |
+| P1 | リファクタリング前後の比較表示 | ⏳ 未着手 | インラインdiff UI |
+| P1 | 複数候補ピッカーUI | ✅ 完了 | Quick Fixの単一候補制限を解除 |
 | P1 | Linderaライセンス承認フロー | ✅ 完了 | Settings UIにIPADIC利用同意チェックボックス追加（Phase 1 P0で前倒し実装） |
 
 ### 🔮 Phase 3 (P2): 「高度解析」（Optional）
@@ -144,7 +145,7 @@ SchneeWriteは、japanese_textに「文章リファクタリング＋視覚的�
 | OSS・データセット | 用途 | ライセンス | 状態 |
 |------------------|------|-----------|------|
 | Sudachi同義語辞書 | 同義語・類似表現 | Apache-2.0 | ⏳ Phase 2 |
-| Simple PPDB Japanese | 平易な日本語への言い換え | CC BY-SA | ⏳ 評価中 |
+| Simple PPDB Japanese | 平易な日本語への言い換え | CC BY-SA | ✅ 採用済み (Simple PPDB Provider) |
 | jreadability | 日本語文章の難易度推定 | - | ✅ 計算式参考 |
 | Japanese WordNet | 類義語・語義・用例 | NICT | ⏳ Phase 3 |
 
@@ -166,6 +167,7 @@ SchneeWriteは、japanese_textに「文章リファクタリング＋視覚的�
 2. **述語推定の精度**: 形態素解析前の簡易正規表現ベース。Lindera統合後に精密版へ移行
 3. **Gutter描画**: 1行に複数文がある場合は最高スコアを採用。文途中でのグラデーション表示は未対応
 4. **パフォーマンス**: `scoreSentenceComplexity()` は同期計算。長文書ではWorker化または增量計算の検討が必要
+5. **箇条書き化候補**: 列挙された名詞句と述語の境界判定に形態素解析が必要。現状は文分割候補 (`style/sentence-split`) のみ提供
 
 ---
 

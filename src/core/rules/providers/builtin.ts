@@ -24,6 +24,7 @@ import { doubledObjectParticleRule } from '../fast/doubled-object-particle'
 import { tautologyRule } from '../fast/tautology'
 import { ambiguityRule } from '../fast/ambiguity'
 import { commaCountRule } from '../deep/comma-count'
+import { sentenceSplitRule } from '../fast/sentence-split'
 import { paragraphDensityRule } from '../fast/paragraph-density'
 import { mixedToneRule } from '../fast/mixed-tone'
 import { crossParagraphToneRule } from '../fast/cross-paragraph-tone'
@@ -77,6 +78,7 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     additiveConjunctionDensityRule,
     mixedConjunctionDensityRule,
     commaCountRule,
+    sentenceSplitRule,
     paragraphDensityRule,
     headingOrderRule,
     createCitationNumberRule(() => config.citation),
