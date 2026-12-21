@@ -10,6 +10,7 @@
 
 import { For, Show, createMemo, createSignal } from 'solid-js'
 import type { Diagnostic } from '../core/types'
+import { diffTexts } from '../core/text/diff'
 import { appState } from '../state/app-state'
 import { allowDiagnosticSpelling, ignoreDiagnosticForDocument, restoreDocumentDiagnostic, jumpToDiagnostic, quickFix } from '../state/actions'
 import { createIgnoredDiagnostic } from '../state/ignored-diagnostics'
@@ -197,8 +198,13 @@ function AlternativePicker(props: { diagnostic: Diagnostic }) {
     return []
   }
   const [selectedIndex, setSelectedIndex] = createSignal(0)
+  /** 選択中の修正候補 (ピッカーの表示と差分の両方に使う) */
+  const selected = (): string => candidates()[selectedIndex()] ?? ''
+  /** 修正対象範囲の原文 */
+  const original = (): string => appState.documentText().slice(d.start, d.end)
 
   return (
+    <>
     <div class="diagnostic-fix-preview">
       <span class="fix-arrow" aria-label="修正候補">→</span>
       <Show
@@ -245,6 +251,33 @@ function AlternativePicker(props: { diagnostic: Diagnostic }) {
           修正
         </button>
       </Show>
+    </div>
+    <Show when={candidates().length > 0}>
+      <details class="diagnostic-diff">
+        <summary onClick={(e) => e.stopPropagation()}>変更前後の比較</summary>
+        <DiffPreview before={original()} after={selected()} />
+      </details>
+    </Show>
+    </>
+  )
+}
+
+/** 原文と修正候補のインライン差分 (削除は del、追加は ins で意味を伝える) */
+function DiffPreview(props: { before: string; after: string }) {
+  const segments = createMemo(() => diffTexts(props.before, props.after))
+  return (
+    <div class="diff-view" aria-label="変更前後の差分">
+      <For each={segments()}>
+        {(segment) =>
+          segment.type === 'equal' ? (
+            <span class="diff-equal">{segment.text}</span>
+          ) : segment.type === 'delete' ? (
+            <del class="diff-delete">{segment.text}</del>
+          ) : (
+            <ins class="diff-insert">{segment.text}</ins>
+          )
+        }
+      </For>
     </div>
   )
 }

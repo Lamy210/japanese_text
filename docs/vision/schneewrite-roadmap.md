@@ -1,6 +1,6 @@
 # SchneeWrite Roadmap — 日本語文章のリファクタリングと視覚的静的解析
 
-> **Status**: Phase 0 PoC完了 / Phase 1 (P0) 完了 / Phase 2 (P1) 進行中（Simple PPDB・候補ピッカー・文分割）
+> **Status**: Phase 0 PoC完了 / Phase 1 (P0) 完了 / Phase 2 (P1) 進行中（Simple PPDB・候補ピッカー・文分割・差分比較）
 > **Last Updated**: 2026-12-22
 > **Related**: [Analysis Packs v5 Design](../superpowers/specs/2026-10-23-analysis-packs-nlp-detailed-design-v5.md), [Phase 0 PoC Initiative](../../hindsight/kp-b50979ad8515407da84f9db77c329bf0)
 
@@ -65,7 +65,7 @@ SchneeWriteは、japanese_textに「文章リファクタリング＋視覚的�
 | P1 | 類義語・平易な言い換え候補 | ✅ Simple PPDB完了 | Simple PPDB Japanese評価済み。Sudachi同義語辞書は未対応 |
 | P1 | 文章分割候補 | ✅ 完了 | `style/sentence-split`。文末表現+接続表現の安全境界のみ対象。複数候補対応 |
 | P1 | 箇条書き化候補 | ⏳ 未着手 | 名詞句の列挙判定に形態素解析が必要 |
-| P1 | リファクタリング前後の比較表示 | ⏳ 未着手 | インラインdiff UI |
+| P1 | リファクタリング前後の比較表示 | ✅ 完了 | インラインdiff UI（`DiffPreview`）。候補ピッカーの選択に追従 |
 | P1 | 複数候補ピッカーUI | ✅ 完了 | Quick Fixの単一候補制限を解除 |
 | P1 | Linderaライセンス承認フロー | ✅ 完了 | Settings UIにIPADIC利用同意チェックボックス追加（Phase 1 P0で前倒し実装） |
 

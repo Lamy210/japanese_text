@@ -554,6 +554,62 @@
     overflow-wrap: anywhere;
   }
 
+  /* 変更前後のインラインdiff */
+  .diagnostic-diff {
+    margin-top: 6px;
+    font-size: 12px;
+
+    & > summary {
+      cursor: pointer;
+      color: var(--fg-muted);
+      user-select: none;
+
+      &:hover {
+        color: var(--fg);
+      }
+    }
+  }
+
+  .diff-view {
+    margin-top: 4px;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-subtle);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+  }
+
+  .diff-equal {
+    color: var(--fg-muted);
+  }
+
+  /* 色だけに依存せず del / ins の意味と取り消し線・下線でも区別する */
+  .diff-delete {
+    background: #fde2e1;
+    color: #8b1a1a;
+    text-decoration: line-through;
+    border-radius: 2px;
+  }
+
+  .diff-insert {
+    background: #dcf5e7;
+    color: #0d5c3a;
+    text-decoration: underline;
+    border-radius: 2px;
+  }
+
+  [data-theme='dark'] .diff-delete {
+    background: #4a1d1d;
+    color: #ff9b96;
+  }
+
+  [data-theme='dark'] .diff-insert {
+    background: #143a2a;
+    color: #7ee2b8;
+  }
+
   .rule-errors {
     margin: 8px 12px;
     padding: 8px 10px;

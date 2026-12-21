@@ -135,4 +135,23 @@ test.describe('SchneeWrite Phase 0+1 PoC E2E', () => {
     // but we verified no unhandled exceptions occurred.
     expect(true).toBe(true)
   })
+
+  test('Suggestion shows an inline before/after diff preview', async ({ page }) => {
+    const content = page.locator('.cm-content')
+    await content.click()
+    await page.keyboard.press('ControlOrMeta+A')
+    await page.keyboard.type('事前にあらかじめ準備する。')
+
+    // 入力後の自動Lintを待たず、決定的に再解析する
+    await page.getByRole('button', { name: 'Lint', exact: true }).click()
+
+    const item = page.locator('.diagnostic-item', { hasText: 'wording/redundancy' }).first()
+    await expect(item).toBeVisible({ timeout: 10_000 })
+
+    await item.locator('summary', { hasText: '変更前後の比較' }).click()
+    const diff = item.locator('.diff-view')
+    await expect(diff).toBeVisible()
+    // 冗長表現の削除部分が差分として強調される
+    await expect(diff.locator('.diff-delete')).toContainText('あらかじめ')
+  })
 })
