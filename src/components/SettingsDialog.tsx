@@ -545,6 +545,34 @@ export function SettingsDialog() {
                 </fieldset>
 
                 <fieldset class="field-group">
+                  <legend>形態素解析エンジン</legend>
+                  <div class="checkbox-column">
+                    <label class="checkbox-label">
+                      <input
+                        type="checkbox"
+                        checked={appState.config.privacy.ipadicLicenseAccepted}
+                        onChange={(e) => {
+                          appState.updateConfig((d) => {
+                            d.privacy.ipadicLicenseAccepted = e.currentTarget.checked
+                          })
+                          persistAndRelint()
+                        }}
+                      />
+                      IPADIC辞書の利用に同意する
+                    </label>
+                  </div>
+                  <p class="settings-note">
+                    品詞別ハイライト・複雑性スコアの精密化にはLindera IPADIC辞書が必要です。
+                    チェックするとブラウザのOPFS領域に辞書（約10MB）をダウンロード・保存します。
+                    辞書データはこのブラウザ内でのみ使用され、外部へ送信されません。
+                    IPADICのライセンス詳細は{' '}
+                    <a href="https://github.com/lindera/lindera/blob/main/lindera-ipadic/LICENSE" target="_blank" rel="noopener noreferrer">
+                      lindera-ipadic/LICENSE
+                    </a>{' '}をご確認ください。
+                  </p>
+                </fieldset>
+
+                <fieldset class="field-group">
                   <legend>設定ファイル (§30 / §32)</legend>
                   <p class="settings-note">
                     ルール設定・severity・terminology・NGワード・引用ポリシーをJSONファイルとして入出力できます。Import前にvalidationとmigrationが行われます。

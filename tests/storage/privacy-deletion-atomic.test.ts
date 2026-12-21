@@ -29,7 +29,7 @@ async function createLegacyDatabase(factory: IDBFactory): Promise<void> {
   })
 
   const config = createDefaultConfig()
-  config.privacy = { autoSave: true, privacyMode: false }
+  config.privacy = { autoSave: true, privacyMode: false, ipadicLicenseAccepted: false }
   const tx = db.transaction([LEGACY_SETTINGS_STORE, LEGACY_DOCUMENTS_STORE], 'readwrite')
   const done = transactionDone(tx)
   tx.objectStore(LEGACY_SETTINGS_STORE).put(config, 'app-config')

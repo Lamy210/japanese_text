@@ -158,7 +158,7 @@ describe('workspace UI controller operations', () => {
 
     await expect(controller.setStorageMode('local-library')).rejects.toThrow('durable')
 
-    expect(appState.config.privacy).toEqual({ autoSave: false, privacyMode: true })
+    expect(appState.config.privacy).toEqual({ autoSave: false, privacyMode: true, ipadicLicenseAccepted: false })
   })
 
   it('cancels queued persistence and keeps the editor body when moving Local Library to Private Session', async () => {
@@ -173,7 +173,7 @@ describe('workspace UI controller operations', () => {
 
     expect(cancelPendingDocumentPersistence).toHaveBeenCalled()
     expect(appState.documentText()).toBe('newest editor body')
-    expect(appState.config.privacy).toEqual({ autoSave: false, privacyMode: true })
+    expect(appState.config.privacy).toEqual({ autoSave: false, privacyMode: true, ipadicLicenseAccepted: false })
     await expect(context.repositories.documents.listByWorkspace(appState.activeWorkspaceId()!)).resolves.toEqual([])
   })
 

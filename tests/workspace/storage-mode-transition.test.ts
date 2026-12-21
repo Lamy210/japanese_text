@@ -39,12 +39,12 @@ describe('canonical config persistence', () => {
     const storage = await import('../../src/storage/storage')
 
     const config = (await storage.loadConfig())!
-    expect(config.privacy).toEqual({ autoSave: false, privacyMode: true })
-    config.privacy = { autoSave: true, privacyMode: false }
+    expect(config.privacy).toEqual({ autoSave: false, privacyMode: true, ipadicLicenseAccepted: false })
+    config.privacy = { autoSave: true, privacyMode: false, ipadicLicenseAccepted: false }
     await storage.saveConfig(config)
 
     await expect(storage.loadConfig()).resolves.toMatchObject({
-      privacy: { autoSave: false, privacyMode: true }
+      privacy: { autoSave: false, privacyMode: true, ipadicLicenseAccepted: false }
     })
     const context = await storage.getStorageContext()
     const activeId = await context.repositories.selection.getActiveWorkspaceId()
@@ -62,12 +62,12 @@ describe('canonical config persistence', () => {
     const current = (await storage.loadConfig())!
     expect(appState.loadConfigFrom(current).ok).toBe(true)
     const imported = structuredClone(current)
-    imported.privacy = { autoSave: true, privacyMode: false }
+    imported.privacy = { autoSave: true, privacyMode: false, ipadicLicenseAccepted: false }
     const file = new File([JSON.stringify(imported)], 'config.json', { type: 'application/json' })
 
     await actions.importConfigFile(file)
 
-    expect(appState.config.privacy).toEqual({ autoSave: false, privacyMode: true })
+    expect(appState.config.privacy).toEqual({ autoSave: false, privacyMode: true, ipadicLicenseAccepted: false })
   })
 })
 

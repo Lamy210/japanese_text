@@ -38,7 +38,7 @@ describe('workspace-aware application bootstrap', () => {
     expect(appState.workspaceSummaries()).toEqual([
       expect.objectContaining({ id: appState.activeWorkspaceId(), active: true, storageMode: 'private-session' })
     ])
-    expect(appState.config.privacy).toEqual({ autoSave: false, privacyMode: true })
+    expect(appState.config.privacy).toEqual({ autoSave: false, privacyMode: true, ipadicLicenseAccepted: false })
     expect(appState.storageCapability()).toMatchObject({ durableBackend: true })
     expect(relint).toHaveBeenCalledTimes(1)
   })
@@ -89,7 +89,7 @@ describe('workspace-aware application bootstrap', () => {
 
     expect(appState.documentName()).toBe('saved.md')
     expect(appState.documentText()).toBe('# Restored')
-    expect(appState.config.privacy).toEqual({ autoSave: true, privacyMode: false })
+    expect(appState.config.privacy).toEqual({ autoSave: true, privacyMode: false, ipadicLicenseAccepted: false })
   })
 
   it('keeps distinct Private Session bodies across A -> B -> A within one controller session', async () => {

@@ -78,14 +78,14 @@ describe('AP-03a: non-destructive Profile analysis settings', () => {
     const config = composeAppConfig(state)
     const updated = splitAppConfigPreservingStorageMode({
       ...config,
-      privacy: { autoSave: true, privacyMode: false },
+      privacy: { autoSave: true, privacyMode: false, ipadicLicenseAccepted: false },
       ngWords: [{ id: 'other', word: 'お知らせ', severity: 'info' }]
     }, state, 300)
     expect(updated.workspace.storageMode).toBe('private-session')
     expect(updated.profile.analysis).toEqual(state.profile.analysis)
     expect(updated.profile.analysis).not.toBe(state.profile.analysis)
     expect(updated.profile.ngWords[0]?.word).toBe('お知らせ')
-    expect(composeAppConfig(updated).privacy).toEqual({ autoSave: false, privacyMode: true })
+    expect(composeAppConfig(updated).privacy).toEqual({ autoSave: false, privacyMode: true, ipadicLicenseAccepted: false })
   })
 
   test('preserves the optional Profile field on a real WorkspaceService.saveConfig path', async () => {
@@ -101,7 +101,7 @@ describe('AP-03a: non-destructive Profile analysis settings', () => {
     const before = await service.getActive()
     await service.saveConfig(seed.workspace.id, {
       ...before.config,
-      privacy: { autoSave: true, privacyMode: false }
+      privacy: { autoSave: true, privacyMode: false, ipadicLicenseAccepted: false }
     })
     const after = await service.getActive()
     expect(after.workspace.storageMode).toBe('private-session')

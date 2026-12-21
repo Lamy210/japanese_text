@@ -27,7 +27,7 @@ describe('workspace storage domain', () => {
   it('keeps the compatibility AppConfig private by default for fresh users', () => {
     const config = createDefaultConfig()
 
-    expect(config.privacy).toEqual({ autoSave: false, privacyMode: true })
+    expect(config.privacy).toEqual({ autoSave: false, privacyMode: true, ipadicLicenseAccepted: false })
   })
 
   it('accepts valid default records without mutating them', () => {

@@ -1,10 +1,13 @@
 import { defineConfig } from 'vitest/config'
 import solid from 'vite-plugin-solid'
+import wasm from 'vite-plugin-wasm'
 
 // Japanese Writing Toolkit — Vite設定
 // 仕様書 §33/34: 初期bundleは軽量化し、重い機能(textlint等)はdynamic importで遅延ロード
+// NOTE: vite-plugin-top-level-await は Vite 8/Rollup 4 と非互換のため削除。
+// Vite 5+ は WASM top-level await をネイティブサポートする。
 export default defineConfig({
-  plugins: [solid()],
+  plugins: [solid(), wasm()],
   resolve: {
     alias: {
       // @textlint/ast-tester が node:assert を要求するため browser互換polyfillへ差し替える (§45)
@@ -35,9 +38,11 @@ export default defineConfig({
     }
   },
   worker: {
-    format: 'es'
+    // format: 'es' を削除（Firefox WASM対応のためデフォルトiifeに）
+    plugins: () => [wasm()]
   },
   optimizeDeps: {
+    exclude: ['lindera-wasm'],
     // 依存スキャンをアプリ本体に限定 (skills/ 等の非ソース資産を除外)
     entries: ['index.html', 'src/**/*.ts', 'src/**/*.tsx', 'src/worker/*.ts']
   },

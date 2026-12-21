@@ -14,6 +14,7 @@ import {
 } from '../components/document-sidebar-model'
 import { EditorPane } from '../components/EditorPane'
 import { DiagnosticsPanel } from '../components/DiagnosticsPanel'
+import { MetricsDashboard } from '../components/MetricsDashboard'
 import { StatusBar } from '../components/StatusBar'
 import { SettingsDialog } from '../components/SettingsDialog'
 import { WorkspaceManageDialog } from '../components/WorkspaceManageDialog'
@@ -86,6 +87,7 @@ export function App() {
         <Show when={appState.panelOpen()}>
           <DiagnosticsPanel />
         </Show>
+        <MetricsDashboard />
       </main>
       <StatusBar />
       <SettingsDialog />

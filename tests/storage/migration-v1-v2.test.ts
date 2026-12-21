@@ -76,7 +76,7 @@ describe('v1 to v2 migration', () => {
   it('migrates local-library intent and recent document while preserving legacy data', async () => {
     const factory = new IDBFactory()
     const config = createDefaultConfig()
-    config.privacy = { autoSave: true, privacyMode: false }
+    config.privacy = { autoSave: true, privacyMode: false, ipadicLicenseAccepted: false }
     config.theme = 'dark'
     config.ngWords = [{ id: 'ng-1', word: 'legacy', severity: 'warning' }]
     const document = legacyDocument()
@@ -113,7 +113,7 @@ describe('v1 to v2 migration', () => {
   it('does not manufacture a document when v1 has no recent document', async () => {
     const factory = new IDBFactory()
     const config = createDefaultConfig()
-    config.privacy = { autoSave: true, privacyMode: false }
+    config.privacy = { autoSave: true, privacyMode: false, ipadicLicenseAccepted: false }
     await createV1Database(factory, { config })
     const db = await openDatabase(factory)
 
@@ -124,8 +124,8 @@ describe('v1 to v2 migration', () => {
   })
 
   it.each([
-    { privacy: { autoSave: true, privacyMode: true }, label: 'privacyMode' },
-    { privacy: { autoSave: false, privacyMode: false }, label: 'autoSave disabled' }
+    { privacy: { autoSave: true, privacyMode: true, ipadicLicenseAccepted: false }, label: 'privacyMode' },
+    { privacy: { autoSave: false, privacyMode: false, ipadicLicenseAccepted: false }, label: 'autoSave disabled' }
   ])('does not copy stale body when $label requests private storage', async ({ privacy }) => {
     const factory = new IDBFactory()
     const config = createDefaultConfig()

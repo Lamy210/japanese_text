@@ -37,10 +37,10 @@ describe('Private Session durable-storage isolation', () => {
     await expect(context.repositories.documentSelection.getActiveDocumentId(workspaceId)).resolves.toBeUndefined()
 
     const importedConfig = JSON.parse(JSON.stringify(appState.config)) as AppConfig
-    importedConfig.privacy = { autoSave: true, privacyMode: false }
+    importedConfig.privacy = { autoSave: true, privacyMode: false, ipadicLicenseAccepted: false }
     await actions.importConfigFile(new File([JSON.stringify(importedConfig)], 'config.json', { type: 'application/json' }))
     expect((await context.repositories.workspaces.get(workspaceId))?.storageMode).toBe('private-session')
-    expect(appState.config.privacy).toEqual({ autoSave: false, privacyMode: true })
+    expect(appState.config.privacy).toEqual({ autoSave: false, privacyMode: true, ipadicLicenseAccepted: false })
 
     await storage.saveRecentDocument({
       name: 'legacy-private.md',

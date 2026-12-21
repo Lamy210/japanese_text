@@ -1,0 +1,33 @@
+/* 品詞別シンタックスハイライト */
+
+/* ライトテーマ */
+.cm-pos-noun { color: #1a7f5a; font-weight: 500; }
+.cm-pos-verb { color: #c62828; }
+.cm-pos-adjective { color: #e65100; }
+.cm-pos-particle { color: #6a1b9a; text-decoration: underline dotted; text-underline-offset: 2px; }
+.cm-pos-auxiliary { color: #6a1b9a; opacity: 0.7; }
+.cm-pos-adverb { color: #0277bd; }
+.cm-pos-conjunction { color: #0277bd; font-style: italic; }
+.cm-pos-symbol { color: #8a9099; }
+.cm-pos-other { color: inherit; }
+
+/* ダークテーマ対応 */
+[data-theme='dark'] .cm-pos-noun { color: #3ecf8e; }
+[data-theme='dark'] .cm-pos-verb { color: #ff7b72; }
+[data-theme='dark'] .cm-pos-adjective { color: #ffa726; }
+[data-theme='dark'] .cm-pos-particle { color: #ce93d8; text-decoration-color: #ce93d880; }
+[data-theme='dark'] .cm-pos-auxiliary { color: #ce93d8; opacity: 0.7; }
+[data-theme='dark'] .cm-pos-adverb { color: #4fc3f7; }
+[data-theme='dark'] .cm-pos-conjunction { color: #4fc3f7; font-style: italic; }
+[data-theme='dark'] .cm-pos-symbol { color: #7d848e; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .cm-pos-noun { color: #3ecf8e; }
+  :root:not([data-theme='light']) .cm-pos-verb { color: #ff7b72; }
+  :root:not([data-theme='light']) .cm-pos-adjective { color: #ffa726; }
+  :root:not([data-theme='light']) .cm-pos-particle { color: #ce93d8; text-decoration-color: #ce93d880; }
+  :root:not([data-theme='light']) .cm-pos-auxiliary { color: #ce93d8; opacity: 0.7; }
+  :root:not([data-theme='light']) .cm-pos-adverb { color: #4fc3f7; }
+  :root:not([data-theme='light']) .cm-pos-conjunction { color: #4fc3f7; font-style: italic; }
+  :root:not([data-theme='light']) .cm-pos-symbol { color: #7d848e; }
+}

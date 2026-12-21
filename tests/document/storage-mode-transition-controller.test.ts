@@ -88,7 +88,7 @@ describe('multi-document storage mode transitions', () => {
     expect(appState.activeDocumentId()).toBe(thirdId)
     expect(appState.documentSummaries()).toHaveLength(3)
     expect(appState.documentText()).toBe('private third latest')
-    expect(appState.config.privacy).toEqual({ autoSave: true, privacyMode: false })
+    expect(appState.config.privacy).toEqual({ autoSave: true, privacyMode: false, ipadicLicenseAccepted: false })
   })
 
   it('moves every Local Library document into Private Session only after durable scrub succeeds', async () => {
@@ -120,7 +120,7 @@ describe('multi-document storage mode transitions', () => {
     expect(appState.activeDocumentId()).toBe(second.id)
     expect(appState.documentSummaries()).toHaveLength(3)
     expect(appState.documentText()).toBe('B latest editor')
-    expect(appState.config.privacy).toEqual({ autoSave: false, privacyMode: true })
+    expect(appState.config.privacy).toEqual({ autoSave: false, privacyMode: true, ipadicLicenseAccepted: false })
   })
 
   it('passes the complete Private library to the atomic enable operation and keeps memory on failure', async () => {

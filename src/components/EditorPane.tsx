@@ -11,6 +11,10 @@ import { setEditorView } from '../editor/editor-adapter'
 import { appState } from '../state/app-state'
 import { lintController } from '../state/lint-controller'
 import { formatDocumentAction, persistDocumentDebounced } from '../state/actions'
+import { complexityGutter, updateComplexity } from '../editor/complexity-gutter'
+import { posHighlight, applyPosTokens, clearPosTokens } from '../editor/pos-highlight'
+import '../styles/complexity-gutter.css'
+import '../styles/pos-highlight.css'
 
 export function EditorPane() {
   let container: HTMLDivElement | undefined
@@ -50,7 +54,9 @@ export function EditorPane() {
             void formatDocumentAction()
           },
           showLineNumbers: appState.config.editor.showLineNumbers
-        })
+        }),
+        complexityGutter(),
+        posHighlight()
       ]
     })
     setEditorView(view)
@@ -76,7 +82,29 @@ export function EditorPane() {
       })
     })
 
+    // 複雑性ヒートマップ: デバウンス付き更新 (300ms)
+    let complexityTimer: ReturnType<typeof setTimeout> | null = null
+    createEffect(() => {
+      // documentText() の変更を監視（リアクティブ依存）
+      appState.documentText()
+      if (complexityTimer !== null) clearTimeout(complexityTimer)
+      complexityTimer = setTimeout(() => {
+        updateComplexity(view)
+      }, 300)
+    })
+
+    // 品詞ハイライト: NLP Worker結果のmorphTokens変更時にデコレーションを更新
+    createEffect(() => {
+      const tokens = appState.morphTokens()
+      if (tokens.length > 0) {
+        applyPosTokens(view, tokens)
+      } else {
+        clearPosTokens(view)
+      }
+    })
+
     onCleanup(() => {
+      if (complexityTimer !== null) clearTimeout(complexityTimer)
       view.destroy()
       setEditorView(null)
     })

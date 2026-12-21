@@ -1,0 +1,96 @@
+@layer components {
+  .metrics-dashboard {
+    width: 260px;
+    min-width: 200px;
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+
+  .metrics-section {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .metrics-section h3 {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--fg-muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .metric-item dt {
+    font-size: 11px;
+    color: var(--fg-subtle);
+  }
+
+  .metric-item dd {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--fg);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 複雑度バー */
+  .complexity-bars {
+    display: flex;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+
+  .complexity-bars .bar {
+    transition: width 0.3s ease;
+  }
+
+  .complexity-bars .bar.simple {
+    background: #22c55e;
+  }
+
+  .complexity-bars .bar.moderate {
+    background: #eab308;
+  }
+
+  .complexity-bars .bar.complex {
+    background: #f97316;
+  }
+
+  .complexity-bars .bar.very-complex {
+    background: #ef4444;
+  }
+
+  .metrics-detail {
+    font-size: 12px;
+    color: var(--fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ダークテーマ対応 */
+  [data-theme='dark'] .complexity-bars .bar.simple {
+    background: #1b4332;
+  }
+
+  [data-theme='dark'] .complexity-bars .bar.moderate {
+    background: #5c4b1e;
+  }
+
+  [data-theme='dark'] .complexity-bars .bar.complex {
+    background: #7c4a1e;
+  }
+
+  [data-theme='dark'] .complexity-bars .bar.very-complex {
+    background: #6b2020;
+  }
+}

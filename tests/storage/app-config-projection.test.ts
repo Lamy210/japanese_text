@@ -12,7 +12,7 @@ describe('AppConfig compatibility projection', () => {
     const state = createDefaultWorkspaceState(1000)
     const config = composeAppConfig(state)
 
-    expect(config.privacy).toEqual({ autoSave: false, privacyMode: true })
+    expect(config.privacy).toEqual({ autoSave: false, privacyMode: true, ipadicLicenseAccepted: false })
     expect(config.preset).toBe('general')
     expect(config.theme).toBe(state.preferences.theme)
   })
@@ -22,14 +22,14 @@ describe('AppConfig compatibility projection', () => {
     state.workspace.storageMode = 'local-library'
     state.preferences.defaultStorageMode = 'local-library'
 
-    expect(composeAppConfig(state).privacy).toEqual({ autoSave: true, privacyMode: false })
+    expect(composeAppConfig(state).privacy).toEqual({ autoSave: true, privacyMode: false, ipadicLicenseAccepted: false })
   })
 
   it('treats reserved file-backed mode as non-persistent in the legacy facade', () => {
     const state: ProjectedStorageState = createDefaultWorkspaceState(1000)
     state.workspace.storageMode = 'file-backed'
 
-    expect(composeAppConfig(state).privacy).toEqual({ autoSave: false, privacyMode: true })
+    expect(composeAppConfig(state).privacy).toEqual({ autoSave: false, privacyMode: true, ipadicLicenseAccepted: false })
   })
 
   it('splits AppConfig while preserving stable IDs and createdAt', () => {
@@ -38,7 +38,7 @@ describe('AppConfig compatibility projection', () => {
     config.preset = 'technical'
     config.theme = 'dark'
     config.editor.fontSize = 18
-    config.privacy = { autoSave: true, privacyMode: false }
+    config.privacy = { autoSave: true, privacyMode: false, ipadicLicenseAccepted: false }
     config.ngWords = [{ id: 'ng-1', word: '禁止', severity: 'error' }]
 
     const next = splitAppConfig(config, current, 2000)
@@ -67,7 +67,7 @@ describe('AppConfig compatibility projection', () => {
     config.formatter.enabled = false
     config.editor.showLineNumbers = false
     config.theme = 'light'
-    config.privacy = { autoSave: false, privacyMode: true }
+    config.privacy = { autoSave: false, privacyMode: true, ipadicLicenseAccepted: false }
 
     const split = splitAppConfig(config, current, 3000)
     const composed = composeAppConfig(split)
