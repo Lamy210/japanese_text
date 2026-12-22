@@ -24,6 +24,7 @@ import { honorificRequestRule } from '../fast/honorific-request'
 import { doubledObjectParticleRule } from '../fast/doubled-object-particle'
 import { tautologyRule } from '../fast/tautology'
 import { ambiguityRule } from '../fast/ambiguity'
+import { doubleNegativeRule } from '../fast/double-negative'
 import { weakSpecificationRule } from '../fast/weak-specification'
 import { unclearRequirementRule } from '../fast/unclear-requirement'
 import { createExcessiveAbbreviationRule } from '../fast/excessive-abbreviation'
@@ -77,6 +78,7 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     doubledObjectParticleRule,
     tautologyRule,
     ambiguityRule,
+    doubleNegativeRule,
     weakSpecificationRule,
     unclearRequirementRule,
     createExcessiveAbbreviationRule(() => config.terminology),
