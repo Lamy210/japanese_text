@@ -23,6 +23,7 @@ import { honorificRequestRule } from '../fast/honorific-request'
 import { doubledObjectParticleRule } from '../fast/doubled-object-particle'
 import { tautologyRule } from '../fast/tautology'
 import { ambiguityRule } from '../fast/ambiguity'
+import { weakSpecificationRule } from '../fast/weak-specification'
 import { commaCountRule } from '../deep/comma-count'
 import { sentenceSplitRule } from '../fast/sentence-split'
 import { paragraphDensityRule } from '../fast/paragraph-density'
@@ -72,6 +73,7 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     doubledObjectParticleRule,
     tautologyRule,
     ambiguityRule,
+    weakSpecificationRule,
     mixedToneRule,
     crossParagraphToneRule,
     consecutiveConjunctionRule,

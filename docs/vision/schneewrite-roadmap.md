@@ -1,6 +1,6 @@
 # SchneeWrite Roadmap — 日本語文章のリファクタリングと視覚的静的解析
 
-> **Status**: Phase 0 PoC完了 / Phase 1 (P0) 完了 / Phase 2 (P1) 完了（Simple PPDB・候補ピッカー・文分割・差分比較・箇条書き化）
+> **Status**: Phase 0 PoC完了 / Phase 1 (P0) 完了 / Phase 2 (P1) 完了 / Phase 3 (P2) 一部完了（Weak Specification検出）
 > **Last Updated**: 2026-12-22
 > **Related**: [Analysis Packs v5 Design](../superpowers/specs/2026-10-23-analysis-packs-nlp-detailed-design-v5.md), [Phase 0 PoC Initiative](../../hindsight/kp-b50979ad8515407da84f9db77c329bf0)
 
@@ -75,7 +75,7 @@ SchneeWriteは、japanese_textに「文章リファクタリング＋視覚的�
 |--------|------|------|
 | P2 | GiNZA/KWJAによる詳細解析 | サーバーサイドAPI or ローカルPython環境 |
 | P2 | 係り受け・指示語の連動ハイライト | 主語・目的語・述語の関係可視化 |
-| P2 | 仕様書向け文章スメル検出 | Weak Specification, Unclear Requirement等 |
+| P2 | 仕様書向け文章スメル検出 | Weak Specification ✅ (`style/weak-specification`) / Unclear Requirement 等は未対応 |
 | P3 | 任意のAIリファクタリング | オプトイン、ブラウザ完結方針の例外 |
 
 ---
@@ -94,7 +94,7 @@ SchneeWriteは、japanese_textに「文章リファクタリング＋視覚的�
 | Mixed Terminology | 用語の混在 | `wording/terminology` | ✅ 実装済み |
 | Ambiguous Subject | 曖昧な主語 | 要形態素解析 | ⏳ Phase 2 |
 | Unresolved Reference | 参照先が不明な指示語 | 要係り受け解析 | ⏳ Phase 3 |
-| Weak Specification | 基準が曖昧な要求 | 要ドメイン固有ルール | ⏳ Phase 3 |
+| Weak Specification | 基準が曖昧な要求 | `style/weak-specification` | ✅ 実装済み |
 | Excessive Abbreviation | 略語の多用 | 要用語集連携 | ⏳ Phase 2 |
 
 ---
