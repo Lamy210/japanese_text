@@ -23,7 +23,7 @@ const nativeRuleIds = [
   'style/business-document-structure',
   'wording/request-cushion-review', 'markdown/blockquote-spacing',
   'markdown/blockquote-blank-lines',
-  'wording/repeated-phrase',
+  'wording/repeated-phrase', 'style/repeated-sentence-ending',
   'wording/double-honorific', 'wording/honorific-request', 'wording/doubled-object-particle', 'wording/tautology', 'wording/ambiguity', 'style/weak-specification', 'style/excessive-abbreviation',
   'style/mixed-tone', 'style/cross-paragraph-tone', 'style/consecutive-conjunction',
   'style/additive-conjunction-density', 'style/mixed-conjunction-density',

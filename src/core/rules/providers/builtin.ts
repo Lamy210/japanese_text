@@ -18,6 +18,7 @@ import { businessDocumentStructureRule } from '../fast/business-document-structu
 import { blockquoteSpacingRule, unnecessaryCushionRule } from '../fast/business-writing'
 import { blockquoteBlankLinesRule } from '../fast/blockquote-blank-lines'
 import { repeatedPhraseRule, consecutiveConjunctionRule, additiveConjunctionDensityRule, mixedConjunctionDensityRule } from '../fast/repeated-expression'
+import { repeatedSentenceEndingRule } from '../fast/repeated-ending'
 import { doubleHonorificRule } from '../fast/double-honorific'
 import { honorificRequestRule } from '../fast/honorific-request'
 import { doubledObjectParticleRule } from '../fast/doubled-object-particle'
@@ -69,6 +70,7 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     blockquoteSpacingRule,
     blockquoteBlankLinesRule,
     repeatedPhraseRule,
+    repeatedSentenceEndingRule,
     doubleHonorificRule,
     honorificRequestRule,
     doubledObjectParticleRule,
