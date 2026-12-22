@@ -155,6 +155,24 @@ test.describe('SchneeWrite Phase 0+1 PoC E2E', () => {
     await expect(diff.locator('.diff-delete')).toContainText('あらかじめ')
   })
 
+  test('Replacing the whole document keeps the revision advancing', async ({ page }) => {
+    const content = page.locator('.cm-content')
+    await content.click()
+    await page.keyboard.press('ControlOrMeta+A')
+
+    const status = page.locator('.status-bar')
+    const revisionOf = async (): Promise<number> =>
+      Number((await status.textContent())?.match(/rev (\d+)/)?.[1])
+    const before = await revisionOf()
+
+    // 1回の入力イベントで、それより短い本文へ置換する。
+    // 旧revisionの診断範囲を新本文へ適用すると RangeError で更新が中断され、
+    // revision が進まなくなる (診断が永久に古いままになる) 回帰の検査。
+    await page.keyboard.insertText('短い文。')
+
+    await expect.poll(revisionOf).toBeGreaterThan(before)
+  })
+
   test('Multi-candidate picker lists the primary replacement first', async ({ page }) => {
     const content = page.locator('.cm-content')
     await content.click()

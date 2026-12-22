@@ -4,7 +4,7 @@
  * Redux等のglobal state libraryは導入せず、SolidJS primitives (signal / store) を利用する。
  */
 
-import { createMemo, createSignal, createRoot } from 'solid-js'
+import { batch, createMemo, createSignal, createRoot } from 'solid-js'
 import { createStore } from 'solid-js/store'
 import type { Diagnostic, DocumentType, RuleError, RuleTier } from '../core/types'
 import { splitSentences, isSubstantiveSentence } from '../core/text/segmenter'
@@ -209,21 +209,29 @@ export const appState = {
   docType,
   revision,
   setDocument: (text: string, name?: string, type?: DocumentType): void => {
-    setDocumentText(text)
-    if (name !== undefined) setDocumentName(name)
-    if (type !== undefined) setDocType(type)
-    setRevision((r) => r + 1)
+    batch(() => {
+      setDocumentText(text)
+      if (name !== undefined) setDocumentName(name)
+      if (type !== undefined) setDocType(type)
+      setRevision((r) => r + 1)
+    })
   },
   onDocumentEdited: (text: string): void => {
-    setDocumentText(text)
-    setRevision((r) => r + 1)
+    // 本文と revision を不可分に更新する。片方だけが通知されると、
+    // 旧revisionの診断が新本文へ適用されて範囲外エラーになる。
+    batch(() => {
+      setDocumentText(text)
+      setRevision((r) => r + 1)
+    })
     scheduleNlpAnalysis()
   },
   /** Reject in-flight lint results computed under the previous RuleProfile. */
   invalidateAnalysisForConfigChange: (): void => {
-    setRevision((r) => r + 1)
-    setSelectedDiagnosticId(null)
-    setTierResults({ fast: undefined, deep: undefined, idle: undefined })
+    batch(() => {
+      setRevision((r) => r + 1)
+      setSelectedDiagnosticId(null)
+      setTierResults({ fast: undefined, deep: undefined, idle: undefined })
+    })
   },
   documentSummaries,
   setDocumentSummaries: (values: DocumentSummary[]): void => {

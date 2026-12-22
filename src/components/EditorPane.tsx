@@ -63,7 +63,14 @@ export function EditorPane() {
 
     createEffect(() => {
       const diagnostics = appState.diagnostics()
-      view.dispatch(setDiagnostics(view.state, toCodeMirrorDiagnostics(diagnostics)))
+      // 本文が短くなった直後に古い範囲の診断が残ることがある。
+      // 範囲外の診断が1件でもあると setDiagnostics 全体が失敗するため、
+      // 現在の文書に適用できるものだけを渡す。
+      const docLength = view.state.doc.length
+      const applicable = diagnostics.filter(
+        (d) => d.start >= 0 && d.start <= d.end && d.end <= docLength
+      )
+      view.dispatch(setDiagnostics(view.state, toCodeMirrorDiagnostics(applicable)))
     })
 
     createEffect(() => {
