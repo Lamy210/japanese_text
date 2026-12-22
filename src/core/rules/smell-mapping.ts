@@ -22,6 +22,7 @@ export type ProseSmellId =
   | 'ambiguous-subject'
   | 'unresolved-reference'
   | 'weak-specification'
+  | 'unclear-requirement'
   | 'excessive-abbreviation'
 
 /** Smell ID → 表示ラベル・説明 */
@@ -38,6 +39,7 @@ export const PROSE_SMELL_META: Record<ProseSmellId, { label: string; description
   'ambiguous-subject': { label: '曖昧な主語', description: '主語が不明確です（Phase 2）' },
   'unresolved-reference': { label: '不明な参照先', description: '指示語の参照先が曖昧です（Phase 3）' },
   'weak-specification': { label: '曖昧な要件', description: '基準が曖昧な要求があります' },
+  'unclear-requirement': { label: '不明確な要件', description: '要求が確定していない・判定できない箇所があります' },
   'excessive-abbreviation': { label: '略語多用', description: '未定義の略語が多く使われています' },
 } as const
 
@@ -57,6 +59,7 @@ const RULE_TO_SMELL: ReadonlyMap<string, ProseSmellId> = new Map([
   ['wording/nominalized-action', 'nominalized-action'],
   ['wording/double-honorific', 'double-honorific'],
   ['style/weak-specification', 'weak-specification'],
+  ['style/unclear-requirement', 'unclear-requirement'],
   ['style/excessive-abbreviation', 'excessive-abbreviation'],
 ])
 
@@ -76,5 +79,6 @@ export const IMPLEMENTED_SMELLS: readonly ProseSmellId[] = [
   'nominalized-action',
   'double-honorific',
   'weak-specification',
+  'unclear-requirement',
   'excessive-abbreviation',
 ] as const

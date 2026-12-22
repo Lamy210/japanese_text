@@ -25,6 +25,7 @@ import { doubledObjectParticleRule } from '../fast/doubled-object-particle'
 import { tautologyRule } from '../fast/tautology'
 import { ambiguityRule } from '../fast/ambiguity'
 import { weakSpecificationRule } from '../fast/weak-specification'
+import { unclearRequirementRule } from '../fast/unclear-requirement'
 import { createExcessiveAbbreviationRule } from '../fast/excessive-abbreviation'
 import { commaCountRule } from '../deep/comma-count'
 import { sentenceSplitRule } from '../fast/sentence-split'
@@ -77,6 +78,7 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     tautologyRule,
     ambiguityRule,
     weakSpecificationRule,
+    unclearRequirementRule,
     createExcessiveAbbreviationRule(() => config.terminology),
     mixedToneRule,
     crossParagraphToneRule,
