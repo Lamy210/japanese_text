@@ -66,6 +66,7 @@ describe('AppConfig compatibility projection', () => {
     config.citation.detectComparison = false
     config.formatter.enabled = false
     config.editor.showLineNumbers = false
+    config.nlpSuggestions = { paraphrase: false, bulletize: true }
     config.theme = 'light'
     config.privacy = { autoSave: false, privacyMode: true, ipadicLicenseAccepted: false }
 
