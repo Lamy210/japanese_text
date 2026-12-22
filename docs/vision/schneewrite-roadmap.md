@@ -1,6 +1,6 @@
 # SchneeWrite Roadmap — 日本語文章のリファクタリングと視覚的静的解析
 
-> **Status**: Phase 0 PoC完了 / Phase 1 (P0) 完了 / Phase 2 (P1) 進行中（Simple PPDB・候補ピッカー・文分割・差分比較）
+> **Status**: Phase 0 PoC完了 / Phase 1 (P0) 完了 / Phase 2 (P1) 完了（Simple PPDB・候補ピッカー・文分割・差分比較・箇条書き化）
 > **Last Updated**: 2026-12-22
 > **Related**: [Analysis Packs v5 Design](../superpowers/specs/2026-10-23-analysis-packs-nlp-detailed-design-v5.md), [Phase 0 PoC Initiative](../../hindsight/kp-b50979ad8515407da84f9db77c329bf0)
 
@@ -58,13 +58,13 @@ SchneeWriteは、japanese_textに「文章リファクタリング＋視覚的�
 | P0 | Vite 8 / WASM統合 | ✅ 完了 | `vite.config.ts` | vite-plugin-top-level-await削除、ネイティブサポート切替 |
 | P0 | E2E自動検証 | ✅ 完了 | `e2e/schneewrite-poc.spec.ts` | Playwright 9/9パス |
 
-### 🚧 Phase 2 (P1): 「改善支援」と「比較」
+### ✅ Phase 2 (P1): 「改善支援」と「比較」（完了）
 
 | 優先度 | 機能 | 状態 | 備考 |
 |--------|------|------|------|
 | P1 | 類義語・平易な言い換え候補 | ✅ Simple PPDB完了 | Simple PPDB Japanese評価済み。Sudachi同義語辞書は未対応 |
 | P1 | 文章分割候補 | ✅ 完了 | `style/sentence-split`。文末表現+接続表現の安全境界のみ対象。複数候補対応 |
-| P1 | 箇条書き化候補 | ⏳ 未着手 | 名詞句の列挙判定に形態素解析が必要 |
+| P1 | 箇条書き化候補 | ✅ 完了 | NLP Provider `style/enumeration-list`。名詞句列挙+述語の安全形のみ |
 | P1 | リファクタリング前後の比較表示 | ✅ 完了 | インラインdiff UI（`DiffPreview`）。候補ピッカーの選択に追従 |
 | P1 | 複数候補ピッカーUI | ✅ 完了 | Quick Fixの単一候補制限を解除 |
 | P1 | Linderaライセンス承認フロー | ✅ 完了 | Settings UIにIPADIC利用同意チェックボックス追加（Phase 1 P0で前倒し実装） |
@@ -167,7 +167,7 @@ SchneeWriteは、japanese_textに「文章リファクタリング＋視覚的�
 2. **述語推定の精度**: 形態素解析前の簡易正規表現ベース。Lindera統合後に精密版へ移行
 3. **Gutter描画**: 1行に複数文がある場合は最高スコアを採用。文途中でのグラデーション表示は未対応
 4. **パフォーマンス**: `scoreSentenceComplexity()` は同期計算。長文書ではWorker化または增量計算の検討が必要
-5. **箇条書き化候補**: 列挙された名詞句と述語の境界判定に形態素解析が必要。現状は文分割候補 (`style/sentence-split`) のみ提供
+5. **箇条書き化候補**: 形態素解析（Lindera + IPADIC同意）が必要。列挙が名詞句で、直後が限られた助詞の場合のみ提案する保守的な実装
 
 ---
 

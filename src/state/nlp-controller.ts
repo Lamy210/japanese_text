@@ -8,7 +8,8 @@
 import { NlpWorkerClient } from '../core/nlp/worker-client'
 import type { NlpSnapshotIdentity } from '../core/nlp/session-coordinator'
 import { findParaphraseCandidates, SIMPLE_PPDB_RULE_ID } from '../core/nlp/simple-ppdb-provider'
-import type { Diagnostic } from '../core/types'
+import { findEnumerationCandidates, ENUMERATION_RULE_ID } from '../core/nlp/enumeration-provider'
+import type { Diagnostic, RawDiagnostic } from '../core/types'
 import { appState } from './app-state'
 
 const NLP_DEBOUNCE_MS = 1500
@@ -37,6 +38,24 @@ export function scheduleNlpAnalysis(): void {
     nlpTimer = null
     void runNlpAnalysis()
   }, NLP_DEBOUNCE_MS)
+}
+
+/** NLP Provider の生診断をUI用Diagnosticへ持ち上げる */
+function toNlpDiagnostic(raw: RawDiagnostic & { id: string }, ruleId: string): Diagnostic {
+  return {
+    id: raw.id,
+    ruleId,
+    severity: raw.severity ?? 'info',
+    message: raw.message,
+    start: raw.start,
+    end: raw.end,
+    line: 1, // NLP由来は行番号不要（エディタ側で計算）
+    column: raw.start + 1,
+    fixKind: raw.fixKind ?? 'none',
+    replacement: raw.replacement,
+    alternatives: raw.alternatives,
+    source: 'core'
+  }
 }
 
 async function runNlpAnalysis(): Promise<void> {
@@ -77,22 +96,14 @@ async function runNlpAnalysis(): Promise<void> {
     appState.setMorphTokens(outcome.value)
     appState.setNlpStatus('ready')
 
-    // Simple PPDB Provider: 形態素解析結果から言い換え候補を生成
-    const rawDiags = findParaphraseCandidates(outcome.value)
-    const diagnostics: Diagnostic[] = rawDiags.map((raw) => ({
-      id: raw.id,
-      ruleId: SIMPLE_PPDB_RULE_ID,
-      severity: raw.severity ?? 'info',
-      message: raw.message,
-      start: raw.start,
-      end: raw.end,
-      line: 1, // NLP由来は行番号不要（エディタ側で計算）
-      column: raw.start + 1,
-      fixKind: raw.fixKind ?? 'none',
-      replacement: raw.replacement,
-      alternatives: raw.alternatives,
-      source: 'core' as const
-    }))
+    // 形態素解析結果からNLP系の診断を生成する:
+    // Simple PPDB の言い換え + 列挙の箇条書き化
+    const diagnostics: Diagnostic[] = [
+      ...findParaphraseCandidates(outcome.value)
+        .map((raw) => toNlpDiagnostic(raw, SIMPLE_PPDB_RULE_ID)),
+      ...findEnumerationCandidates(outcome.value, text)
+        .map((raw) => toNlpDiagnostic(raw, ENUMERATION_RULE_ID))
+    ]
     appState.setNlpDiagnostics(diagnostics)
   } else if (outcome.status === 'failed') {
     appState.setMorphTokens([])
