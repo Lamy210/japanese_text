@@ -95,7 +95,7 @@ SchneeWriteは、japanese_textに「文章リファクタリング＋視覚的�
 | Ambiguous Subject | 曖昧な主語 | 要形態素解析 | ⏳ Phase 2 |
 | Unresolved Reference | 参照先が不明な指示語 | 要係り受け解析 | ⏳ Phase 3 |
 | Weak Specification | 基準が曖昧な要求 | `style/weak-specification` | ✅ 実装済み |
-| Excessive Abbreviation | 略語の多用 | 要用語集連携 | ⏳ Phase 2 |
+| Excessive Abbreviation | 略語の多用 | `style/excessive-abbreviation` + 用語集連携 | ✅ 実装済み |
 
 ---
 
