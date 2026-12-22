@@ -77,7 +77,23 @@ const ignoredForActiveDocument = (): readonly IgnoredDiagnostic[] => {
 
 // NLP由来の診断（Simple PPDB等）。derived ブロックより前に宣言することで
 // allDiagnostics メモ内での参照を安全にする。
-const [nlpDiagnostics, setNlpDiagnostics] = createSignal<Diagnostic[]>([])
+// 計算時の revision と共に保持し、本文が変わった時点で無効化する
+// (古い位置のまま診断を表示し続けない)。
+interface NlpDiagnosticBatch {
+  revision: number
+  diagnostics: Diagnostic[]
+}
+const [nlpDiagnosticBatch, setNlpDiagnosticBatch] = createSignal<NlpDiagnosticBatch>({
+  revision: -1,
+  diagnostics: []
+})
+const nlpDiagnostics = (): Diagnostic[] => {
+  const batch = nlpDiagnosticBatch()
+  return batch.revision === revision() ? batch.diagnostics : []
+}
+const setNlpDiagnostics = (diagnostics: Diagnostic[]): void => {
+  setNlpDiagnosticBatch({ revision: revision(), diagnostics })
+}
 
 const derived = createRoot(() => {
   const allDiagnostics = createMemo<Diagnostic[]>(() => {
@@ -349,6 +365,7 @@ export const appState = {
   resetDiagnosticsForDocumentContext: (): void => {
     setSelectedDiagnosticId(null)
     setTierResults({ fast: undefined, deep: undefined, idle: undefined })
+    setNlpDiagnosticBatch({ revision: -1, diagnostics: [] })
   },
 
   config,
