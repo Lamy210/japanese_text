@@ -11,6 +11,7 @@ import {
   CONFIG_SCHEMA_VERSION,
   DEFAULT_CITATION,
   DEFAULT_EDITOR,
+  DEFAULT_NLP_SUGGESTIONS,
   DEFAULT_PRIVACY,
   DEFAULT_TERMINOLOGY,
   MAX_ALTERNATIVES_COUNT,
@@ -68,6 +69,7 @@ export function createDefaultConfig(): AppConfig {
     formatter: { enabled: true },
     editor: { ...DEFAULT_EDITOR },
     privacy: { ...DEFAULT_PRIVACY },
+    nlpSuggestions: { ...DEFAULT_NLP_SUGGESTIONS },
     theme: 'system'
   }
 }
@@ -240,6 +242,19 @@ export function validateAppConfig(input: unknown): AppConfig {
     if (input.privacy.privacyMode !== undefined) config.privacy.privacyMode = Boolean(input.privacy.privacyMode)
     if (input.privacy.ipadicLicenseAccepted !== undefined) {
       config.privacy.ipadicLicenseAccepted = Boolean(input.privacy.ipadicLicenseAccepted)
+    }
+  }
+
+  // --- nlpSuggestions ---
+  if (input.nlpSuggestions !== undefined) {
+    if (!isRecord(input.nlpSuggestions)) {
+      throw new ConfigValidationError('nlpSuggestionsはオブジェクトである必要があります。')
+    }
+    if (input.nlpSuggestions.paraphrase !== undefined) {
+      config.nlpSuggestions.paraphrase = Boolean(input.nlpSuggestions.paraphrase)
+    }
+    if (input.nlpSuggestions.bulletize !== undefined) {
+      config.nlpSuggestions.bulletize = Boolean(input.nlpSuggestions.bulletize)
     }
   }
 

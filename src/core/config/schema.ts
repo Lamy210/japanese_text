@@ -58,6 +58,14 @@ export interface EditorPreferences {
   showLineNumbers: boolean
 }
 
+/** NLP (形態素解析) 由来の提案設定 */
+export interface NlpSuggestionSettings {
+  /** Simple PPDB による言い換え候補 */
+  paraphrase: boolean
+  /** 列挙の箇条書き化候補 */
+  bulletize: boolean
+}
+
 export interface PrivacyPolicy {
   /** 自動保存 (ONでIndexedDBへ本文保存) — §28 */
   autoSave: boolean
@@ -80,6 +88,7 @@ export interface AppConfig {
   formatter: FormatterPolicy
   editor: EditorPreferences
   privacy: PrivacyPolicy
+  nlpSuggestions: NlpSuggestionSettings
   theme: ThemeMode
 }
 
@@ -98,6 +107,12 @@ export const DEFAULT_CITATION: CitationPolicy = {
 export const DEFAULT_EDITOR: EditorPreferences = {
   fontSize: 15,
   showLineNumbers: true
+}
+
+/** NLP提案は既定で有効 (辞書同意がない環境では何も出ない) */
+export const DEFAULT_NLP_SUGGESTIONS: NlpSuggestionSettings = {
+  paraphrase: true,
+  bulletize: true
 }
 
 /** 新規ユーザーは本文を永続化しない Private Session から開始する。 */

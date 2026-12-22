@@ -1,4 +1,4 @@
-import { CONFIG_SCHEMA_VERSION, type AppConfig } from '../../core/config/schema'
+import { CONFIG_SCHEMA_VERSION, DEFAULT_NLP_SUGGESTIONS, type AppConfig } from '../../core/config/schema'
 import type { GlobalPreferences, RuleProfile, Workspace } from '../../core/workspace/types'
 import { resolveProfileAnalysisSettings, validateProfileAnalysisSettings } from '../../core/analysis/profile-settings'
 
@@ -37,6 +37,8 @@ export function composeAppConfig(state: ProjectedStorageState): AppConfig {
     formatter: structuredClone(state.profile.formatter),
     editor: structuredClone(state.preferences.editor),
     privacy: compatibilityPrivacy(state.workspace, state.ipadicLicenseAccepted ?? false),
+    // 旧RuleProfileには保存されていないため既定値で補完する
+    nlpSuggestions: structuredClone(state.profile.nlpSuggestions ?? DEFAULT_NLP_SUGGESTIONS),
     theme: state.preferences.theme
   }
 }
@@ -72,6 +74,7 @@ function splitCommon(
       // V2 analysis metadata is now explicit in AppConfig. Validate before
       // writing Profile records and never treat dictionary references as content.
       analysis: validateProfileAnalysisSettings(config.analysis),
+      nlpSuggestions: structuredClone(config.nlpSuggestions),
       customRules: structuredClone(current.profile.customRules),
       createdAt: current.profile.createdAt,
       updatedAt: now

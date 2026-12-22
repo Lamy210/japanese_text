@@ -172,6 +172,17 @@ export function validateRuleProfileRecord(raw: unknown): RuleProfile {
     sourcePresetId = preset
   }
 
+  let nlpSuggestions
+  if (value.nlpSuggestions !== undefined) {
+    try {
+      nlpSuggestions = validateAppConfig({ nlpSuggestions: value.nlpSuggestions }).nlpSuggestions
+    } catch (error) {
+      throw new WorkspaceRecordValidationError(
+        `ruleProfile.nlpSuggestions is invalid: ${error instanceof Error ? error.message : String(error)}`
+      )
+    }
+  }
+
   let validated
   try {
     validated = validateAppConfig({
@@ -212,6 +223,7 @@ export function validateRuleProfileRecord(raw: unknown): RuleProfile {
         }
       })()
     }),
+    ...(nlpSuggestions === undefined ? {} : { nlpSuggestions }),
     createdAt: requireTimestamp(value.createdAt, 'ruleProfile.createdAt'),
     updatedAt: requireTimestamp(value.updatedAt, 'ruleProfile.updatedAt')
   }

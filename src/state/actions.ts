@@ -15,6 +15,7 @@ import { checkCompleteFormatterLint } from '../core/formatter/lint-safety'
 import { prepareConfigImport } from '../core/config/transfer'
 import { applyFixesTransaction, applyReplacement, jumpToPosition } from '../editor/editor-adapter'
 import { lintController } from './lint-controller'
+import { scheduleNlpAnalysis } from './nlp-controller'
 import { appState } from './app-state'
 import {
   getStorageContext,
@@ -388,6 +389,16 @@ export function setDictionaryPackEnabled(enabled: boolean): void {
     draft.analysis = { ...draft.analysis, packs: { ...draft.analysis.packs, dictionary: enabled } }
   })
   persistAndRelint()
+}
+
+/** NLP提案 (言い換え・箇条書き化) のON/OFF。次回のNLP解析から反映する。 */
+export function setNlpSuggestionEnabled(key: 'paraphrase' | 'bulletize', enabled: boolean): void {
+  if (appState.config.nlpSuggestions[key] === enabled) return
+  appState.updateConfig(draft => {
+    draft.nlpSuggestions = { ...draft.nlpSuggestions, [key]: enabled }
+  })
+  persistAndRelint()
+  scheduleNlpAnalysis()
 }
 
 export function updateRuleSetting(ruleId: string, patch: { enabled?: boolean; severity?: string; options?: Record<string, number | boolean | string> }): void {

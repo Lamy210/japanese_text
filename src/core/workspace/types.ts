@@ -3,6 +3,7 @@ import type {
   EditorPreferences,
   FormatterPolicy,
   NgWordEntry,
+  NlpSuggestionSettings,
   PresetId,
   TermEntry,
   ThemeMode
@@ -47,6 +48,8 @@ export interface RuleProfile {
   formatter: FormatterPolicy
   /** Optional while old RuleProfile records remain v1; metadata is not yet an engine gate. */
   analysis?: ProfileAnalysisSettingsV2
+  /** Optional for legacy profiles; defaults apply when absent. */
+  nlpSuggestions?: NlpSuggestionSettings
   customRules: unknown[]
   createdAt: number
   updatedAt: number

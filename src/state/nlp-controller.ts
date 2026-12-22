@@ -102,19 +102,25 @@ async function runNlpAnalysis(): Promise<void> {
     appState.setMorphTokens(outcome.value)
     appState.setNlpStatus('ready')
 
+    const suggestions = appState.config.nlpSuggestions
+
     // PPDB辞書 (約575KB) は起動時bundleに含めず、必要になったここで取得する。
     // 取得待ちの間に本文が変わった場合は、古い位置の診断を出さないよう破棄する。
-    await ensureSimplePpdbDictionary()
+    if (suggestions.paraphrase) await ensureSimplePpdbDictionary()
     if (appState.revision() !== snapshot.documentRevision) return
 
     // 形態素解析結果からNLP系の診断を生成する:
-    // Simple PPDB の言い換え + 列挙の箇条書き化
+    // Simple PPDB の言い換え + 列挙の箇条書き化 (設定で個別にON/OFF)
     const lineIndex = new LineIndex(text)
     const diagnostics: Diagnostic[] = [
-      ...findParaphraseCandidates(outcome.value)
-        .map((raw) => toNlpDiagnostic(raw, SIMPLE_PPDB_RULE_ID, lineIndex)),
-      ...findEnumerationCandidates(outcome.value, text)
-        .map((raw) => toNlpDiagnostic(raw, ENUMERATION_RULE_ID, lineIndex))
+      ...(suggestions.paraphrase
+        ? findParaphraseCandidates(outcome.value)
+            .map((raw) => toNlpDiagnostic(raw, SIMPLE_PPDB_RULE_ID, lineIndex))
+        : []),
+      ...(suggestions.bulletize
+        ? findEnumerationCandidates(outcome.value, text)
+            .map((raw) => toNlpDiagnostic(raw, ENUMERATION_RULE_ID, lineIndex))
+        : [])
     ]
     appState.setNlpDiagnostics(diagnostics)
   } else if (outcome.status === 'failed') {

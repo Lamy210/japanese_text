@@ -11,6 +11,7 @@ import { appState } from '../state/app-state'
 import {
   updateRuleSetting,
   setDictionaryPackEnabled,
+  setNlpSuggestionEnabled,
   exportConfigFile,
   importConfigFile,
   onPrivacyModeChanged,
@@ -160,6 +161,31 @@ export function SettingsDialog() {
                   <p id="dictionary-pack-note" class="settings-note">
                     OFFの間は上記3種類の診断を停止します。個別ルールのON/OFFと用語集は保持され、
                     再びONにすると元の設定で解析します。この選択は現在のRuleProfileに保存されます。
+                  </p>
+                </fieldset>
+                <fieldset class="field-group">
+                  <legend>NLP提案 (形態素解析)</legend>
+                  <label class="checkbox-label">
+                    <input
+                      type="checkbox"
+                      aria-label="言い換え候補を有効にする"
+                      checked={appState.config.nlpSuggestions.paraphrase}
+                      onChange={(e) => setNlpSuggestionEnabled('paraphrase', e.currentTarget.checked)}
+                    />
+                    Simple PPDB による言い換え候補
+                  </label>
+                  <label class="checkbox-label">
+                    <input
+                      type="checkbox"
+                      aria-label="箇条書き化候補を有効にする"
+                      checked={appState.config.nlpSuggestions.bulletize}
+                      onChange={(e) => setNlpSuggestionEnabled('bulletize', e.currentTarget.checked)}
+                    />
+                    列挙の箇条書き化候補
+                  </label>
+                  <p class="settings-note">
+                    IPADIC辞書の利用に同意している場合のみ動作します。OFFにすると該当する提案を表示しません。
+                    この選択は現在のRuleProfileに保存されます。
                   </p>
                 </fieldset>
                 <For each={groupedRules()}>
