@@ -24,6 +24,14 @@ import {
   type StoredDocument
 } from '../storage/storage'
 
+/**
+ * 候補列挙 (`fixCandidates`) の index から修正を適用する。
+ * index 0 は replacement、1以降は alternatives[index - 1] に対応する。
+ */
+export function quickFixCandidate(diagnostic: Diagnostic, candidateIndex: number): void {
+  quickFix(diagnostic, candidateIndex === 0 ? undefined : candidateIndex - 1)
+}
+
 export function quickFix(diagnostic: Diagnostic, alternativeIndex?: number): void {
   // A diagnostic retained by an old UI event may refer to a previous Profile,
   // Pack, or document revision. Never apply that replacement to fresh content.

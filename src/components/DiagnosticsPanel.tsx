@@ -11,8 +11,9 @@
 import { For, Show, createMemo, createSignal } from 'solid-js'
 import type { Diagnostic } from '../core/types'
 import { diffTexts } from '../core/text/diff'
+import { fixCandidates } from '../core/diagnostic-fixes'
 import { appState } from '../state/app-state'
-import { allowDiagnosticSpelling, ignoreDiagnosticForDocument, restoreDocumentDiagnostic, jumpToDiagnostic, quickFix } from '../state/actions'
+import { allowDiagnosticSpelling, ignoreDiagnosticForDocument, restoreDocumentDiagnostic, jumpToDiagnostic, quickFixCandidate } from '../state/actions'
 import { createIgnoredDiagnostic } from '../state/ignored-diagnostics'
 import { getProseSmellForRule, PROSE_SMELL_META } from '../core/rules/smell-mapping'
 
@@ -188,15 +189,11 @@ export function DiagnosticsPanel() {
   )
 }
 
-/** alternatives がある場合はピッカーUIを表示、なければ単一候補のFixボタンを表示 */
+/** 複数候補がある場合はピッカーUIを表示、なければ単一候補のFixボタンを表示 */
 function AlternativePicker(props: { diagnostic: Diagnostic }) {
   const d = props.diagnostic
-  const hasAlternatives = d.alternatives !== undefined && d.alternatives.length > 0
-  const candidates = (): string[] => {
-    if (hasAlternatives) return [...d.alternatives!]
-    if (d.replacement !== undefined) return [d.replacement]
-    return []
-  }
+  /** 第一候補 (replacement) を含む全候補 */
+  const candidates = (): string[] => fixCandidates(d)
   const [selectedIndex, setSelectedIndex] = createSignal(0)
   /** 選択中の修正候補 (ピッカーの表示と差分の両方に使う) */
   const selected = (): string => candidates()[selectedIndex()] ?? ''
@@ -208,7 +205,7 @@ function AlternativePicker(props: { diagnostic: Diagnostic }) {
     <div class="diagnostic-fix-preview">
       <span class="fix-arrow" aria-label="修正候補">→</span>
       <Show
-        when={hasAlternatives && candidates().length > 1}
+        when={candidates().length > 1}
         fallback={
           <>
             <code class="fix-replacement">{candidates()[0] === '' ? '(削除)' : candidates()[0]}</code>
@@ -217,7 +214,7 @@ function AlternativePicker(props: { diagnostic: Diagnostic }) {
               class="btn btn-small btn-fix"
               onClick={(e) => {
                 e.stopPropagation()
-                quickFix(d)
+                quickFixCandidate(d, 0)
               }}
               title="この修正を適用"
             >
@@ -244,7 +241,7 @@ function AlternativePicker(props: { diagnostic: Diagnostic }) {
           class="btn btn-small btn-fix"
           onClick={(e) => {
             e.stopPropagation()
-            quickFix(d, selectedIndex())
+            quickFixCandidate(d, selectedIndex())
           }}
           title="選択した修正を適用"
         >

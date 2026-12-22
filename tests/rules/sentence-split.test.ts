@@ -27,8 +27,8 @@ describe('style/sentence-split: 長い文の分割候補', () => {
     expect(d.end).toBe(text.length)
     expect(d.fixKind).toBe('suggestion')
     expect(d.replacement).toBe(expectedSplit(text, text.indexOf('、')))
-    // 先頭候補も alternatives から到達できる
-    expect(d.alternatives?.[0]).toBe(d.replacement)
+    // 単一候補の場合 alternatives は持たない (規約: alternatives は第一候補を除く)
+    expect(d.alternatives).toBeUndefined()
     expect(d.message.length).toBeGreaterThan(10)
   })
 
@@ -81,10 +81,11 @@ describe('style/sentence-split: 長い文の分割候補', () => {
     const text = '最初の処理が完了しました、次の処理はまだ実行中です、また最後の処理は未着手です。'
     const diagnostics = run(text, 20)
     expect(diagnostics).toHaveLength(1)
+    const replacement = diagnostics[0]!.replacement!
+    expect(replacement).toContain('。また最後の処理')
     const alternatives = diagnostics[0]?.alternatives ?? []
-    expect(alternatives.length).toBe(2)
-    expect(alternatives[0]).toContain('。また最後の処理')
-    expect(alternatives[1]).toContain('ました。次の処理')
+    expect(alternatives).toHaveLength(1)
+    expect(alternatives[0]).toContain('ました。次の処理')
   })
 
   test('minLength オプションを尊重し、範囲外は既定値60に戻す', () => {
@@ -108,7 +109,7 @@ describe('style/sentence-split: 長い文の分割候補', () => {
   })
 
   test('alternatives は長さ上限を超えず、超過する場合は提示しない', () => {
-    const moderate = `${'長い前置きを繰り返します'.repeat(12)}、続きの文章です。`
+    const moderate = `${'長い前置きを繰り返します'.repeat(6)}、${'中くらいの前置きです'.repeat(3)}、続きの文章です。`
     const moderateDiagnostics = run(moderate, 20)
     expect(moderateDiagnostics).toHaveLength(1)
     expect(moderateDiagnostics[0]?.alternatives?.length).toBeGreaterThan(0)

@@ -154,4 +154,26 @@ test.describe('SchneeWrite Phase 0+1 PoC E2E', () => {
     // 冗長表現の削除部分が差分として強調される
     await expect(diff.locator('.diff-delete')).toContainText('あらかじめ')
   })
+
+  test('Multi-candidate picker lists the primary replacement first', async ({ page }) => {
+    const content = page.locator('.cm-content')
+    await content.click()
+    await page.keyboard.press('ControlOrMeta+A')
+    await page.keyboard.type(
+      '最初の長い処理がすべて問題なく完了しました、次の処理はまだ実行中です、また最後の処理はまだ未着手のまま残っている状態です。'
+    )
+    await page.getByRole('button', { name: 'Lint', exact: true }).click()
+
+    // 入力を置換した直後は前の文書の診断が残るため、入力内容を含む項目に限定する
+    const item = page
+      .locator('.diagnostic-item', { hasText: 'style/sentence-split' })
+      .filter({ hasText: '未着手' })
+      .first()
+    await expect(item).toBeVisible({ timeout: 10_000 })
+
+    // 第一候補 (接続表現「また」の直前) がピッカーの先頭に出る
+    const options = item.locator('.fix-alternative-select option')
+    await expect(options).toHaveCount(2)
+    await expect(options.nth(0)).toContainText('。また')
+  })
 })

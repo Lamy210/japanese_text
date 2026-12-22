@@ -168,19 +168,18 @@ export const sentenceSplitRule: CoreRule = {
         .slice(0, MAX_CANDIDATES)
       if (candidates.length === 0) continue
 
-      // 先頭候補を replacement とし、全候補を alternatives にも含める。
-      // パネルの候補ピッカーは alternatives のみを列挙するため、
-      // 先頭候補を拾えなくならないよう重複を許容する。
+      // 規約: replacement が第一候補、alternatives は第一候補を除く追加候補。
       // alternatives はエンジン側で MAX_ALTERNATIVE_LENGTH に切り詰められるため、
       // 上限を超える候補は alternatives から外す (replacement は切り詰められない)。
       const replacements = candidates.map((candidate) =>
         buildReplacement(ctx.text, sentence.start, sentence.end, candidate.comma)
       )
       const primary = replacements[0]!
-      // primary が上限を超える場合は alternatives を出さない。
-      // 出すとピッカー/ツールチップの先頭が primary でなくなり、到達できない候補が生まれる。
+      // primary が上限を超える場合は alternatives を出さない (切り詰めると文が壊れる)。
       const safeAlternatives = primary.length <= MAX_ALTERNATIVE_LENGTH
-        ? replacements.filter((replacement) => replacement.length <= MAX_ALTERNATIVE_LENGTH)
+        ? replacements.filter(
+            (replacement) => replacement !== primary && replacement.length <= MAX_ALTERNATIVE_LENGTH
+          )
         : []
 
       results.push({

@@ -24,6 +24,7 @@ import { search, searchKeymap } from '@codemirror/search'
 import { lintGutter, lintKeymap, type Diagnostic as CMDiagnostic, type Action } from '@codemirror/lint'
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown'
 import type { Diagnostic } from '../core/types'
+import { fixCandidates } from '../core/diagnostic-fixes'
 
 export const lineNumbersCompartment = new Compartment()
 
@@ -31,10 +32,9 @@ export const lineNumbersCompartment = new Compartment()
 export function toCodeMirrorDiagnostics(diagnostics: Diagnostic[]): CMDiagnostic[] {
   return diagnostics.map((d) => {
     const actions: Action[] = []
-    // alternatives があれば最初の候補をデフォルトActionに、選択肢はtooltipに表示
-    const defaultReplacement = d.alternatives && d.alternatives.length > 0
-      ? d.alternatives[0]
-      : d.replacement
+    // 第一候補 (replacement) をデフォルトActionに、残りはtooltipに並べる
+    const candidates = fixCandidates(d)
+    const defaultReplacement = candidates[0]
 
     if (defaultReplacement !== undefined) {
       const label = d.fixKind === 'safe' ? '修正 (Safe Fix)' : '修正 (Suggestion)'
@@ -49,21 +49,19 @@ export function toCodeMirrorDiagnostics(diagnostics: Diagnostic[]): CMDiagnostic
           })
         }
       })
-      // alternatives が複数ある場合、各候補を個別Actionとしても追加
-      if (d.alternatives && d.alternatives.length > 1) {
-        for (let i = 1; i < d.alternatives.length; i++) {
-          const alt = d.alternatives[i]
-          actions.push({
-            name: `候補${i + 1}: ${alt}`,
-            apply: (view: EditorView) => {
-              view.dispatch({
-                changes: { from: d.start, to: d.end, insert: alt },
-                selection: { anchor: d.start + alt.length },
-                userEvent: 'input.quickfix'
-              })
-            }
-          })
-        }
+      // 追加候補を個別Actionとしても追加
+      for (let i = 1; i < candidates.length; i++) {
+        const alt = candidates[i]!
+        actions.push({
+          name: `候補${i + 1}: ${alt}`,
+          apply: (view: EditorView) => {
+            view.dispatch({
+              changes: { from: d.start, to: d.end, insert: alt },
+              selection: { anchor: d.start + alt.length },
+              userEvent: 'input.quickfix'
+            })
+          }
+        })
       }
     }
     const severityLabel = d.severity === 'error' ? 'Error' : d.severity === 'warning' ? 'Warning' : 'Info'
