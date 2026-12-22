@@ -8,13 +8,17 @@
 
 import type { MorphToken } from './types'
 import type { RawDiagnostic } from '../types'
-import ppdbData from '../../assets/simple-ppdb.json'
 
 /** PPDBエントリ（ビルド済みJSON v2形式） */
 export interface PpdbAggregatedEntry {
   readonly source: string
   readonly targets: readonly string[]
   readonly prob: number
+}
+
+/** ビルド済みJSONのv2スキーマ */
+export interface PpdbDataV2 {
+  readonly entries: readonly PpdbAggregatedEntry[]
 }
 
 /** Provider内部で使用する展開済みエントリ */
@@ -38,15 +42,15 @@ export interface ParaphraseDiagnostic extends RawDiagnostic {
 
 /**
  * PPDB辞書をMapに構築する（v2スキーマ対応）。
- * ビルド済みJSONの `{ source, targets[], prob }` 形式を読み込み、
+ * `{ source, targets[], prob }` 形式を読み込み、
  * targets[0] を primary、targets.slice(1) を alternatives として展開する。
  * key: source語, value: そのsourceに対する候補リスト (prob降順)
  */
-export function loadSimplePpdbDictionary(): Map<string, readonly PpdbEntry[]> {
+export function buildSimplePpdbDictionary(
+  data: PpdbDataV2
+): Map<string, readonly PpdbEntry[]> {
   const map = new Map<string, PpdbEntry[]>()
-  // v2スキーマ: entries は { source, targets: string[], prob }[]
-  const aggregatedEntries = (ppdbData as unknown as { entries: PpdbAggregatedEntry[] }).entries
-  for (const agg of aggregatedEntries) {
+  for (const agg of data.entries) {
     const entries: PpdbEntry[] = agg.targets.map((target) => ({
       source: agg.source,
       target,
@@ -57,13 +61,34 @@ export function loadSimplePpdbDictionary(): Map<string, readonly PpdbEntry[]> {
   return map
 }
 
-// 遅延初期化: import時の同期コストを回避し、初回使用時にのみ辞書を構築する
+// 遅延初期化: JSON (約575KB) を起動時bundleへ含めないため dynamic import する。
+// NLP解析が完了したときだけ辞書が必要になる (ライセンス同意 + 形態素解析後)。
 let _dictionary: Map<string, readonly PpdbEntry[]> | null = null
-function getDictionary(): Map<string, readonly PpdbEntry[]> {
-  if (_dictionary === null) {
-    _dictionary = loadSimplePpdbDictionary()
-  }
+let _loading: Promise<Map<string, readonly PpdbEntry[]> | null> | null = null
+
+/** ロード済みのPPDB辞書。未ロードなら null */
+export function getSimplePpdbDictionary(): Map<string, readonly PpdbEntry[]> | null {
   return _dictionary
+}
+
+/**
+ * PPDB辞書を必要時にロードする。取得に失敗した場合は null を返し、
+ * 次回呼び出しで再試行する (オフラインでも他の診断は継続する)。
+ */
+export async function ensureSimplePpdbDictionary(): Promise<Map<string, readonly PpdbEntry[]> | null> {
+  if (_dictionary !== null) return _dictionary
+  if (_loading === null) {
+    _loading = import('../../assets/simple-ppdb.json')
+      .then((module) => {
+        _dictionary = buildSimplePpdbDictionary(module.default as unknown as PpdbDataV2)
+        return _dictionary
+      })
+      .catch(() => null)
+      .finally(() => {
+        _loading = null
+      })
+  }
+  return _loading
 }
 
 /**
@@ -107,6 +132,9 @@ function makeDiagnosticId(start: number, end: number, index: number): string {
 export function findParaphraseCandidates(
   tokens: readonly MorphToken[]
 ): ParaphraseDiagnostic[] {
+  // 辞書未ロード (dynamic import 失敗・未完了) の場合は何も出さない
+  const dictionary = getSimplePpdbDictionary()
+  if (dictionary === null) return []
   const results: ParaphraseDiagnostic[] = []
   // 同一spanの重複チェック用 (spanKey → そのspanで既に生成した件数)
   const seenSpans = new Map<string, number>()
@@ -115,7 +143,7 @@ export function findParaphraseCandidates(
     const matchKey = getMatchKey(token)
     if (matchKey === null) continue
 
-    const candidates = getDictionary().get(matchKey)
+    const candidates = dictionary.get(matchKey)
     if (candidates === undefined || candidates.length === 0) continue
 
     const spanKey = `${token.startUtf16}:${token.endUtf16}`

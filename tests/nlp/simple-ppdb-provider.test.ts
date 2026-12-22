@@ -6,12 +6,19 @@
  * 「空振りしてもパスする」テストは置かない）。
  */
 
-import { describe, expect, test } from 'vitest'
+import { beforeAll, describe, expect, test } from 'vitest'
 import {
+  buildSimplePpdbDictionary,
+  ensureSimplePpdbDictionary,
   findParaphraseCandidates,
-  loadSimplePpdbDictionary,
+  getSimplePpdbDictionary,
   SIMPLE_PPDB_RULE_ID
 } from '../../src/core/nlp/simple-ppdb-provider'
+
+// 辞書は起動時bundleに含めないため、テストでは明示的にロードする
+beforeAll(async () => {
+  await ensureSimplePpdbDictionary()
+})
 import type { MorphToken } from '../../src/core/nlp/types'
 import { collectSafeFixes } from '../../src/core/formatter/formatter'
 import type { Diagnostic } from '../../src/core/types'
@@ -53,9 +60,9 @@ function toDiagnostic(raw: ReturnType<typeof findParaphraseCandidates>[number]):
   }
 }
 
-describe('loadSimplePpdbDictionary', () => {
+describe('PPDB辞書の遅延ロード', () => {
   test('辞書がロードされ、sourceごとにエントリがグループ化される', () => {
-    const dict = loadSimplePpdbDictionary()
+    const dict = getSimplePpdbDictionary()!
     // v2スキーマ: 10,000 source語（MIN_PROB=0.3, MAX_SOURCES=10000）
     expect(dict.size).toBe(10000)
 
@@ -67,7 +74,7 @@ describe('loadSimplePpdbDictionary', () => {
   })
 
   test('同一sourceの複数候補はビルド時に集約されている', () => {
-    const dict = loadSimplePpdbDictionary()
+    const dict = getSimplePpdbDictionary()!
     // v2スキーマ: 「尋常科」は targets: ["コース", "本科"] を持つ
     const entries = dict.get('尋常科')
     expect(entries).toBeDefined()
@@ -79,13 +86,25 @@ describe('loadSimplePpdbDictionary', () => {
   })
 
   test('複数候補を持つsourceが存在する', () => {
-    const dict = loadSimplePpdbDictionary()
+    const dict = getSimplePpdbDictionary()!
     let multiCount = 0
     for (const [, entries] of dict) {
       if (entries.length > 1) multiCount++
     }
     // v2スキーマ: 193語が複数候補を持つ（MIN_PROB=0.3, MAX_TARGETS=3）
     expect(multiCount).toBe(193)
+  })
+
+  test('buildSimplePpdbDictionary は targets を候補リストへ展開する', () => {
+    const dict = buildSimplePpdbDictionary({
+      entries: [
+        { source: '甲', targets: ['A', 'B'], prob: 0.9 },
+        { source: '乙', targets: ['C'], prob: 0.4 }
+      ]
+    })
+    expect([...dict.keys()]).toEqual(['甲', '乙'])
+    expect(dict.get('甲')?.map((entry) => entry.target)).toEqual(['A', 'B'])
+    expect(dict.get('乙')?.[0]?.prob).toBe(0.4)
   })
 })
 
