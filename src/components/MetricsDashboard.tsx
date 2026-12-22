@@ -8,6 +8,7 @@
 import { createMemo, createSignal, onCleanup } from 'solid-js'
 import { appState } from '../state/app-state'
 import { scoreSentenceComplexity } from '../core/metrics/sentence-complexity'
+import { getProseSmellForRule } from '../core/rules/smell-mapping'
 import '../styles/metrics-dashboard.css'
 
 export function MetricsDashboard() {
@@ -67,9 +68,10 @@ export function MetricsDashboard() {
   const redundancyStats = createMemo(() => {
     const counts = appState.diagnosticCounts()
     const diags = appState.diagnostics()
-    // 冗長表現関連の診断をフィルタ（ruleId に redundancy/wording が含まれるもの）
+    // 冗長表現のSmellに分類される診断だけを数える
+    // (wordingカテゴリ全体には用語統一・NGワード等が含まれるため)
     const redundancyDiags = diags.filter(
-      (d) => d.ruleId.includes('redundancy') || d.ruleId.includes('wording')
+      (d) => getProseSmellForRule(d.ruleId) === 'redundant-expression'
     )
     const fixable = redundancyDiags.filter(
       (d) => d.fixKind !== 'none' && d.replacement !== undefined
