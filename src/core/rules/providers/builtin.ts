@@ -32,6 +32,7 @@ import { createExcessiveAbbreviationRule } from '../fast/excessive-abbreviation'
 import { commaCountRule } from '../deep/comma-count'
 import { sentenceSplitRule } from '../fast/sentence-split'
 import { particleNoChainRule } from '../fast/particle-no-chain'
+import { missingTerminalPeriodRule } from '../fast/missing-terminal-period'
 import { paragraphDensityRule } from '../fast/paragraph-density'
 import { mixedToneRule } from '../fast/mixed-tone'
 import { crossParagraphToneRule } from '../fast/cross-paragraph-tone'
@@ -93,6 +94,7 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     commaCountRule,
     sentenceSplitRule,
     particleNoChainRule,
+    missingTerminalPeriodRule,
     paragraphDensityRule,
     headingOrderRule,
     createCitationNumberRule(() => config.citation),
