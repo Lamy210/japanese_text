@@ -32,6 +32,7 @@
     "@textlint/textlint-plugin-text": "^15.8.0",
     "assert": "^2.1.0",
     "codemirror": "^6.0.2",
+    "joyo-kanji": "^0.2.1",
     "lindera-wasm": "^7.4.2",
     "solid-js": "^1.9.17",
     "textlint-rule-no-hankaku-kana": "^2.0.1",

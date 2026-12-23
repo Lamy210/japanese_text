@@ -21,3 +21,8 @@ declare module '@textlint/textlint-plugin-text' {
   const plugin: { default: unknown }
   export default plugin
 }
+declare module 'joyo-kanji' {
+  // CommonJS: module.exports = { kanji: [...] } (2,136 chars)
+  const data: { readonly kanji: readonly string[] }
+  export default data
+}

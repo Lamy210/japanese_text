@@ -28,7 +28,7 @@ const nativeRuleIds = [
   'wording/double-honorific', 'wording/honorific-request', 'wording/kudasai-hiragana', 'wording/doubled-object-particle', 'wording/tautology', 'wording/ambiguity', 'wording/double-negative', 'wording/ra-nuki', 'wording/sa-ire', 'style/weak-specification', 'style/unclear-requirement', 'style/excessive-abbreviation',
   'style/mixed-tone', 'style/cross-paragraph-tone', 'style/consecutive-conjunction',
   'style/additive-conjunction-density', 'style/mixed-conjunction-density',
-  'style/comma-count', 'style/sentence-split', 'style/particle-no-chain', 'style/missing-terminal-period', 'style/max-kanji-continuous-length', 'style/paragraph-density', 'markdown/heading-order',
+  'style/comma-count', 'style/sentence-split', 'style/particle-no-chain', 'style/missing-terminal-period', 'style/max-kanji-continuous-length', 'style/non-joyo-kanji', 'style/paragraph-density', 'markdown/heading-order',
   'evidence/citation-number', 'evidence/citation-comparison',
   'evidence/citation-external-fact', 'reference/undefined',
   'reference/empty-url', 'reference/malformed-url',

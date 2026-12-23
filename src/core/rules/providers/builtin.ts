@@ -38,6 +38,7 @@ import { sentenceSplitRule } from '../fast/sentence-split'
 import { particleNoChainRule } from '../fast/particle-no-chain'
 import { missingTerminalPeriodRule } from '../fast/missing-terminal-period'
 import { maxKanjiContinuousLengthRule } from '../fast/max-kanji-continuous-length'
+import { nonJoyoKanjiRule } from '../fast/non-joyo-kanji'
 import { paragraphDensityRule } from '../fast/paragraph-density'
 import { mixedToneRule } from '../fast/mixed-tone'
 import { crossParagraphToneRule } from '../fast/cross-paragraph-tone'
@@ -105,6 +106,7 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     particleNoChainRule,
     missingTerminalPeriodRule,
     maxKanjiContinuousLengthRule,
+    nonJoyoKanjiRule,
     paragraphDensityRule,
     headingOrderRule,
     createCitationNumberRule(() => config.citation),
