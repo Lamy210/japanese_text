@@ -77,6 +77,35 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* スメル内訳 */
+  .smell-summary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .smell-summary-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .smell-summary-item dt {
+    font-size: 12px;
+    color: var(--fg-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .smell-summary-item dd {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--fg);
+    font-variant-numeric: tabular-nums;
+  }
+
   /* ダークテーマ対応 */
   [data-theme='dark'] .complexity-bars .bar.simple {
     background: #1b4332;

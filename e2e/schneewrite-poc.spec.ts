@@ -21,15 +21,16 @@ test.describe('SchneeWrite Phase 0+1 PoC E2E', () => {
     const dashboard = page.locator('.metrics-dashboard')
     await expect(dashboard).toBeVisible()
 
-    // Verify all four sections exist
+    // Verify all five sections exist
     const sections = dashboard.locator('.metrics-section')
     const count = await sections.count()
-    expect(count).toBe(4) // 基本統計, 複雑度, 冗長度, 全体評価
+    expect(count).toBe(5) // 基本統計, 複雑度, 冗長度, スメル内訳, 全体評価
 
     // Verify key section headings are present (use role selector to avoid matching detail text)
     await expect(dashboard.getByRole('heading', { name: '基本統計' })).toBeVisible()
     await expect(dashboard.getByRole('heading', { name: '複雑度' })).toBeVisible()
     await expect(dashboard.getByRole('heading', { name: '冗長度' })).toBeVisible()
+    await expect(dashboard.getByRole('heading', { name: 'スメル内訳' })).toBeVisible()
     await expect(dashboard.getByRole('heading', { name: '全体評価' })).toBeVisible()
   })
 

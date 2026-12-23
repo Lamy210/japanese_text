@@ -5,10 +5,11 @@
  * 基本統計・複雑度・冗長度・全体評価をリアクティブに表示する。
  */
 
-import { createMemo, createSignal, onCleanup } from 'solid-js'
+import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js'
 import { appState } from '../state/app-state'
 import { scoreSentenceComplexity } from '../core/metrics/sentence-complexity'
-import { getProseSmellForRule } from '../core/rules/smell-mapping'
+import { countProseSmells } from '../core/metrics/prose-smells'
+import { getProseSmellForRule, PROSE_SMELL_META } from '../core/rules/smell-mapping'
 import '../styles/metrics-dashboard.css'
 
 export function MetricsDashboard() {
@@ -82,6 +83,9 @@ export function MetricsDashboard() {
       suggestionCount: counts.fixable,
     }
   })
+
+  // Smell内訳（診断をSmell別に集計し、件数の多い順に表示する）
+  const smellSummary = createMemo(() => countProseSmells(appState.diagnostics().map((d) => d.ruleId)))
 
   // 全体評価（暫定: 平均複雑度スコアの逆数ベース 0-100）
   const overallReadability = createMemo(() => {
@@ -184,6 +188,28 @@ export function MetricsDashboard() {
             <dd>{redundancyStats().suggestionCount}</dd>
           </div>
         </dl>
+      </section>
+
+      {/* スメル内訳 */}
+      <section class="metrics-section">
+        <h3>スメル内訳</h3>
+        <Show
+          when={smellSummary().length > 0}
+          fallback={<p class="metrics-detail">検出されたスメルはありません</p>}
+        >
+          <dl class="smell-summary-list">
+            <For each={smellSummary()}>
+              {(entry) => (
+                <div class="smell-summary-item">
+                  <dt title={PROSE_SMELL_META[entry.smell].description}>
+                    {PROSE_SMELL_META[entry.smell].label}
+                  </dt>
+                  <dd>{entry.count}</dd>
+                </div>
+              )}
+            </For>
+          </dl>
+        </Show>
       </section>
 
       {/* 全体評価 */}
