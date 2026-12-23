@@ -22,6 +22,7 @@ import { repeatedPhraseRule, consecutiveConjunctionRule, additiveConjunctionDens
 import { repeatedSentenceEndingRule } from '../fast/repeated-ending'
 import { doubleHonorificRule } from '../fast/double-honorific'
 import { honorificRequestRule } from '../fast/honorific-request'
+import { kudasaiHiraganaRule } from '../fast/kudasai-hiragana'
 import { doubledObjectParticleRule } from '../fast/doubled-object-particle'
 import { tautologyRule } from '../fast/tautology'
 import { ambiguityRule } from '../fast/ambiguity'
@@ -82,6 +83,7 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     repeatedSentenceEndingRule,
     doubleHonorificRule,
     honorificRequestRule,
+    kudasaiHiraganaRule,
     doubledObjectParticleRule,
     tautologyRule,
     ambiguityRule,
