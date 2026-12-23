@@ -41,6 +41,7 @@ import { maxKanjiContinuousLengthRule } from '../fast/max-kanji-continuous-lengt
 import { clauseCommaRule } from '../fast/clause-comma'
 import { dateWeekdayRule } from '../fast/date-weekday'
 import { orderedListNumberingRule } from '../markdown/ordered-list-numbering'
+import { tableColumnsRule } from '../markdown/table-columns'
 import { nonJoyoKanjiRule } from '../fast/non-joyo-kanji'
 import { paragraphDensityRule } from '../fast/paragraph-density'
 import { mixedToneRule } from '../fast/mixed-tone'
@@ -113,6 +114,7 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     clauseCommaRule,
     dateWeekdayRule,
     orderedListNumberingRule,
+    tableColumnsRule,
     paragraphDensityRule,
     headingOrderRule,
     createCitationNumberRule(() => config.citation),
