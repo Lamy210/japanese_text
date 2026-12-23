@@ -283,4 +283,22 @@ test.describe('SchneeWrite Phase 0+1 PoC E2E', () => {
     await expect(page.locator('.rule-name code', { hasText: 'style/sentence-split' })).toHaveCount(1)
     await expect(page.locator('.rule-search-count')).toHaveCount(0)
   })
+
+  test('IPADIC import is gated by consent and rejects a wrong archive', async ({ page }) => {
+    await page.locator('button[title^="設定"]').click()
+    await page.getByRole('tab', { name: '全般' }).click()
+
+    const fileInput = page.locator('.dictionary-import input[type="file"]')
+    await expect(fileInput).toHaveCount(0)
+
+    await page.getByLabel('IPADIC辞書の利用に同意する').check()
+    await expect(fileInput).toHaveCount(1)
+
+    await fileInput.setInputFiles({
+      name: 'lindera-ipadic-6.2.0.zip',
+      mimeType: 'application/zip',
+      buffer: Buffer.from('not the real dictionary')
+    })
+    await expect(page.locator('.toast.toast-error')).toContainText('ハッシュが一致しません')
+  })
 })

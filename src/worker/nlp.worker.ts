@@ -17,7 +17,7 @@ import { extractProseRegions } from '../core/nlp/prose-regions'
 import { Utf8OffsetMap } from '../core/nlp/offset-map'
 import { convertLinderaTokens, type SentenceBoundary } from '../core/nlp/lindera-adapter'
 import { extractVerifiedIpadicArchive } from '../core/nlp/ipadic-zip-extractor'
-import { LINDERA_IPADIC_V620_CANDIDATE } from '../core/nlp/ipadic-release-acceptance'
+import { IPADIC_ARCHIVE_SPEC } from '../core/nlp/ipadic-archive-spec'
 import { splitSentences } from '../core/text/segmenter'
 import type { NlpAnalyzeRequest, NlpWorkerResponse, NlpRegionTokens } from '../core/nlp/worker-protocol'
 import type { IpadicFile } from '../core/nlp/ipadic-zip-inspector'
@@ -56,21 +56,10 @@ async function loadTokenizer(): Promise<Tokenizer | null> {
     // - CRC-32 validated streaming DEFLATE extraction
     // - metadata.json format_version check
     //
-    // NOTE: This will return 'unavailable' while licenseReview remains 'pending'
-    // in LINDERA_IPADIC_V620_CANDIDATE. The PoC cannot proceed until a maintainer
-    // approves the license and updates the spec accordingly.
-    const spec = {
-      schemaVersion: 1 as const,
-      providerId: 'lindera-ipadic' as const,
-      assetId: 'lindera-ipadic',
-      version: LINDERA_IPADIC_V620_CANDIDATE.releaseTag.slice(1), // 'v6.2.0' → '6.2.0'
-      byteLength: LINDERA_IPADIC_V620_CANDIDATE.byteLength,
-      sha256: LINDERA_IPADIC_V620_CANDIDATE.sha256,
-      licenseId: 'IPADIC',
-      licenseReview: 'approved' as const
-    }
-
-    const result = await extractVerifiedIpadicArchive(spec)
+    // NOTE: This returns 'unavailable' until the IPADIC archive has been
+    // installed into OPFS (Settings → 形態素解析エンジン). See IPADIC_ARCHIVE_SPEC
+    // for the pinned version/sha256 shared with the import UI.
+    const result = await extractVerifiedIpadicArchive(IPADIC_ARCHIVE_SPEC)
     if (result.status !== 'extracted') return null
 
     // Extract files in the exact order loadDictionaryFromBytes expects

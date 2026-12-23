@@ -17,6 +17,8 @@ import { prepareConfigImport } from '../core/config/transfer'
 import { applyFixesTransaction, applyReplacement, jumpToPosition } from '../editor/editor-adapter'
 import { lintController } from './lint-controller'
 import { scheduleNlpAnalysis } from './nlp-controller'
+import { installVerifiedNlpArchive } from '../core/nlp/archive-installer'
+import { IPADIC_ARCHIVE_SPEC } from '../core/nlp/ipadic-archive-spec'
 import { appState } from './app-state'
 import {
   getStorageContext,
@@ -419,6 +421,42 @@ export function setNlpSuggestionEnabled(
   })
   persistAndRelint()
   scheduleNlpAnalysis()
+}
+
+/**
+ * ユーザーが選んだ IPADIC アーカイブ (公式リリースの ZIP) を OPFS にインストールする。
+ *
+ * バイト列は固定の sha256 / byteLength と照合されるため、改変・別バージョンの
+ * アーカイブは保存されない。ファイルはブラウザ内で読み込むだけで外部へ送信しない。
+ */
+export async function installIpadicDictionary(file: File): Promise<void> {
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  // installVerifiedNlpArchive は fetch 経由でバイト列を取得するため、
+  // 選択されたファイルを返すだけの fetcher を注入する (ネットワークは使わない)。
+  const fetcher: typeof fetch = async () =>
+    new Response(bytes, {
+      status: 200,
+      headers: { 'content-length': String(bytes.byteLength) }
+    })
+  const result = await installVerifiedNlpArchive(IPADIC_ARCHIVE_SPEC, { fetcher })
+  if (result.status !== 'unavailable') {
+    appState.pushToast(
+      'success',
+      result.status === 'installed'
+        ? 'IPADIC辞書をインストールしました。'
+        : 'IPADIC辞書は既にインストールされています。'
+    )
+    scheduleNlpAnalysis()
+    return
+  }
+  const reasons: Record<typeof result.reason, string> = {
+    'invalid-spec': '辞書スペックが不正です。',
+    aborted: '辞書のインストールを中止しました。',
+    fetch: '辞書を読み込めませんでした。',
+    digest: '辞書のハッシュが一致しません (公式の lindera-ipadic-6.2.0.zip を選択してください)。',
+    storage: 'このブラウザでは辞書を保存できません。'
+  }
+  appState.pushToast('error', reasons[result.reason])
 }
 
 export function updateRuleSetting(ruleId: string, patch: { enabled?: boolean; severity?: string; options?: Record<string, number | boolean | string> }): void {

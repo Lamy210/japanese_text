@@ -1035,6 +1035,19 @@
     gap: 8px;
   }
 
+  .dictionary-import {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--fg-muted);
+
+    & input[type='file'] {
+      font-size: 12px;
+    }
+  }
+
   .button-row {
     display: flex;
     gap: 8px;

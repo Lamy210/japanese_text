@@ -417,7 +417,12 @@ export const appState = {
       next.privacy.autoSave !== current.privacy.autoSave || next.privacy.privacyMode !== current.privacy.privacyMode
     // Workspace.storageMode is canonical in Phase 2B. Generic settings mutations cannot
     // change the compatibility privacy view; direct attempts are redirected to Workspace Manage.
-    next.privacy = structuredClone(current.privacy)
+    // IPADIC のライセンス同意はストレージ設定ではないため、この巻き戻しの対象外とする。
+    next.privacy = {
+      ...next.privacy,
+      autoSave: current.privacy.autoSave,
+      privacyMode: current.privacy.privacyMode
+    }
     // 実行時の変更では未適用ルール (プリセット外) を保持する
     const validated = validateAppConfig(next, { mergePresetRules: false })
     setConfig(validated)

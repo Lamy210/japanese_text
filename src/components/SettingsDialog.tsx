@@ -12,6 +12,7 @@ import {
   updateRuleSetting,
   setDictionaryPackEnabled,
   setNlpSuggestionEnabled,
+  installIpadicDictionary,
   exportConfigFile,
   importConfigFile,
   onPrivacyModeChanged,
@@ -617,8 +618,9 @@ export function SettingsDialog() {
                         type="checkbox"
                         checked={appState.config.privacy.ipadicLicenseAccepted}
                         onChange={(e) => {
+                          const accepted = e.currentTarget.checked
                           appState.updateConfig((d) => {
-                            d.privacy.ipadicLicenseAccepted = e.currentTarget.checked
+                            d.privacy.ipadicLicenseAccepted = accepted
                           })
                           persistAndRelint()
                         }}
@@ -626,10 +628,24 @@ export function SettingsDialog() {
                       IPADIC辞書の利用に同意する
                     </label>
                   </div>
+                  <Show when={appState.config.privacy.ipadicLicenseAccepted}>
+                    <label class="dictionary-import">
+                      <span>IPADIC辞書アーカイブ (lindera-ipadic-6.2.0.zip)</span>
+                      <input
+                        type="file"
+                        accept=".zip,application/zip"
+                        onChange={(e) => {
+                          const file = e.currentTarget.files?.[0]
+                          e.currentTarget.value = ''
+                          if (file !== undefined) void installIpadicDictionary(file)
+                        }}
+                      />
+                    </label>
+                  </Show>
                   <p class="settings-note">
                     品詞別ハイライト・複雑性スコアの精密化にはLindera IPADIC辞書が必要です。
-                    チェックするとブラウザのOPFS領域に辞書（約10MB）をダウンロード・保存します。
-                    辞書データはこのブラウザ内でのみ使用され、外部へ送信されません。
+                    辞書はアプリに同梱されていないため、同意のうえで公式リリースの lindera-ipadic-6.2.0.zip を選択してインストールしてください。
+                    辞書はブラウザのOPFS領域に保存され、このブラウザ内でのみ使用され、外部へ送信されません。
                     IPADICのライセンス詳細は{' '}
                     <a href="https://github.com/lindera/lindera/blob/main/lindera-ipadic/LICENSE" target="_blank" rel="noopener noreferrer">
                       lindera-ipadic/LICENSE
