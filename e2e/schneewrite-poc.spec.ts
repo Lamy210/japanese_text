@@ -34,6 +34,37 @@ test.describe('SchneeWrite Phase 0+1 PoC E2E', () => {
     await expect(dashboard.getByRole('heading', { name: '全体評価' })).toBeVisible()
   })
 
+  test('Clicking a prose smell filters the diagnostics panel', async ({ page }) => {
+    const content = page.locator('.cm-content')
+    await content.click()
+    await page.keyboard.type('基本的に、この機能は十分に動作します。')
+
+    // Wait for Tier 1 lint (100ms debounce + processing)
+    await page.waitForTimeout(1200)
+
+    const dashboard = page.locator('.metrics-dashboard')
+    const smellButton = dashboard.getByRole('button', { name: /曖昧な要件/ })
+    await expect(smellButton).toBeVisible()
+    await expect(smellButton).toHaveAttribute('aria-pressed', 'false')
+    await smellButton.click()
+    await expect(smellButton).toHaveAttribute('aria-pressed', 'true')
+
+    // Every remaining diagnostic belongs to the selected smell
+    const panel = page.locator('.diagnostics-panel')
+    await expect(panel.locator('.filter-chip')).toContainText('曖昧な要件')
+    const items = panel.locator('.diagnostic-item')
+    await expect(items.first()).toBeVisible()
+    const count = await items.count()
+    for (let i = 0; i < count; i++) {
+      await expect(items.nth(i).locator('.smell-badge')).toHaveText('曖昧な要件')
+    }
+
+    // Clearing the chip restores the unfiltered list
+    await panel.locator('.filter-chip').click()
+    await expect(panel.locator('.filter-chip')).toHaveCount(0)
+    await expect(smellButton).toHaveAttribute('aria-pressed', 'false')
+  })
+
   test('Typing Japanese text triggers complexity scoring after debounce', async ({ page }) => {
     const content = page.locator('.cm-content')
     await content.click()

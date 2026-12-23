@@ -77,11 +77,14 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* スメル内訳 */
+  /* スメル内訳 (クリックで診断を絞り込む) */
   .smell-summary-list {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .smell-summary-item {
@@ -89,9 +92,27 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 8px;
+    width: 100%;
+    padding: 3px 6px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
   }
 
-  .smell-summary-item dt {
+  .smell-summary-item:hover {
+    background: var(--bg-subtle);
+  }
+
+  .smell-summary-item.active {
+    background: var(--bg-subtle);
+    border-color: var(--border-strong);
+  }
+
+  .smell-label {
     font-size: 12px;
     color: var(--fg-muted);
     overflow: hidden;
@@ -99,7 +120,11 @@
     white-space: nowrap;
   }
 
-  .smell-summary-item dd {
+  .smell-summary-item.active .smell-label {
+    color: var(--fg);
+  }
+
+  .smell-count {
     font-size: 13px;
     font-weight: 600;
     color: var(--fg);

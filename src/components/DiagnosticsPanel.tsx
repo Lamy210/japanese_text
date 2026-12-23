@@ -30,8 +30,9 @@ const FIX_LABEL: Record<string, string> = {
 }
 
 export function DiagnosticsPanel() {
-  const counts = () => appState.diagnosticCounts()
+  const counts = () => appState.filteredCounts()
   const filter = () => appState.severityFilter()
+  const smell = () => appState.smellFilter()
   const diagnostics = () => appState.filteredDiagnostics()
   const ruleErrors = () => appState.activeRuleErrors()
   const ignored = () => appState.ignoredForActiveDocument()
@@ -65,6 +66,21 @@ export function DiagnosticsPanel() {
             )}
           </For>
         </div>
+        <Show when={smell() !== null}>
+          <div class="active-filter-row">
+            <span class="active-filter-label">スメルで絞り込み中:</span>
+            <button
+              type="button"
+              class="filter-chip"
+              title="クリックで絞り込みを解除"
+              aria-label={`「${PROSE_SMELL_META[smell()!].label}」の絞り込みを解除`}
+              onClick={() => appState.setSmellFilter(null)}
+            >
+              {PROSE_SMELL_META[smell()!].label}
+              <span aria-hidden="true">✕</span>
+            </button>
+          </div>
+        </Show>
       </div>
 
       <Show when={ruleErrors().length > 0}>
@@ -85,7 +101,7 @@ export function DiagnosticsPanel() {
           when={diagnostics().length > 0}
           fallback={
             <p class="panel-empty" role="status">
-              診断はありません。
+              {smell() !== null ? 'このスメルに該当する診断はありません。' : '診断はありません。'}
             </p>
           }
         >

@@ -18,6 +18,7 @@ import {
 import { createDefaultConfig, validateAppConfig } from '../core/config/validate'
 import type { ValidateConfigOptions } from '../core/config/validate'
 import { getPreset } from '../core/config/presets'
+import { getProseSmellForRule, type ProseSmellId } from '../core/rules/smell-mapping'
 import type { DocumentSnapshot } from '../core/workspace/types'
 import type { DocumentSummary } from '../document/types'
 import type { MorphToken } from '../core/nlp/types'
@@ -69,6 +70,14 @@ const [tierResults, setTierResults] = createStore<Record<RuleTier, TierResult | 
 })
 const [selectedDiagnosticId, setSelectedDiagnosticId] = createSignal<string | null>(null)
 const [severityFilter, setSeverityFilter] = createSignal<'all' | 'error' | 'warning' | 'info'>('all')
+/**
+ * スメル内訳から選んだ絞り込み。null は絞り込みなし。
+ * 同じスメルをもう一度選ぶと解除する (ダッシュボードのトグル操作)。
+ */
+const [smellFilter, setSmellFilter] = createSignal<ProseSmellId | null>(null)
+const toggleSmellFilter = (smell: ProseSmellId): void => {
+  setSmellFilter((current) => (current === smell ? null : smell))
+}
 /** Tab-memory only; deliberately never serialized to AppConfig or IndexedDB. */
 const [ignoredByDocument, setIgnoredByDocument] = createSignal<Record<string, IgnoredDiagnostic[]>>({})
 const ignoredForActiveDocument = (): readonly IgnoredDiagnostic[] => {
@@ -116,9 +125,24 @@ const derived = createRoot(() => {
   })
 
   const filteredDiagnostics = createMemo<Diagnostic[]>(() => {
+    const smell = smellFilter()
+    const bySmell = smell === null
+      ? diagnostics()
+      : diagnostics().filter((d) => getProseSmellForRule(d.ruleId) === smell)
     const filter = severityFilter()
-    if (filter === 'all') return diagnostics()
-    return diagnostics().filter((d) => d.severity === filter)
+    if (filter === 'all') return bySmell
+    return bySmell.filter((d) => d.severity === filter)
+  })
+
+  /** スメル絞り込み後の深刻度別件数 (フィルタタブの表示と一致させる) */
+  const filteredCounts = createMemo(() => {
+    const smell = smellFilter()
+    const counts = { error: 0, warning: 0, info: 0 }
+    for (const d of diagnostics()) {
+      if (smell !== null && getProseSmellForRule(d.ruleId) !== smell) continue
+      counts[d.severity]++
+    }
+    return counts
   })
 
   const diagnosticCounts = createMemo(() => {
@@ -172,9 +196,9 @@ const derived = createRoot(() => {
     }
   })
 
-  return { allDiagnostics, diagnostics, filteredDiagnostics, diagnosticCounts, activeRuleErrors, lastTimings, documentMetrics }
+  return { allDiagnostics, diagnostics, filteredDiagnostics, filteredCounts, diagnosticCounts, activeRuleErrors, lastTimings, documentMetrics }
 })
-const { allDiagnostics, diagnostics, filteredDiagnostics, diagnosticCounts, activeRuleErrors, lastTimings, documentMetrics } = derived
+const { allDiagnostics, diagnostics, filteredDiagnostics, filteredCounts, diagnosticCounts, activeRuleErrors, lastTimings, documentMetrics } = derived
 
 const [config, setConfigState] = createStore<AppConfig>(createDefaultConfig())
 const [configLoaded, setConfigLoaded] = createSignal(false)
@@ -288,6 +312,7 @@ export const appState = {
   diagnostics,
   allDiagnostics,
   filteredDiagnostics,
+  filteredCounts,
   diagnosticCounts,
   ignoredForActiveDocument,
   /** Hydrate only a verified Local Library document's suppressions; replace (never merge) old state. */
@@ -355,6 +380,9 @@ export const appState = {
   },
   severityFilter,
   setSeverityFilter,
+  smellFilter,
+  setSmellFilter,
+  toggleSmellFilter,
   selectedDiagnosticId,
   setSelectedDiagnosticId,
   activeRuleErrors,

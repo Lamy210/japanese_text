@@ -197,18 +197,24 @@ export function MetricsDashboard() {
           when={smellSummary().length > 0}
           fallback={<p class="metrics-detail">検出されたスメルはありません</p>}
         >
-          <dl class="smell-summary-list">
+          <ul class="smell-summary-list">
             <For each={smellSummary()}>
               {(entry) => (
-                <div class="smell-summary-item">
-                  <dt title={PROSE_SMELL_META[entry.smell].description}>
-                    {PROSE_SMELL_META[entry.smell].label}
-                  </dt>
-                  <dd>{entry.count}</dd>
-                </div>
+                <li>
+                  <button
+                    type="button"
+                    class={`smell-summary-item ${appState.smellFilter() === entry.smell ? 'active' : ''}`}
+                    aria-pressed={appState.smellFilter() === entry.smell}
+                    title={`${PROSE_SMELL_META[entry.smell].description}（クリックで診断を絞り込み）`}
+                    onClick={() => appState.toggleSmellFilter(entry.smell)}
+                  >
+                    <span class="smell-label">{PROSE_SMELL_META[entry.smell].label}</span>
+                    <span class="smell-count">{entry.count}</span>
+                  </button>
+                </li>
               )}
             </For>
-          </dl>
+          </ul>
         </Show>
       </section>
 
