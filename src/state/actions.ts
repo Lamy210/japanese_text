@@ -6,6 +6,7 @@ import type { Diagnostic, DocumentType } from '../core/types'
 import type { AppConfig, PresetId, ThemeMode } from '../core/config/schema'
 import { generateId } from '../core/config/schema'
 import { createAllowedTypoTerm } from '../core/rules/fast/common-typo'
+import { planSafeFixes } from '../core/diagnostic-fixes'
 import { createIgnoredDiagnostic, MAX_IGNORED_PER_DOCUMENT } from './ignored-diagnostics'
 import { replaceDocumentIgnores } from '../storage/document-ignore-store'
 import type { Workspace } from '../core/workspace/types'
@@ -59,6 +60,22 @@ export function quickFix(diagnostic: Diagnostic, alternativeIndex?: number): voi
 
   applyReplacement(diagnostic.start, diagnostic.end, replacement, 'input.quickfix')
   appState.pushToast('success', '修正を適用しました。')
+}
+
+/**
+ * 現在表示中の診断に含まれる Safe Fix をまとめて適用する。
+ * 重なる修正は planSafeFixes が先勝ちで間引くため、1回のトランザクションで安全に適用できる。
+ */
+export function applyAllSafeFixes(): void {
+  const fixes = planSafeFixes(
+    appState.filteredDiagnostics().filter((d) => isCurrentDiagnostic(d))
+  )
+  if (fixes.length === 0) {
+    appState.pushToast('info', '適用できる Safe Fix はありません。')
+    return
+  }
+  applyFixesTransaction(fixes, 'input.apply-safe-fixes')
+  appState.pushToast('success', `Safe Fix を${fixes.length}件適用しました。`)
 }
 
 /** Accept a highlighted curated typo as intentional terminology, not as a text edit. */

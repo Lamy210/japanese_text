@@ -20,3 +20,39 @@ export function fixCandidates(
   for (const alternative of diagnostic.alternatives ?? []) push(alternative)
   return candidates
 }
+
+/** 一括適用する Safe Fix の変更範囲 */
+export interface SafeFixRange {
+  readonly start: number
+  readonly end: number
+  readonly replacement: string
+}
+
+/**
+ * Safe Fix をまとめて適用するための変更リストを組み立てる。
+ *
+ * CodeMirror の changes は同一トランザクション内で重複する範囲を受け付けないため、
+ * 位置の昇順に並べ、既に採用した範囲と重なる修正は捨てる (先に現れるものを優先)。
+ * 修正なし・候補なし・範囲が不正な診断は対象外。
+ */
+export function planSafeFixes(
+  diagnostics: readonly Pick<Diagnostic, 'start' | 'end' | 'fixKind' | 'replacement'>[]
+): SafeFixRange[] {
+  const candidates = diagnostics
+    .filter((d) =>
+      d.fixKind === 'safe' &&
+      d.replacement !== undefined &&
+      d.start >= 0 &&
+      d.end >= d.start
+    )
+    .map((d) => ({ start: d.start, end: d.end, replacement: d.replacement! }))
+    .sort((a, b) => a.start - b.start || a.end - b.end)
+
+  const accepted: SafeFixRange[] = []
+  for (const fix of candidates) {
+    const previous = accepted[accepted.length - 1]
+    if (previous !== undefined && fix.start < previous.end) continue
+    accepted.push(fix)
+  }
+  return accepted
+}

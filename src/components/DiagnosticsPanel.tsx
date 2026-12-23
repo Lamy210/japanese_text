@@ -11,9 +11,9 @@
 import { For, Show, createMemo, createSignal } from 'solid-js'
 import type { Diagnostic } from '../core/types'
 import { diffTexts } from '../core/text/diff'
-import { fixCandidates } from '../core/diagnostic-fixes'
+import { fixCandidates, planSafeFixes } from '../core/diagnostic-fixes'
 import { appState } from '../state/app-state'
-import { allowDiagnosticSpelling, ignoreDiagnosticForDocument, restoreDocumentDiagnostic, jumpToDiagnostic, quickFixCandidate } from '../state/actions'
+import { allowDiagnosticSpelling, applyAllSafeFixes, ignoreDiagnosticForDocument, restoreDocumentDiagnostic, jumpToDiagnostic, quickFixCandidate } from '../state/actions'
 import { createIgnoredDiagnostic } from '../state/ignored-diagnostics'
 import { getProseSmellForRule, PROSE_SMELL_META } from '../core/rules/smell-mapping'
 
@@ -46,6 +46,8 @@ export function DiagnosticsPanel() {
     { key: 'warning' as const, label: 'Warning', count: counts().warning },
     { key: 'info' as const, label: 'Info', count: counts().info }
   ])
+  /** 表示中の診断に含まれる Safe Fix の数 (重なりは planSafeFixes と同じ基準で間引く) */
+  const safeFixCount = createMemo(() => planSafeFixes(diagnostics()).length)
 
   return (
     <aside class="diagnostics-panel" aria-label="診断パネル">
@@ -78,6 +80,18 @@ export function DiagnosticsPanel() {
             >
               {PROSE_SMELL_META[smell()!].label}
               <span aria-hidden="true">✕</span>
+            </button>
+          </div>
+        </Show>
+        <Show when={safeFixCount() > 0}>
+          <div class="bulk-fix-row">
+            <button
+              type="button"
+              class="btn btn-small btn-fix"
+              title="表示中の診断に含まれる Safe Fix をまとめて適用します (重なる修正は先勝ち)"
+              onClick={() => applyAllSafeFixes()}
+            >
+              Safe Fix をすべて適用 ({safeFixCount()})
             </button>
           </div>
         </Show>

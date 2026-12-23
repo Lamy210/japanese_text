@@ -412,6 +412,12 @@
     }
   }
 
+  .bulk-fix-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 6px;
+  }
+
   .panel-empty {
     padding: 24px 16px;
     text-align: center;

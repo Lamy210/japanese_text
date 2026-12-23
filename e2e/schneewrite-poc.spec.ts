@@ -65,6 +65,21 @@ test.describe('SchneeWrite Phase 0+1 PoC E2E', () => {
     await expect(smellButton).toHaveAttribute('aria-pressed', 'false')
   })
 
+  test('Applying all safe fixes updates the document at once', async ({ page }) => {
+    const content = page.locator('.cm-content')
+    await content.click()
+    await page.keyboard.type('これは，テストです。')
+
+    // Wait for Tier 1 lint (100ms debounce + processing)
+    await page.waitForTimeout(1200)
+
+    const bulkFix = page.getByRole('button', { name: /Safe Fix をすべて適用/ })
+    await expect(bulkFix).toBeVisible()
+    await bulkFix.click()
+
+    await expect(content).toContainText('これは、テストです。')
+  })
+
   test('Typing Japanese text triggers complexity scoring after debounce', async ({ page }) => {
     const content = page.locator('.cm-content')
     await content.click()
