@@ -33,6 +33,7 @@ export function SettingsDialog() {
   const [ngIsRegex, setNgIsRegex] = createSignal(false)
   const [termPreferred, setTermPreferred] = createSignal('')
   const [termRejected, setTermRejected] = createSignal('')
+  const [ruleQuery, setRuleQuery] = createSignal('')
 
   let dialogRef: HTMLDivElement | undefined
   let fileInput: HTMLInputElement | undefined
@@ -49,14 +50,24 @@ export function SettingsDialog() {
   })
 
   const groupedRules = createMemo(() => {
+    const query = ruleQuery().trim().toLowerCase()
     const groups = new Map<RuleCategory, typeof ruleEntries extends () => infer T ? T : never>()
     for (const entry of ruleEntries()) {
+      if (query !== '') {
+        const haystack =
+          `${entry.id} ${entry.description} ${RULE_CATEGORY_LABELS[entry.category] ?? entry.category}`.toLowerCase()
+        if (!haystack.includes(query)) continue
+      }
       const list = groups.get(entry.category) ?? []
       list.push(entry)
       groups.set(entry.category, list)
     }
     return [...groups.entries()]
   })
+
+  const matchingRuleCount = createMemo(() =>
+    groupedRules().reduce((sum, [, entries]) => sum + entries.length, 0)
+  )
 
   const onKeydown = (e: KeyboardEvent): void => {
     if (e.key === 'Escape' && appState.settingsOpen()) {
@@ -189,6 +200,21 @@ export function SettingsDialog() {
                     この選択は現在のRuleProfileに保存されます。
                   </p>
                 </fieldset>
+                <div class="rule-search">
+                  <input
+                    type="search"
+                    placeholder="ルールを検索 (ID・説明)"
+                    aria-label="ルールを検索"
+                    value={ruleQuery()}
+                    onInput={(e) => setRuleQuery(e.currentTarget.value)}
+                  />
+                  <Show when={ruleQuery().trim() !== ''}>
+                    <span class="rule-search-count">{matchingRuleCount()} 件</span>
+                  </Show>
+                </div>
+                <Show when={groupedRules().length === 0}>
+                  <p class="settings-note">一致するルールはありません。</p>
+                </Show>
                 <For each={groupedRules()}>
                   {([category, entries]) => (
                     <section class="rule-group">

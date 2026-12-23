@@ -243,4 +243,23 @@ test.describe('SchneeWrite Phase 0+1 PoC E2E', () => {
     await expect(enable).toBeChecked()
     await expect(page.locator('#preset-select')).toHaveValue('custom')
   })
+
+  test('Settings rule search narrows the list', async ({ page }) => {
+    await page.locator('button[title^="設定"]').click()
+
+    const search = page.getByRole('searchbox', { name: 'ルールを検索' })
+    await search.fill('ra-nuki')
+
+    await expect(page.locator('.rule-name code', { hasText: 'wording/ra-nuki' })).toHaveCount(1)
+    await expect(page.locator('.rule-name code', { hasText: 'style/sentence-split' })).toHaveCount(0)
+    await expect(page.locator('.rule-search-count')).toHaveText('1 件')
+
+    // 日本語の説明文でも検索でき、クリアで全件に戻る
+    await search.fill('さ入れ')
+    await expect(page.locator('.rule-name code', { hasText: 'wording/sa-ire' })).toHaveCount(1)
+
+    await search.fill('')
+    await expect(page.locator('.rule-name code', { hasText: 'style/sentence-split' })).toHaveCount(1)
+    await expect(page.locator('.rule-search-count')).toHaveCount(0)
+  })
 })
