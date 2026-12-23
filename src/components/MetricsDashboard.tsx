@@ -7,19 +7,28 @@
 
 import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js'
 import { appState } from '../state/app-state'
-import { scoreSentenceComplexity } from '../core/metrics/sentence-complexity'
+import { scoreSentenceComplexity, averageComplexityFactors, mostComplexSentences } from '../core/metrics/sentence-complexity'
 import { countProseSmells } from '../core/metrics/prose-smells'
 import { getProseSmellForRule, PROSE_SMELL_META } from '../core/rules/smell-mapping'
 import '../styles/metrics-dashboard.css'
 
+/** 長い文を一覧表示用に切り詰める */
+function truncate(text: string, max: number): string {
+  const trimmed = text.trim()
+  return trimmed.length <= max ? trimmed : `${trimmed.slice(0, max)}…`
+}
+
 export function MetricsDashboard() {
   // デバウンス付き複雑度計算
   const [complexityResult, setComplexityResult] = createSignal<ReturnType<typeof scoreSentenceComplexity>>([])
+  // 複雑度計算に使ったテキスト（結果と行番号の対応を保つため結果と同時に更新する）
+  const [complexityText, setComplexityText] = createSignal('')
   let debounceTimer: ReturnType<typeof setTimeout> | undefined
 
   const scheduleComplexityUpdate = (text: string) => {
     if (debounceTimer !== undefined) clearTimeout(debounceTimer)
     debounceTimer = setTimeout(() => {
+      setComplexityText(text)
       setComplexityResult(scoreSentenceComplexity(text))
     }, 500)
   }
@@ -64,6 +73,15 @@ export function MetricsDashboard() {
       total: results.length,
     }
   })
+
+  // 因子の平均（何が複雑さに効いているかの内訳）
+  const factorAverages = createMemo(() => averageComplexityFactors(complexityResult()))
+
+  // スコア上位の文（どこを直すかの候補）
+  const topSentences = createMemo(() => mostComplexSentences(complexityResult()))
+
+  /** 指定オフセットの行番号（1始まり）。計算に使ったテキスト基準なので結果とずれない */
+  const lineOf = (start: number): number => complexityText().slice(0, start).split('\n').length
 
   // 冗長度
   const redundancyStats = createMemo(() => {
@@ -169,6 +187,44 @@ export function MetricsDashboard() {
             <dd>{complexitySummary().counts['very-complex']}</dd>
           </div>
         </dl>
+        <dl class="metrics-grid" style={{ 'margin-top': '8px' }}>
+          <div class="metric-item">
+            <dt>平均文長</dt>
+            <dd>{factorAverages().length.toFixed(1)}</dd>
+          </div>
+          <div class="metric-item">
+            <dt>読点</dt>
+            <dd>{factorAverages().commaCount.toFixed(1)}</dd>
+          </div>
+          <div class="metric-item">
+            <dt>述語</dt>
+            <dd>{factorAverages().predicateCount.toFixed(1)}</dd>
+          </div>
+          <div class="metric-item">
+            <dt>節</dt>
+            <dd>{factorAverages().clauseCount.toFixed(1)}</dd>
+          </div>
+          <div class="metric-item">
+            <dt>括弧</dt>
+            <dd>{factorAverages().parenthesisCount.toFixed(1)}</dd>
+          </div>
+        </dl>
+        <Show when={topSentences().length > 0}>
+          <div class="complexity-top">
+            <h4>複雑な文</h4>
+            <ol>
+              <For each={topSentences()}>
+                {(s) => (
+                  <li class={`complexity-top-item ${s.level}`} title={s.text.trim()}>
+                    <span class="complexity-top-score">{s.score.toFixed(1)}</span>
+                    <span class="complexity-top-line">L{lineOf(s.start)}</span>
+                    <span class="complexity-top-text">{truncate(s.text, 40)}</span>
+                  </li>
+                )}
+              </For>
+            </ol>
+          </div>
+        </Show>
       </section>
 
       {/* 冗長度 */}

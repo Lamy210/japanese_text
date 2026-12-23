@@ -6,8 +6,11 @@
 import { describe, expect, it } from 'vitest'
 import {
   scoreSentenceComplexity,
+  averageComplexityFactors,
+  mostComplexSentences,
   WEIGHTS,
   COMPLEXITY_THRESHOLDS,
+  type SentenceComplexity,
 } from '../../../src/core/metrics/sentence-complexity'
 
 describe('scoreSentenceComplexity', () => {
@@ -195,5 +198,70 @@ describe('scoreSentenceComplexity', () => {
     expect(COMPLEXITY_THRESHOLDS.simpleMax).toBe(2)
     expect(COMPLEXITY_THRESHOLDS.moderateMax).toBe(4.5)
     expect(COMPLEXITY_THRESHOLDS.complexMax).toBe(7)
+  })
+})
+
+describe('averageComplexityFactors', () => {
+  it('空配列はすべて0を返す', () => {
+    expect(averageComplexityFactors([])).toEqual({
+      length: 0,
+      commaCount: 0,
+      predicateCount: 0,
+      clauseCount: 0,
+      parenthesisCount: 0,
+    })
+  })
+
+  it('文ごとの因子の平均を返す', () => {
+    const results = scoreSentenceComplexity(
+      'これは短い文です。これは、読点を含むとても長い文章で、条件があれば複雑になり、括弧（挿入）も含む文です。'
+    )
+    expect(results.length).toBe(2)
+    const avg = averageComplexityFactors(results)
+    const [a, b] = results
+    expect(avg.length).toBeCloseTo((a!.factors.length + b!.factors.length) / 2)
+    expect(avg.commaCount).toBeCloseTo((a!.factors.commaCount + b!.factors.commaCount) / 2)
+    expect(avg.predicateCount).toBeCloseTo((a!.factors.predicateCount + b!.factors.predicateCount) / 2)
+    expect(avg.clauseCount).toBeCloseTo((a!.factors.clauseCount + b!.factors.clauseCount) / 2)
+    expect(avg.parenthesisCount).toBeCloseTo((a!.factors.parenthesisCount + b!.factors.parenthesisCount) / 2)
+  })
+})
+
+describe('mostComplexSentences', () => {
+  /** 並び順の検証用に最小限の SentenceComplexity を作る */
+  const makeSentence = (
+    start: number,
+    score: number,
+    level: SentenceComplexity['level'] = 'moderate'
+  ): SentenceComplexity => ({
+    start,
+    end: start + 10,
+    text: `文${start}`,
+    score,
+    level,
+    factors: { length: 10, commaCount: 0, predicateCount: 1, clauseCount: 0, parenthesisCount: 0 },
+  })
+
+  it('スコア降順で既定3件まで返す', () => {
+    const results = [makeSentence(0, 2), makeSentence(20, 8), makeSentence(40, 5), makeSentence(60, 1)]
+    const top = mostComplexSentences(results)
+    expect(top.map((s) => s.score)).toEqual([8, 5, 2])
+  })
+
+  it('同点は文書内の出現順で返す', () => {
+    const results = [makeSentence(50, 5), makeSentence(10, 5), makeSentence(30, 5)]
+    expect(mostComplexSentences(results).map((s) => s.start)).toEqual([10, 30, 50])
+  })
+
+  it('limit を指定できる', () => {
+    const results = [makeSentence(0, 2), makeSentence(20, 8)]
+    expect(mostComplexSentences(results, 1)).toHaveLength(1)
+    expect(mostComplexSentences(results, 1)[0]!.score).toBe(8)
+  })
+
+  it('入力配列を変更しない', () => {
+    const results = Object.freeze([makeSentence(0, 2), makeSentence(20, 8)])
+    mostComplexSentences(results)
+    expect(results.map((s) => s.score)).toEqual([2, 8])
   })
 })

@@ -113,6 +113,12 @@ test.describe('SchneeWrite Phase 0+1 PoC E2E', () => {
     const text = await charCount.textContent()
     // Should show a non-zero character count
     expect(Number(text?.replace(/,/g, ''))).toBeGreaterThan(0)
+
+    // 複雑度の要因内訳と、スコア上位の文が表示される
+    const complexityTop = dashboard.locator('.complexity-top')
+    await expect(complexityTop.locator('h4')).toHaveText('複雑な文')
+    await expect(complexityTop.locator('.complexity-top-item').first()).toBeVisible()
+    await expect(complexityTop.locator('.complexity-top-line').first()).toHaveText(/^L\d+$/)
   })
 
   test('Existing lint gutter still works alongside complexity gutter', async ({ page }) => {

@@ -330,3 +330,57 @@ export function scoreSentenceComplexity(text: string): SentenceComplexity[] {
 
   return results
 }
+
+/**
+ * 文ごとの複雑性因子の平均を求める。
+ *
+ * ダッシュボードで「何が複雑さに効いているか」を示すための集計であり、
+ * しきい値判定には使わない。
+ *
+ * @param results - scoreSentenceComplexity の結果
+ * @returns 各因子の平均値（空配列ならすべて0）
+ */
+export function averageComplexityFactors(
+  results: readonly SentenceComplexity[]
+): ComplexityFactors {
+  if (results.length === 0) {
+    return { length: 0, commaCount: 0, predicateCount: 0, clauseCount: 0, parenthesisCount: 0 }
+  }
+  let length = 0
+  let commaCount = 0
+  let predicateCount = 0
+  let clauseCount = 0
+  let parenthesisCount = 0
+  for (const r of results) {
+    length += r.factors.length
+    commaCount += r.factors.commaCount
+    predicateCount += r.factors.predicateCount
+    clauseCount += r.factors.clauseCount
+    parenthesisCount += r.factors.parenthesisCount
+  }
+  const n = results.length
+  return {
+    length: length / n,
+    commaCount: commaCount / n,
+    predicateCount: predicateCount / n,
+    clauseCount: clauseCount / n,
+    parenthesisCount: parenthesisCount / n,
+  }
+}
+
+/**
+ * スコアの高い文を上位から返す。
+ *
+ * 同点は文書内の出現順。ダッシュボードで「どの文を直すか」を示すために使う。
+ * 入力配列は変更しない。
+ *
+ * @param results - scoreSentenceComplexity の結果
+ * @param limit - 返す最大件数（既定3）
+ * @returns スコア降順の文
+ */
+export function mostComplexSentences(
+  results: readonly SentenceComplexity[],
+  limit = 3
+): SentenceComplexity[] {
+  return [...results].sort((a, b) => b.score - a.score || a.start - b.start).slice(0, limit)
+}
