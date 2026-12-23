@@ -39,6 +39,7 @@ import { particleNoChainRule } from '../fast/particle-no-chain'
 import { missingTerminalPeriodRule } from '../fast/missing-terminal-period'
 import { maxKanjiContinuousLengthRule } from '../fast/max-kanji-continuous-length'
 import { clauseCommaRule } from '../fast/clause-comma'
+import { dateWeekdayRule } from '../fast/date-weekday'
 import { nonJoyoKanjiRule } from '../fast/non-joyo-kanji'
 import { paragraphDensityRule } from '../fast/paragraph-density'
 import { mixedToneRule } from '../fast/mixed-tone'
@@ -109,6 +110,7 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     maxKanjiContinuousLengthRule,
     nonJoyoKanjiRule,
     clauseCommaRule,
+    dateWeekdayRule,
     paragraphDensityRule,
     headingOrderRule,
     createCitationNumberRule(() => config.citation),
