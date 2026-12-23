@@ -267,6 +267,9 @@ export function validateAppConfig(input: unknown, options: ValidateConfigOptions
     if (input.nlpSuggestions.bulletize !== undefined) {
       config.nlpSuggestions.bulletize = Boolean(input.nlpSuggestions.bulletize)
     }
+    if (input.nlpSuggestions.particleRepeat !== undefined) {
+      config.nlpSuggestions.particleRepeat = Boolean(input.nlpSuggestions.particleRepeat)
+    }
   }
 
   // --- theme ---

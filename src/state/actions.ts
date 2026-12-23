@@ -408,8 +408,11 @@ export function setDictionaryPackEnabled(enabled: boolean): void {
   persistAndRelint()
 }
 
-/** NLP提案 (言い換え・箇条書き化) のON/OFF。次回のNLP解析から反映する。 */
-export function setNlpSuggestionEnabled(key: 'paraphrase' | 'bulletize', enabled: boolean): void {
+/** NLP提案 (言い換え・箇条書き化・助詞の重複) のON/OFF。次回のNLP解析から反映する。 */
+export function setNlpSuggestionEnabled(
+  key: 'paraphrase' | 'bulletize' | 'particleRepeat',
+  enabled: boolean
+): void {
   if (appState.config.nlpSuggestions[key] === enabled) return
   appState.updateConfig(draft => {
     draft.nlpSuggestions = { ...draft.nlpSuggestions, [key]: enabled }

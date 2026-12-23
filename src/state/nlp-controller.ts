@@ -9,6 +9,10 @@ import { NlpWorkerClient } from '../core/nlp/worker-client'
 import type { NlpSnapshotIdentity } from '../core/nlp/session-coordinator'
 import { ensureSimplePpdbDictionary, findParaphraseCandidates, SIMPLE_PPDB_RULE_ID } from '../core/nlp/simple-ppdb-provider'
 import { findEnumerationCandidates, ENUMERATION_RULE_ID } from '../core/nlp/enumeration-provider'
+import {
+  findParticleRepetitionCandidates,
+  PARTICLE_REPETITION_RULE_ID
+} from '../core/nlp/particle-repetition-provider'
 import { LineIndex } from '../core/text/positions'
 import type { Diagnostic, RawDiagnostic } from '../core/types'
 import { appState } from './app-state'
@@ -120,6 +124,10 @@ async function runNlpAnalysis(): Promise<void> {
       ...(suggestions.bulletize
         ? findEnumerationCandidates(outcome.value, text)
             .map((raw) => toNlpDiagnostic(raw, ENUMERATION_RULE_ID, lineIndex))
+        : []),
+      ...(suggestions.particleRepeat
+        ? findParticleRepetitionCandidates(outcome.value)
+            .map((raw) => toNlpDiagnostic(raw, PARTICLE_REPETITION_RULE_ID, lineIndex))
         : [])
     ]
     appState.setNlpDiagnostics(diagnostics)

@@ -64,6 +64,8 @@ export interface NlpSuggestionSettings {
   paraphrase: boolean
   /** 列挙の箇条書き化候補 */
   bulletize: boolean
+  /** 同じ助詞が隣接している箇所の確認候補 */
+  particleRepeat: boolean
 }
 
 export interface PrivacyPolicy {
@@ -112,7 +114,8 @@ export const DEFAULT_EDITOR: EditorPreferences = {
 /** NLP提案は既定で有効 (辞書同意がない環境では何も出ない) */
 export const DEFAULT_NLP_SUGGESTIONS: NlpSuggestionSettings = {
   paraphrase: true,
-  bulletize: true
+  bulletize: true,
+  particleRepeat: true
 }
 
 /** 新規ユーザーは本文を永続化しない Private Session から開始する。 */
