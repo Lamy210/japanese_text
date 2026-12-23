@@ -26,3 +26,8 @@ declare module 'joyo-kanji' {
   const data: { readonly kanji: readonly string[] }
   export default data
 }
+declare module 'japanese-numerals-to-number' {
+  // CommonJS: module.exports = function (十二 → 12)
+  const toNumber: (numerals: string) => number
+  export default toNumber
+}

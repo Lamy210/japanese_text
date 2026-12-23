@@ -32,6 +32,28 @@ describe('style/list-count-mismatch', () => {
     expect(run('次の3点を確認します。\n・A\n・B')).toHaveLength(1)
   })
 
+  test('漢数字の件数表明も検出する', () => {
+    const text = '以下の三点を確認してください。\n- A\n- B'
+    const diagnostics = run(text)
+    expect(diagnostics).toHaveLength(1)
+    expect(text.slice(diagnostics[0]!.start, diagnostics[0]!.end)).toBe('以下の三点')
+    expect(diagnostics[0]!.message).toContain('項目は2件です')
+  })
+
+  test('漢数字で件数が一致すれば報告しない', () => {
+    expect(run('次の二項目です。\n1. A\n2. B')).toEqual([])
+  })
+
+  test('「十」を含む漢数字も数値化する', () => {
+    const diagnostics = run('以下の十点です。\n- A\n- B')
+    expect(diagnostics).toHaveLength(1)
+    expect(diagnostics[0]!.message).toContain('項目は2件です')
+  })
+
+  test('百以上の漢数字は点数表現と紛らわしいため対象外', () => {
+    expect(run('以下の百点満点で評価します。\n- A\n- B')).toEqual([])
+  })
+
   test('表明とリストの間に空行があっても数える', () => {
     expect(run('以下の2点です。\n\n- A\n- B\n- C')).toHaveLength(1)
   })

@@ -1,16 +1,18 @@
 /**
  * 「以下の3点」のような件数表明と、実際の箇条書きの項目数の不一致を検出するルール。
  *
- * 数えられるのは直後にある箇条書きだけであり、本文中の列挙や
- * 漢数字の件数表明は対象外。件数がずれていても、どちらが正しいか
- * （項目を足すのか表明を直すのか）は機械的に決められないため、
- * 自動修正はせず確認候補のみを出す。
+ * 数えられるのは直後にある箇条書きだけであり、本文中の列挙は対象外。
+ * 漢数字の表明（以下の三点）は OSS の japanese-numerals-to-number で数値化するが、
+ * 百以上の漢数字は「百点」のような点数表現と紛らわしいため対象外。
+ * 件数がずれていても、どちらが正しいか（項目を足すのか表明を直すのか）は
+ * 機械的に決められないため、自動修正はせず確認候補のみを出す。
  * マスク済みテキストを参照するためコードブロック内の項目は数えない。
  */
+import toNumber from 'japanese-numerals-to-number'
 import type { CoreRule, RawDiagnostic } from '../../types'
 
-/** 「以下の3点」「次の2項目」のような件数表明（算用数字のみ） */
-const CLAIM = /(?:以下|次)の?(\d{1,3})\s*(?:点|項目|個)/
+/** 「以下の3点」「次の2項目」「以下の三点」のような件数表明（算用数字と一〜十の漢数字） */
+const CLAIM = /(?:以下|次)の?(\d{1,3}|[一二三四五六七八九十]{1,3})\s*(?:点|項目|個)/
 
 /** 箇条書きの項目行（記号・番号は空白必須、中黒などの和文記号は空白不要） */
 const ITEM = /^\s*(?:(?:[-*+]|\d{1,9}[.)])\s+|[・●○◆])/
@@ -20,6 +22,11 @@ const RESUME_SCAN_LINES = 10
 
 function isListItem(line: string): boolean {
   return ITEM.test(line)
+}
+
+/** 表明された件数を数値にする（算用数字はそのまま、漢数字は OSS で変換） */
+function parseStatedCount(raw: string): number {
+  return /^\d+$/.test(raw) ? Number(raw) : toNumber(raw)
 }
 
 export const listCountMismatchRule: CoreRule = {
@@ -35,7 +42,7 @@ export const listCountMismatchRule: CoreRule = {
       if (ctx.maskedText[ctx.lineStarts[i]!] === '\uFFFF') continue
       const claim = CLAIM.exec(line)
       if (claim === null) continue
-      const claimed = Number(claim[1])
+      const claimed = parseStatedCount(claim[1]!)
 
       // 直後の空行を飛ばして、箇条書きが始まるか確認する
       let j = i + 1
