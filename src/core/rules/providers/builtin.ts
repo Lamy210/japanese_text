@@ -7,6 +7,7 @@ import { invisibleSeparatorRule } from '../fast/invisible-separator'
 import { punctuationRule } from '../fast/punctuation'
 import { bracketsRule } from '../fast/brackets'
 import { alnumWidthRule } from '../fast/alnum-width'
+import { katakanaLongVowelRule } from '../fast/katakana-long-vowel'
 import { createNgWordRule } from '../fast/ng-word'
 import { createTerminologyRule } from '../fast/terminology'
 import { redundancyRule } from '../fast/redundancy'
@@ -64,6 +65,7 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     punctuationRule,
     bracketsRule,
     alnumWidthRule,
+    katakanaLongVowelRule,
     createNgWordRule(() => config.ngWords),
     createTerminologyRule(() => config.terminology),
     redundancyRule,
