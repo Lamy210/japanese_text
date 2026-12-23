@@ -816,6 +816,10 @@
     &.rule-disabled {
       opacity: 0.55;
     }
+
+    &.rule-unapplied .rule-name code {
+      color: var(--fg-muted);
+    }
   }
 
   .rule-item-main {
@@ -835,6 +839,17 @@
       font-size: 12.5px;
       font-weight: 600;
     }
+  }
+
+  .rule-badge {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    color: var(--fg-muted);
+    background: var(--bg-subtle);
+    white-space: nowrap;
   }
 
   .rule-severity select {

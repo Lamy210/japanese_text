@@ -101,7 +101,7 @@ export function createWorkspaceController(
   }
 
   function applyContext(active: WorkspaceContext): void {
-    const loaded = appState.loadConfigFrom(active.config)
+    const loaded = appState.loadConfigFrom(active.config, { mergePresetRules: false })
     if (!loaded.ok) throw new Error(loaded.error ?? 'Workspace config could not be loaded')
     appState.setActiveWorkspaceId(active.workspace.id)
   }

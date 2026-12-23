@@ -78,13 +78,24 @@ export function createDefaultConfig(): AppConfig {
  * 未知の入力を検証してAppConfigへ変換する。
  * 不正な場合はConfigValidationErrorを投げる (§30: Import前にvalidation)。
  * 欠損値はデフォルトで補完される (部分的なconfigも許可)。
+ *
+ * mergePresetRules: false のとき、rules の欠損を General プリセットで補完しない。
+ * 実行時の設定変更や保存済み設定の読み込みでは「プリセットに含まれない =
+ * 未適用」を保持する必要があるため (インポート時のみ補完する)。
  */
-export function validateAppConfig(input: unknown): AppConfig {
+export interface ValidateConfigOptions {
+  mergePresetRules?: boolean
+}
+
+export function validateAppConfig(input: unknown, options: ValidateConfigOptions = {}): AppConfig {
   if (!isRecord(input)) {
     throw new ConfigValidationError('設定はJSONオブジェクトである必要があります。')
   }
 
   const config = createDefaultConfig()
+  if (options.mergePresetRules === false) {
+    config.rules = {}
+  }
 
   // --- schemaVersion ---
   if (input.schemaVersion !== undefined) {

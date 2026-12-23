@@ -195,4 +195,21 @@ test.describe('SchneeWrite Phase 0+1 PoC E2E', () => {
     await expect(options).toHaveCount(2)
     await expect(options.nth(0)).toContainText('。また')
   })
+
+  test('Unapplied rules stay visible in settings and can be enabled', async ({ page }) => {
+    // minimal プリセットではヒューリスティック系ルールが未適用になる
+    await page.selectOption('#preset-select', 'minimal')
+    await page.locator('button[title^="設定"]').click()
+
+    const item = page.locator('.rule-item', { hasText: 'style/sentence-split' }).first()
+    await expect(item.locator('.rule-badge')).toHaveText('未適用')
+    const enable = item.locator('input[type="checkbox"]').first()
+    await expect(enable).not.toBeChecked()
+
+    // 有効化すると未適用バッジが消え、プリセットは custom になる
+    await enable.check()
+    await expect(item.locator('.rule-badge')).toHaveCount(0)
+    await expect(enable).toBeChecked()
+    await expect(page.locator('#preset-select')).toHaveValue('custom')
+  })
 })

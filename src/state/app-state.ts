@@ -16,6 +16,7 @@ import {
   type ThemeMode
 } from '../core/config/schema'
 import { createDefaultConfig, validateAppConfig } from '../core/config/validate'
+import type { ValidateConfigOptions } from '../core/config/validate'
 import { getPreset } from '../core/config/presets'
 import type { DocumentSnapshot } from '../core/workspace/types'
 import type { DocumentSummary } from '../document/types'
@@ -371,9 +372,9 @@ export const appState = {
   config,
   configLoaded,
   setConfigLoaded,
-  loadConfigFrom(raw: unknown): { ok: boolean; error?: string } {
+  loadConfigFrom(raw: unknown, options?: ValidateConfigOptions): { ok: boolean; error?: string } {
     try {
-      const validated = validateAppConfig(raw)
+      const validated = validateAppConfig(raw, options)
       setConfig(validated)
       return { ok: true }
     } catch (error) {
@@ -389,7 +390,8 @@ export const appState = {
     // Workspace.storageMode is canonical in Phase 2B. Generic settings mutations cannot
     // change the compatibility privacy view; direct attempts are redirected to Workspace Manage.
     next.privacy = structuredClone(current.privacy)
-    const validated = validateAppConfig(next)
+    // 実行時の変更では未適用ルール (プリセット外) を保持する
+    const validated = validateAppConfig(next, { mergePresetRules: false })
     setConfig(validated)
     if (privacyChangeRequested) setWorkspaceManagerOpen(true)
   },

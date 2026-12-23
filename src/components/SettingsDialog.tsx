@@ -146,6 +146,7 @@ export function SettingsDialog() {
               <div class="settings-section">
                 <p class="settings-note">
                   ルールのON/OFFとseverity (Error = ルール違反 / Warning = 確認推奨 / Info = 改善候補) を変更できます。変更は即座に反映されます (§13)。
+                  「未適用」は現在のプロファイルに含まれていないルールです。チェックすると有効になり、プリセットは Custom になります。
                 </p>
                 <fieldset class="field-group" aria-describedby="dictionary-pack-note">
                   <legend>辞書解析 (Dictionary Pack)</legend>
@@ -194,12 +195,12 @@ export function SettingsDialog() {
                       <h3 class="rule-group-title">{RULE_CATEGORY_LABELS[category] ?? category}</h3>
                       <For each={entries}>
                         {(entry) => (
-                          <div class={`rule-item ${entry.setting?.enabled === false || (!appState.config.analysis.packs.dictionary && isLegacyDictionaryOwnedRule(entry.id)) ? 'rule-disabled' : ''}`}>
+                          <div class={`rule-item ${entry.setting === undefined ? 'rule-unapplied' : ''} ${entry.setting?.enabled === false || (!appState.config.analysis.packs.dictionary && isLegacyDictionaryOwnedRule(entry.id)) ? 'rule-disabled' : ''}`}>
                             <div class="rule-item-main">
                               <label class="rule-name">
                                 <input
                                   type="checkbox"
-                                  checked={entry.setting?.enabled !== false}
+                                  checked={entry.setting?.enabled ?? false}
                                   disabled={!appState.config.analysis.packs.dictionary && isLegacyDictionaryOwnedRule(entry.id)}
                                   aria-describedby={!appState.config.analysis.packs.dictionary && isLegacyDictionaryOwnedRule(entry.id) ? 'dictionary-pack-note' : undefined}
                                   onChange={(e) =>
@@ -207,8 +208,11 @@ export function SettingsDialog() {
                                   }
                                 />
                                 <code>{entry.id}</code>
+                                <Show when={entry.setting === undefined}>
+                                  <span class="rule-badge">未適用</span>
+                                </Show>
                               </label>
-                              <Show when={entry.setting?.enabled !== false}>
+                              <Show when={entry.setting !== undefined && entry.setting.enabled !== false}>
                                 <label class="rule-severity">
                                   <span class="visually-hidden">{entry.id} のseverity</span>
                                   <select
@@ -226,7 +230,7 @@ export function SettingsDialog() {
                               </Show>
                             </div>
                             <p class="rule-description">{entry.description}</p>
-                            <Show when={entry.optionDefs !== undefined && entry.optionDefs.length > 0 && entry.setting?.enabled !== false}>
+                            <Show when={entry.optionDefs !== undefined && entry.optionDefs.length > 0 && entry.setting !== undefined && entry.setting.enabled !== false}>
                               <div class="rule-options">
                                 <For each={entry.optionDefs}>
                                   {(opt) => (

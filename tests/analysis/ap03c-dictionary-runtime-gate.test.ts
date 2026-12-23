@@ -104,6 +104,6 @@ describe('AP-03c initial Dictionary Pack runtime gate', () => {
     const runnable = runnableLegacyBuiltinRuleIds(config, 'markdown')
     expect(runnable.has('wording/common-typo')).toBe(true)
     expect(runnable.has('wording/terminology')).toBe(true)
-    expect(runnable.has('wording/ng-word')).toBe(false) // user NG rule is absent in General preset
+    expect(runnable.has('wording/ng-word')).toBe(true) // NG words are detected out of the box
   })
 })
