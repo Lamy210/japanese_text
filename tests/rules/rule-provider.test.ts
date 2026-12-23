@@ -14,7 +14,7 @@ import type { CoreRule } from '../../src/core/types'
 const nativeRuleIds = [
   'typography/full-width-space', 'typography/unnecessary-space',
   'typography/invisible-separator',
-  'typography/punctuation', 'typography/brackets', 'typography/alnum-width',
+  'typography/punctuation', 'typography/repeated-punctuation', 'typography/brackets', 'typography/alnum-width',
   'typography/katakana-long-vowel',
   'wording/ng-word', 'wording/terminology', 'wording/redundancy',
   'wording/common-typo',

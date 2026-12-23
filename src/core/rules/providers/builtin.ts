@@ -5,6 +5,7 @@ import type { RuleManifest, RuleProvider } from './types'
 import { fullWidthSpaceRule, unnecessarySpaceRule } from '../fast/whitespace'
 import { invisibleSeparatorRule } from '../fast/invisible-separator'
 import { punctuationRule } from '../fast/punctuation'
+import { repeatedPunctuationRule } from '../fast/repeated-punctuation'
 import { bracketsRule } from '../fast/brackets'
 import { alnumWidthRule } from '../fast/alnum-width'
 import { katakanaLongVowelRule } from '../fast/katakana-long-vowel'
@@ -65,6 +66,7 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     unnecessarySpaceRule,
     invisibleSeparatorRule,
     punctuationRule,
+    repeatedPunctuationRule,
     bracketsRule,
     alnumWidthRule,
     katakanaLongVowelRule,
