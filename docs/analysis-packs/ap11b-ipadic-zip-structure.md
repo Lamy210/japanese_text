@@ -52,3 +52,10 @@ GitHub Releaseにあるv6.2.0 ZIP実物はこの環境で取得できず、今�
 Vitestで正常な9ファイル、任意の共通prefix、重複・欠落、ディレクトリ不一致、パス攻撃、ローカルと中央の名前/サイズ不一致、ZIP64/symlink/暗号化、高圧縮比、不正EOCD/中央offsetを再現。未対応形式を安全側に拒否する。
 
 後続AP-11b-2: verified release pinとライセンス/NOTICEの監査、実ZIPに対するZIP構造・Deflate・CRC検証、WASM側辞書初期化を別PRで導入する。既存CI成功とレビューをマージ条件とする。
+## 更新（2026-12-24）: pin を v7.4.2 へ
+
+- 実アセットを取得して検証した結果、`lindera-ipadic-6.2.0.zip` のサイズ/SHA-256 pin は **本物**（ダミーではない）が、同梱の lindera-wasm 7.4.2 は `metadata.json` の `format_version: 3` を要求するため、v6 系辞書（format 2）は読み込めないことを確認した。
+- 現在の pin は `lindera-ipadic-7.4.2.zip`（GitHub Release v7.4.2、WASM と同一バージョン）: **10,519,913 bytes**、SHA-256 **`351e03fb1b03381e61c44166dfb1b6b496c016a69d8c261b2cfe19d3a30b6446`**（リリースAPIの digest と実測値が一致）。
+- v7.4.2 ZIP の構成は v6.2.0 と同じ 11 エントリ（ルートディレクトリ `lindera-ipadic/`、辞書9ファイル、`NOTICE.txt`）。うち `metadata.json` は `format_version: 3`、`lindera_version: 7.4.2`。
+- 構造ゲートは公式レイアウトに合わせ、ルートディレクトリ1件と `NOTICE.txt` 1件を許容する（`NOTICE.txt` は辞書ファイルとして公開しない）。`metadata.json` の受入は format 3 のみ。
+- 参考: 同リリースには係り受け解析用モデル `lindera-dependency-ipadic-7.4.2.zip`（2,925,812 bytes）も存在する（未導入・未検証）。

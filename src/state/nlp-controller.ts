@@ -14,13 +14,11 @@ import {
   PARTICLE_REPETITION_RULE_ID
 } from '../core/nlp/particle-repetition-provider'
 import { LineIndex } from '../core/text/positions'
+import { IPADIC_ARCHIVE_SPEC } from '../core/nlp/ipadic-archive-spec'
 import type { Diagnostic, RawDiagnostic } from '../core/types'
 import { appState } from './app-state'
 
 const NLP_DEBOUNCE_MS = 1500
-
-/** Dummy SHA-256 for PoC; must be replaced with actual OPFS dictionary hash. */
-const DUMMY_DICTIONARY_SHA256 = '0'.repeat(64)
 
 let nlpClient: NlpWorkerClient | null = null
 let nlpTimer: ReturnType<typeof setTimeout> | null = null
@@ -94,7 +92,7 @@ async function runNlpAnalysis(): Promise<void> {
     profileId: null,
     documentType: appState.docType(),
     providerId: 'lindera-ipadic',
-    dictionarySha256: DUMMY_DICTIONARY_SHA256,
+    dictionarySha256: IPADIC_ARCHIVE_SPEC.sha256,
     contentNonce: String(Date.now()),
     sourceUtf16Length: text.length
   }

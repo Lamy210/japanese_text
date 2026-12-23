@@ -19,6 +19,11 @@ const REQUIRED = [
   'metadata.json', 'dict.trie', 'dict.valsidx', 'dict.vals',
   'dict.wordsidx', 'dict.words', 'matrix.mtx', 'char_def.bin', 'unk.bin'
 ] as const
+// 公式アーカイブは辞書ファイルのほかにライセンス表記の NOTICE.txt と
+// ルートディレクトリのエントリを含む。NOTICE.txt は構造検証だけ通し、
+// 辞書ファイルとしては公開しない。
+const OPTIONAL = ['NOTICE.txt'] as const
+const optionalSet: ReadonlySet<string> = new Set<string>(OPTIONAL)
 export type IpadicFile = typeof REQUIRED[number]
 const requiredSet: ReadonlySet<string> = new Set<string>(REQUIRED)
 const ALLOWED_FLAGS = 0x080e // UTF-8, descriptor, deflate-option bits
@@ -104,12 +109,14 @@ export function inspectIpadicZip(bytes: Uint8Array): IpadicZipInspection {
   const count = u16(eocd + 10)
   const centralSize = u32(eocd + 12)
   const centralOffset = u32(eocd + 16)
-  if (count < REQUIRED.length || count > REQUIRED.length + 1 ||
+  // 必須9件 + 任意の NOTICE.txt + ルートディレクトリのエントリまで許容する
+  if (count < REQUIRED.length || count > REQUIRED.length + 2 ||
       count === 0xffff || centralSize === 0xffffffff || centralOffset === 0xffffffff ||
       !range(bytes.byteLength, centralOffset, centralSize) ||
       centralOffset + centralSize !== eocd) return invalid('central-directory')
 
   const found = new Map<string, IpadicZipEntry>()
+  const optionalFound = new Set<string>()
   let cursor = centralOffset
   let totalBytes = 0
   let prefix: string | undefined
@@ -210,16 +217,24 @@ export function inspectIpadicZip(bytes: Uint8Array): IpadicZipInspection {
       if (prefix === undefined) prefix = root
       if (prefix !== root) return invalid('mixed-roots')
       const name = parts[parts.length - 1]!
-      if (!requiredSet.has(name) || found.has(name)) return invalid('unexpected-or-duplicate-file')
+      const required = requiredSet.has(name)
+      if (!required && !optionalSet.has(name)) return invalid('unexpected-or-duplicate-file')
+      if (required ? found.has(name) : optionalFound.has(name)) {
+        return invalid('unexpected-or-duplicate-file')
+      }
       totalBytes += uncompressed
       if (totalBytes > MAX_TOTAL_BYTES || uncompressed === 0) return invalid('unpacked-size')
 
-      found.set(name, {
-        name: name as IpadicFile, zipPath,
-        method: method === 0 ? 'stored' : 'deflate',
-        compressedSize: compressed, uncompressedSize: uncompressed,
-        crc32: crc, dataOffset
-      })
+      if (!required) {
+        optionalFound.add(name)
+      } else {
+        found.set(name, {
+          name: name as IpadicFile, zipPath,
+          method: method === 0 ? 'stored' : 'deflate',
+          compressedSize: compressed, uncompressedSize: uncompressed,
+          crc32: crc, dataOffset
+        })
+      }
     }
     cursor += totalHeader
   }

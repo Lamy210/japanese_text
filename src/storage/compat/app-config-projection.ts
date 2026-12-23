@@ -6,8 +6,6 @@ export interface ProjectedStorageState {
   preferences: GlobalPreferences
   workspace: Workspace
   profile: RuleProfile
-  /** Preserved across compose/split round-trips; not derived from storage mode. */
-  ipadicLicenseAccepted?: boolean
 }
 
 function compatibilityPrivacy(
@@ -36,7 +34,7 @@ export function composeAppConfig(state: ProjectedStorageState): AppConfig {
     citation: structuredClone(state.profile.citation),
     formatter: structuredClone(state.profile.formatter),
     editor: structuredClone(state.preferences.editor),
-    privacy: compatibilityPrivacy(state.workspace, state.ipadicLicenseAccepted ?? false),
+    privacy: compatibilityPrivacy(state.workspace, state.preferences.ipadicLicenseAccepted ?? false),
     // 旧RuleProfileには保存されていないため既定値で補完する
     nlpSuggestions: structuredClone(state.profile.nlpSuggestions ?? DEFAULT_NLP_SUGGESTIONS),
     theme: state.preferences.theme
@@ -55,7 +53,8 @@ function splitCommon(
       schemaVersion: current.preferences.schemaVersion,
       theme: config.theme,
       editor: structuredClone(config.editor),
-      defaultStorageMode
+      defaultStorageMode,
+      ipadicLicenseAccepted: config.privacy.ipadicLicenseAccepted
     },
     workspace: {
       ...structuredClone(current.workspace),
@@ -78,8 +77,7 @@ function splitCommon(
       customRules: structuredClone(current.profile.customRules),
       createdAt: current.profile.createdAt,
       updatedAt: now
-    },
-    ipadicLicenseAccepted: config.privacy.ipadicLicenseAccepted
+    }
   }
 }
 

@@ -35,6 +35,8 @@ export interface GlobalPreferences {
   theme: ThemeMode
   editor: EditorPreferences
   defaultStorageMode: Exclude<StorageMode, 'file-backed'>
+  /** IPADIC 辞書ライセンスへの同意。OPFS は origin 単位なので全体設定として保持する。 */
+  ipadicLicenseAccepted?: boolean
 }
 
 export interface RuleProfile {

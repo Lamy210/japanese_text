@@ -453,7 +453,7 @@ export async function installIpadicDictionary(file: File): Promise<void> {
     'invalid-spec': '辞書スペックが不正です。',
     aborted: '辞書のインストールを中止しました。',
     fetch: '辞書を読み込めませんでした。',
-    digest: '辞書のハッシュが一致しません (公式の lindera-ipadic-6.2.0.zip を選択してください)。',
+    digest: '辞書のハッシュが一致しません (公式の lindera-ipadic-7.4.2.zip を選択してください)。',
     storage: 'このブラウザでは辞書を保存できません。'
   }
   appState.pushToast('error', reasons[result.reason])

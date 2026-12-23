@@ -202,6 +202,30 @@ describe('AP-11b Lindera IPADIC ZIP structural gate', () => {
     }
   })
 
+  test('accepts the official layout with a root directory and NOTICE.txt', () => {
+    const archive = zip(
+      [...names, 'NOTICE.txt'].map(name => 'lindera-ipadic/' + name),
+      { directory: 'lindera-ipadic/' }
+    )
+    const result = inspectIpadicZip(archive.bytes)
+    expect(result.status).toBe('valid')
+    if (result.status !== 'valid') return
+    // NOTICE.txt は構造検証のみで、辞書ファイルとしては公開しない
+    expect(result.index.entries.map(x => x.name)).toEqual(names)
+  })
+
+  test('rejects a duplicated NOTICE.txt', () => {
+    const archive = zip([...names, 'NOTICE.txt', 'NOTICE.txt'])
+    expect(inspectIpadicZip(archive.bytes))
+      .toEqual({status: 'invalid', reason: 'unexpected-or-duplicate-file'})
+  })
+
+  test('rejects an unknown extra file next to the dictionary', () => {
+    const archive = zip([...names, 'README.md'], { directory: 'lindera-ipadic/' })
+    expect(inspectIpadicZip(archive.bytes))
+      .toEqual({status: 'invalid', reason: 'unexpected-or-duplicate-file'})
+  })
+
   test('rejects missing, duplicate and unexpected dictionary files', () => {
     expect(inspectIpadicZip(zip(names.slice(0, -1)).bytes).status).toBe('invalid')
     expect(inspectIpadicZip(zip([...names.slice(0, -1), names[0]]).bytes))

@@ -14,13 +14,13 @@ export interface IpadicReleaseCandidate {
   readonly sha256: string
 }
 
-/** Pinned to upstream GitHub Release v6.2.0; license review remains pending. */
-export const LINDERA_IPADIC_V620_CANDIDATE: Readonly<IpadicReleaseCandidate> =
+/** Pinned to upstream GitHub Release v7.4.2 (the bundled lindera-wasm version); license review remains pending. */
+export const LINDERA_IPADIC_V742_CANDIDATE: Readonly<IpadicReleaseCandidate> =
   Object.freeze({
-    releaseTag: 'v6.2.0',
-    assetName: 'lindera-ipadic-6.2.0.zip',
-    byteLength: 10_519_550,
-    sha256: '5ed4bba6b429030b0387df67d40d5751d35dedef0306f4bac6d957cad5f04b72'
+    releaseTag: 'v7.4.2',
+    assetName: 'lindera-ipadic-7.4.2.zip',
+    byteLength: 10_519_913,
+    sha256: '351e03fb1b03381e61c44166dfb1b6b496c016a69d8c261b2cfe19d3a30b6446'
   })
 
 export interface IpadicReleaseFileSummary {
@@ -69,7 +69,7 @@ function validPin(pin: IpadicReleaseCandidate): boolean {
  */
 export async function inspectOfflineIpadicRelease(
   raw: Uint8Array,
-  pin: IpadicReleaseCandidate = LINDERA_IPADIC_V620_CANDIDATE,
+  pin: IpadicReleaseCandidate = LINDERA_IPADIC_V742_CANDIDATE,
   signal?: AbortSignal
 ): Promise<IpadicReleaseAcceptance> {
   if (!validPin(pin)) return { status: 'rejected', reason: 'invalid-pin' }

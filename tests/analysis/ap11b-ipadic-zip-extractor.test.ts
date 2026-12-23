@@ -50,7 +50,7 @@ async function zip(
   for (const name of names) {
     const nameBytes = new TextEncoder().encode(name)
     const source = dictionary[name] ??
-      (name === 'metadata.json' ? new TextEncoder().encode('{"format_version":2}') : new Uint8Array([1, 2, 3, 4]))
+      (name === 'metadata.json' ? new TextEncoder().encode('{"format_version":3}') : new Uint8Array([1, 2, 3, 4]))
     const compressed = method === 'deflate' ? await rawDeflate(source) : source
     const header = new Uint8Array(30 + nameBytes.length + compressed.length)
     put32(header, 0, 0x04034b50)
@@ -100,7 +100,7 @@ describe('AP-11b-2 bounded dictionary extraction', () => {
     expect(result.status).toBe('extracted')
     if (result.status !== 'extracted') return
     expect([...result.files.keys()]).toEqual(names)
-    expect(new TextDecoder().decode(result.files.get('metadata.json'))).toContain('"format_version":2')
+    expect(new TextDecoder().decode(result.files.get('metadata.json'))).toContain('"format_version":3')
   })
 
   test('extracts deflate-raw entries and checks output byte count + CRC', async () => {
@@ -146,9 +146,9 @@ describe('AP-11b-2 bounded dictionary extraction', () => {
     expect(result.status).toBe('invalid')
   })
 
-  test('rejects a legacy v5 dictionary metadata even when ZIP/CRC are valid', async () => {
+  test('rejects the v6 (format 2) dictionary metadata even when ZIP/CRC are valid', async () => {
     const archive = await zip({
-      'metadata.json': new TextEncoder().encode('{"format_version":1}')
+      'metadata.json': new TextEncoder().encode('{"format_version":2}')
     })
     expect(await extractIpadicZipContents(archive.bytes)).toEqual({
       status: 'invalid', reason: 'invalid-metadata'

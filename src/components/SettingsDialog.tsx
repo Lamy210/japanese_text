@@ -27,6 +27,14 @@ import { isLegacyDictionaryOwnedRule } from '../core/analysis/packs'
 const SEVERITIES: Severity[] = ['error', 'warning', 'info']
 const SEVERITY_LABELS: Record<Severity, string> = { error: 'Error', warning: 'Warning', info: 'Info' }
 
+/** NLP解析の状態表示用ラベル */
+const NLP_STATUS_LABELS = {
+  idle: '待機中',
+  analyzing: '解析中',
+  ready: '準備完了',
+  error: 'エラー (辞書の読み込みに失敗した可能性があります)'
+} as const
+
 export function SettingsDialog() {
   const [ngWord, setNgWord] = createSignal('')
   const [ngSeverity, setNgSeverity] = createSignal<Severity>('error')
@@ -630,7 +638,7 @@ export function SettingsDialog() {
                   </div>
                   <Show when={appState.config.privacy.ipadicLicenseAccepted}>
                     <label class="dictionary-import">
-                      <span>IPADIC辞書アーカイブ (lindera-ipadic-6.2.0.zip)</span>
+                      <span>IPADIC辞書アーカイブ (lindera-ipadic-7.4.2.zip)</span>
                       <input
                         type="file"
                         accept=".zip,application/zip"
@@ -642,9 +650,12 @@ export function SettingsDialog() {
                       />
                     </label>
                   </Show>
+                  <p class="settings-note" aria-live="polite">
+                    NLP解析の状態: {NLP_STATUS_LABELS[appState.nlpStatus()]}
+                  </p>
                   <p class="settings-note">
                     品詞別ハイライト・複雑性スコアの精密化にはLindera IPADIC辞書が必要です。
-                    辞書はアプリに同梱されていないため、同意のうえで公式リリースの lindera-ipadic-6.2.0.zip を選択してインストールしてください。
+                    辞書はアプリに同梱されていないため、同意のうえで公式リリースの lindera-ipadic-7.4.2.zip を選択してインストールしてください。
                     辞書はブラウザのOPFS領域に保存され、このブラウザ内でのみ使用され、外部へ送信されません。
                     IPADICのライセンス詳細は{' '}
                     <a href="https://github.com/lindera/lindera/blob/main/lindera-ipadic/LICENSE" target="_blank" rel="noopener noreferrer">

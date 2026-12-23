@@ -130,9 +130,9 @@ function checkMetadata(metadata: Uint8Array): void {
   } catch {
     throw new ExtractError('invalid-metadata')
   }
-  // Lindera v6 dictionaries use format_version 2. Legacy v5 must not load.
+  // Lindera v7 辞書は format_version 3。v6 (format 2) 以前はこのビルドでは読み込まない。
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
-      (parsed as Record<string, unknown>).format_version !== 2) {
+      (parsed as Record<string, unknown>).format_version !== 3) {
     throw new ExtractError('invalid-metadata')
   }
 }

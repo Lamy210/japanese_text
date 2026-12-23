@@ -147,7 +147,10 @@ export function validatePreferencesRecord(raw: unknown): GlobalPreferences {
       fontSize: editor.fontSize,
       showLineNumbers: editor.showLineNumbers
     },
-    defaultStorageMode
+    defaultStorageMode,
+    ...(value.ipadicLicenseAccepted === undefined
+      ? {}
+      : { ipadicLicenseAccepted: Boolean(value.ipadicLicenseAccepted) })
   }
 }
 

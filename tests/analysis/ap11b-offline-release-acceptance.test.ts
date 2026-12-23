@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import {
-  inspectOfflineIpadicRelease, LINDERA_IPADIC_V620_CANDIDATE,
+  inspectOfflineIpadicRelease, LINDERA_IPADIC_V742_CANDIDATE,
   type IpadicReleaseCandidate
 } from '../../src/core/nlp/ipadic-release-acceptance'
 
@@ -32,7 +32,7 @@ function crc32(bytes: Uint8Array): number {
   return (value ^ 0xffffffff) >>> 0
 }
 
-function syntheticZip(metadata = '{"format_version":2}') {
+function syntheticZip(metadata = '{"format_version":3}') {
   const locals: Uint8Array[] = []
   const central: Uint8Array[] = []
   let offset = 0
@@ -94,14 +94,14 @@ async function pinned(
 }
 
 describe('AP-11b offline release acceptance', () => {
-  test('pins upstream v6.2.0 bytes but does not pretend redistribution was approved', () => {
-    expect(LINDERA_IPADIC_V620_CANDIDATE).toEqual({
-      releaseTag: 'v6.2.0',
-      assetName: 'lindera-ipadic-6.2.0.zip',
-      byteLength: 10_519_550,
-      sha256: '5ed4bba6b429030b0387df67d40d5751d35dedef0306f4bac6d957cad5f04b72'
+  test('pins upstream v7.4.2 bytes but does not pretend redistribution was approved', () => {
+    expect(LINDERA_IPADIC_V742_CANDIDATE).toEqual({
+      releaseTag: 'v7.4.2',
+      assetName: 'lindera-ipadic-7.4.2.zip',
+      byteLength: 10_519_913,
+      sha256: '351e03fb1b03381e61c44166dfb1b6b496c016a69d8c261b2cfe19d3a30b6446'
     })
-    expect(Object.isFrozen(LINDERA_IPADIC_V620_CANDIDATE)).toBe(true)
+    expect(Object.isFrozen(LINDERA_IPADIC_V742_CANDIDATE)).toBe(true)
   })
 
   test('accepts a fully valid offline fixture and reports only sizes, never dictionary bytes', async () => {
@@ -135,8 +135,8 @@ describe('AP-11b offline release acceptance', () => {
       .toEqual({ status: 'rejected', reason: 'invalid-archive', detail: 'crc-mismatch' })
   })
 
-  test('a correctly hashed legacy-format ZIP fails the Lindera v6 metadata gate', async () => {
-    const fixture = syntheticZip('{"format_version":1}')
+  test('a correctly hashed legacy-format ZIP fails the Lindera v7 metadata gate', async () => {
+    const fixture = syntheticZip('{"format_version":2}')
     expect(await inspectOfflineIpadicRelease(fixture.bytes, await pinned(fixture.bytes)))
       .toEqual({ status: 'rejected', reason: 'invalid-archive', detail: 'invalid-metadata' })
   })

@@ -56,6 +56,16 @@ describe('AppConfig compatibility projection', () => {
     expect(next.preferences.editor.fontSize).toBe(18)
   })
 
+  it('round-trips the IPADIC license consent through preferences', () => {
+    const current = createDefaultWorkspaceState(1000)
+    const config = createDefaultConfig()
+    config.privacy.ipadicLicenseAccepted = true
+
+    const split = splitAppConfig(config, current, 3000)
+    expect(split.preferences.ipadicLicenseAccepted).toBe(true)
+    expect(composeAppConfig(split).privacy.ipadicLicenseAccepted).toBe(true)
+  })
+
   it('round-trips all compatibility config fields without sharing references', () => {
     const current = createDefaultWorkspaceState(1000)
     const config = createDefaultConfig()
