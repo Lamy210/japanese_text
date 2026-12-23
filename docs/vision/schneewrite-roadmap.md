@@ -1,7 +1,7 @@
 # SchneeWrite Roadmap — 日本語文章のリファクタリングと視覚的静的解析
 
-> **Status**: Phase 0 PoC完了 / Phase 1 (P0) 完了 / Phase 2 (P1) 完了 / Phase 3 (P2) 一部完了（Weak Specification / Unclear Requirement検出）
-> **Last Updated**: 2026-12-23
+> **Status**: Phase 0 PoC完了 / Phase 1 (P0) 完了 / Phase 2 (P1) 完了 / Phase 3 (P2) 一部完了（全Prose Smell実装済み・精度向上は継続）
+> **Last Updated**: 2026-12-24
 > **Related**: [Analysis Packs v5 Design](../superpowers/specs/2026-10-23-analysis-packs-nlp-detailed-design-v5.md), [Phase 0 PoC Initiative](../../hindsight/kp-b50979ad8515407da84f9db77c329bf0)
 
 ## 概要
@@ -89,11 +89,11 @@ SchneeWriteは、japanese_textに「文章リファクタリング＋視覚的�
 | Long Sentence | 長すぎる文 | `style/sentence-length` | ✅ 実装済み |
 | Dense Paragraph | 情報が集中した段落 | `style/paragraph-density` | ✅ 実装済み |
 | Redundant Expression | 冗長な表現 | `wording/redundancy` | ✅ 実装済み |
-| Nested Clause | 条件・修飾の深い入れ子 | 複雑性スコア | ✅ PoC完了 |
+| Nested Clause | 条件・修飾の深い入れ子 | `style/nested-clause` + 複雑性スコア | ✅ 実装済み |
 | Duplicated Statement | 同じ内容の繰り返し | `style/repeated-phrase` | ✅ 実装済み |
 | Mixed Terminology | 用語の混在 | `wording/terminology` | ✅ 実装済み |
-| Ambiguous Subject | 曖昧な主語 | 要形態素解析 | ⏳ Phase 2 |
-| Unresolved Reference | 参照先が不明な指示語 | 要係り受け解析 | ⏳ Phase 3 |
+| Ambiguous Subject | 曖昧な主語 | `style/ambiguous-subject`（決定的ヒューリスティック） | ✅ 実装済み（形態素解析で拡張予定） |
+| Unresolved Reference | 参照先が不明な指示語 | `style/unresolved-reference`（決定的ヒューリスティック） | ✅ 実装済み（係り受け解析で拡張予定） |
 | Weak Specification | 基準が曖昧な要求 | `style/weak-specification` | ✅ 実装済み |
 | Unclear Requirement | 要求が未確定・判定不能 | `style/unclear-requirement` | ✅ 実装済み |
 | Excessive Abbreviation | 略語の多用 | `style/excessive-abbreviation` + 用語集連携 | ✅ 実装済み |

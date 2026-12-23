@@ -43,6 +43,9 @@ import { dateWeekdayRule } from '../fast/date-weekday'
 import { orderedListNumberingRule } from '../markdown/ordered-list-numbering'
 import { tableColumnsRule } from '../markdown/table-columns'
 import { listCountMismatchRule } from '../fast/list-count-mismatch'
+import { ambiguousSubjectRule } from '../fast/ambiguous-subject'
+import { nestedClauseRule } from '../fast/nested-clause'
+import { unresolvedReferenceRule } from '../fast/unresolved-reference'
 import { nonJoyoKanjiRule } from '../fast/non-joyo-kanji'
 import { paragraphDensityRule } from '../fast/paragraph-density'
 import { mixedToneRule } from '../fast/mixed-tone'
@@ -117,6 +120,9 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     orderedListNumberingRule,
     tableColumnsRule,
     listCountMismatchRule,
+    ambiguousSubjectRule,
+    nestedClauseRule,
+    unresolvedReferenceRule,
     paragraphDensityRule,
     headingOrderRule,
     createCitationNumberRule(() => config.citation),

@@ -36,8 +36,8 @@ export const PROSE_SMELL_META: Record<ProseSmellId, { label: string; description
   'mixed-tone': { label: '文体混在', description: 'だ・である/です・ますが混在しています' },
   'nominalized-action': { label: '名詞化動詞', description: '動詞が名詞化されており、直接的な表現に改善できる可能性があります' },
   'double-honorific': { label: '二重敬語', description: '過剰な敬語表現が含まれています' },
-  'ambiguous-subject': { label: '曖昧な主語', description: '主語が不明確です（Phase 2）' },
-  'unresolved-reference': { label: '不明な参照先', description: '指示語の参照先が曖昧です（Phase 3）' },
+  'ambiguous-subject': { label: '曖昧な主語', description: '主語が不明確です' },
+  'unresolved-reference': { label: '不明な参照先', description: '指示語の参照先が曖昧です' },
   'weak-specification': { label: '曖昧な要件', description: '基準が曖昧な要求があります' },
   'unclear-requirement': { label: '不明確な要件', description: '要求が確定していない・判定できない箇所があります' },
   'excessive-abbreviation': { label: '略語多用', description: '未定義の略語が多く使われています' },
@@ -61,6 +61,9 @@ const RULE_TO_SMELL: ReadonlyMap<string, ProseSmellId> = new Map([
   ['style/weak-specification', 'weak-specification'],
   ['style/unclear-requirement', 'unclear-requirement'],
   ['style/excessive-abbreviation', 'excessive-abbreviation'],
+  ['style/ambiguous-subject', 'ambiguous-subject'],
+  ['style/nested-clause', 'nested-clause'],
+  ['style/unresolved-reference', 'unresolved-reference'],
 ])
 
 /** ルールIDからProse Smell IDを取得する。該当なしの場合は undefined を返す。 */
@@ -68,7 +71,7 @@ export function getProseSmellForRule(ruleId: string): ProseSmellId | undefined {
   return RULE_TO_SMELL.get(ruleId)
 }
 
-/** 現在実装済みのSmell ID一覧（Phase 2-3の未実装Smellを除く） */
+/** 現在実装済みのSmell ID一覧 */
 export const IMPLEMENTED_SMELLS: readonly ProseSmellId[] = [
   'long-sentence',
   'dense-paragraph',
@@ -81,4 +84,7 @@ export const IMPLEMENTED_SMELLS: readonly ProseSmellId[] = [
   'weak-specification',
   'unclear-requirement',
   'excessive-abbreviation',
+  'ambiguous-subject',
+  'nested-clause',
+  'unresolved-reference',
 ] as const
