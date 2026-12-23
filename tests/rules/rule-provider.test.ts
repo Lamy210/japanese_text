@@ -24,7 +24,7 @@ const nativeRuleIds = [
   'wording/request-cushion-review', 'markdown/blockquote-spacing',
   'markdown/blockquote-blank-lines',
   'wording/repeated-phrase', 'style/repeated-sentence-ending',
-  'wording/double-honorific', 'wording/honorific-request', 'wording/doubled-object-particle', 'wording/tautology', 'wording/ambiguity', 'wording/double-negative', 'wording/ra-nuki', 'style/weak-specification', 'style/unclear-requirement', 'style/excessive-abbreviation',
+  'wording/double-honorific', 'wording/honorific-request', 'wording/doubled-object-particle', 'wording/tautology', 'wording/ambiguity', 'wording/double-negative', 'wording/ra-nuki', 'wording/sa-ire', 'style/weak-specification', 'style/unclear-requirement', 'style/excessive-abbreviation',
   'style/mixed-tone', 'style/cross-paragraph-tone', 'style/consecutive-conjunction',
   'style/additive-conjunction-density', 'style/mixed-conjunction-density',
   'style/comma-count', 'style/sentence-split', 'style/particle-no-chain', 'style/missing-terminal-period', 'style/paragraph-density', 'markdown/heading-order',

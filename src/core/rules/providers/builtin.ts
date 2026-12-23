@@ -26,6 +26,7 @@ import { tautologyRule } from '../fast/tautology'
 import { ambiguityRule } from '../fast/ambiguity'
 import { doubleNegativeRule } from '../fast/double-negative'
 import { raNukiRule } from '../fast/ra-nuki'
+import { saIreRule } from '../fast/sa-ire'
 import { weakSpecificationRule } from '../fast/weak-specification'
 import { unclearRequirementRule } from '../fast/unclear-requirement'
 import { createExcessiveAbbreviationRule } from '../fast/excessive-abbreviation'
@@ -83,6 +84,7 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     ambiguityRule,
     doubleNegativeRule,
     raNukiRule,
+    saIreRule,
     weakSpecificationRule,
     unclearRequirementRule,
     createExcessiveAbbreviationRule(() => config.terminology),
