@@ -28,15 +28,15 @@ describe('Phase 6B-3 explicit bundled static pack loading', () => {
     })
     expect(result.status).toBe('ready')
     if (result.status === 'ready') {
-      expect(result.pack.entries).toHaveLength(8)
+      expect(result.pack.entries).toHaveLength(13)
       expect(result.pack.entries[0]).toEqual({
         wrong: 'シュミレーション',
         preferred: 'シミュレーション'
       })
     }
     expect(paths).toEqual([
-      'https://example.test/japanese_text/dictionaries/curated-common-typo-ja/1.0.0/index.json',
-      'https://example.test/japanese_text/dictionaries/curated-common-typo-ja/1.0.0/pack.json'
+      'https://example.test/japanese_text/dictionaries/curated-common-typo-ja/2.0.0/index.json',
+      'https://example.test/japanese_text/dictionaries/curated-common-typo-ja/2.0.0/pack.json'
     ])
     expect(configs).toHaveLength(2)
     expect(configs.every(x => x.credentials === 'omit' && x.redirect === 'error')).toBe(true)

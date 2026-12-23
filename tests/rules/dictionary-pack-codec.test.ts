@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import bundledPack from '../../public/dictionaries/curated-common-typo-ja/1.0.0/pack.json'
-import bundledIndex from '../../public/dictionaries/curated-common-typo-ja/1.0.0/index.json'
+import bundledPack from '../../public/dictionaries/curated-common-typo-ja/2.0.0/pack.json'
+import bundledIndex from '../../public/dictionaries/curated-common-typo-ja/2.0.0/index.json'
 import {
   MAX_TYPO_PACK_BYTES,
   buildCuratedPackArtifacts,
@@ -28,8 +28,8 @@ describe('Phase 6B-2 reproducible dictionary assets', () => {
     const index = validateDictionaryAssetIndex(JSON.parse(indexText))
     const bytes = new TextEncoder().encode(packText)
     expect(index.byteLength).toBe(bytes.byteLength)
-    expect(index.byteLength).toBe(811)
-    expect(index.sha256).toBe('f3337ca6c39f64e08c9226c9d3f31c963d9b8003f9315ade86fd05255a6f4c68')
+    expect(index.byteLength).toBe(1129)
+    expect(index.sha256).toBe('de1da8db0df0f5ee4623e5ffd79856f93a90c154d844365cc9477ba0c4a6aaf5')
     const result = await verifyCuratedTypoPackBytes(bytes, index)
     expect(result).toEqual(buildCuratedTypoPack())
     expect(Object.isFrozen(result)).toBe(true)

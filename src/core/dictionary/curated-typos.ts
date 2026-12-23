@@ -12,7 +12,7 @@ export interface CuratedTypoEntry {
   readonly preferred: string
 }
 
-export const CURATED_TYPO_DICTIONARY_VERSION = 1
+export const CURATED_TYPO_DICTIONARY_VERSION = 2
 
 const entries: readonly CuratedTypoEntry[] = Object.freeze([
   Object.freeze({ wrong: 'シュミレーション', preferred: 'シミュレーション' }),
@@ -22,7 +22,12 @@ const entries: readonly CuratedTypoEntry[] = Object.freeze([
   Object.freeze({ wrong: 'コミニュティ', preferred: 'コミュニティ' }),
   Object.freeze({ wrong: 'アクセサビリティ', preferred: 'アクセシビリティ' }),
   Object.freeze({ wrong: 'シュミレーター', preferred: 'シミュレーター' }),
-  Object.freeze({ wrong: 'シュミレータ', preferred: 'シミュレータ' })
+  Object.freeze({ wrong: 'シュミレータ', preferred: 'シミュレータ' }),
+  Object.freeze({ wrong: 'メンテナス', preferred: 'メンテナンス' }),
+  Object.freeze({ wrong: 'パフォマンス', preferred: 'パフォーマンス' }),
+  Object.freeze({ wrong: 'キーワド', preferred: 'キーワード' }),
+  Object.freeze({ wrong: 'コミュニケション', preferred: 'コミュニケーション' }),
+  Object.freeze({ wrong: 'セション', preferred: 'セッション' })
 ])
 
 /**

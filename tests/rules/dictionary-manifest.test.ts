@@ -22,7 +22,7 @@ describe('dictionary pack manifest validation (Phase 6B-1)', () => {
     expect(CURATED_TYPO_MANIFEST).toMatchObject({
       schemaVersion: 1,
       packId: 'curated-common-typo-ja',
-      version: '1.0.0',
+      version: '2.0.0',
       locale: 'ja-JP',
       kind: 'typo',
       distribution: 'bundled',
