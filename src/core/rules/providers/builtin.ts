@@ -35,6 +35,7 @@ import { commaCountRule } from '../deep/comma-count'
 import { sentenceSplitRule } from '../fast/sentence-split'
 import { particleNoChainRule } from '../fast/particle-no-chain'
 import { missingTerminalPeriodRule } from '../fast/missing-terminal-period'
+import { maxKanjiContinuousLengthRule } from '../fast/max-kanji-continuous-length'
 import { paragraphDensityRule } from '../fast/paragraph-density'
 import { mixedToneRule } from '../fast/mixed-tone'
 import { crossParagraphToneRule } from '../fast/cross-paragraph-tone'
@@ -99,6 +100,7 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     sentenceSplitRule,
     particleNoChainRule,
     missingTerminalPeriodRule,
+    maxKanjiContinuousLengthRule,
     paragraphDensityRule,
     headingOrderRule,
     createCitationNumberRule(() => config.citation),
