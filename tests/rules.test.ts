@@ -87,6 +87,18 @@ describe('typography/punctuation (§3.1 句読点 / §17 句読点形式=Safe Fi
     expect(runSingleRule('typography/punctuation', '値は１２．３４です。', testConfig()).length).toBe(0)
   })
 
+  it('全角カンマの桁区切り(１，０００円)は変換しない [exception]', () => {
+    expect(runSingleRule('typography/punctuation', '価格は１，０００円です。', testConfig()).length).toBe(0)
+  })
+
+  it('半角数字の桁区切り(1，000)は変換しない [exception]', () => {
+    expect(runSingleRule('typography/punctuation', '件数は1，000件です。', testConfig()).length).toBe(0)
+  })
+
+  it('半角数字に挟まれた全角ピリオド(3．14)は変換しない [exception]', () => {
+    expect(runSingleRule('typography/punctuation', '円周率は3．14です。', testConfig()).length).toBe(0)
+  })
+
   it('半角数字の小数点(12.34)は検出しない [negative]', () => {
     expect(runSingleRule('typography/punctuation', '値は12.34です。', testConfig()).length).toBe(0)
   })
