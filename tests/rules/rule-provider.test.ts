@@ -28,7 +28,7 @@ const nativeRuleIds = [
   'wording/double-honorific', 'wording/honorific-request', 'wording/kudasai-hiragana', 'wording/doubled-object-particle', 'wording/tautology', 'wording/ambiguity', 'wording/double-negative', 'wording/ra-nuki', 'wording/sa-ire', 'style/weak-specification', 'style/unclear-requirement', 'style/excessive-abbreviation',
   'style/mixed-tone', 'style/cross-paragraph-tone', 'style/consecutive-conjunction',
   'style/additive-conjunction-density', 'style/mixed-conjunction-density',
-  'style/comma-count', 'style/sentence-split', 'style/particle-no-chain', 'style/missing-terminal-period', 'style/max-kanji-continuous-length', 'style/non-joyo-kanji', 'style/clause-comma', 'style/date-weekday-mismatch', 'style/reversed-date-range', 'markdown/ordered-list-numbering', 'markdown/table-columns', 'markdown/unclosed-code-fence', 'style/list-count-mismatch', 'style/ambiguous-subject', 'style/nested-clause', 'style/unresolved-reference', 'style/paragraph-density', 'markdown/heading-order', 'markdown/duplicate-heading',
+  'style/comma-count', 'style/sentence-split', 'style/particle-no-chain', 'style/missing-terminal-period', 'style/max-kanji-continuous-length', 'style/non-joyo-kanji', 'style/clause-comma', 'style/date-weekday-mismatch', 'style/reversed-date-range', 'style/duplicate-sentence', 'markdown/ordered-list-numbering', 'markdown/table-columns', 'markdown/unclosed-code-fence', 'style/list-count-mismatch', 'style/ambiguous-subject', 'style/nested-clause', 'style/unresolved-reference', 'style/paragraph-density', 'markdown/heading-order', 'markdown/duplicate-heading',
   'evidence/citation-number', 'evidence/citation-comparison',
   'evidence/citation-external-fact', 'reference/undefined',
   'reference/empty-url', 'reference/malformed-url',

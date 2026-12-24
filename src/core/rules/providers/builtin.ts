@@ -41,6 +41,7 @@ import { maxKanjiContinuousLengthRule } from '../fast/max-kanji-continuous-lengt
 import { clauseCommaRule } from '../fast/clause-comma'
 import { dateWeekdayRule } from '../fast/date-weekday'
 import { reversedDateRangeRule } from '../fast/reversed-date-range'
+import { duplicateSentenceRule } from '../fast/duplicate-sentence'
 import { orderedListNumberingRule } from '../markdown/ordered-list-numbering'
 import { tableColumnsRule } from '../markdown/table-columns'
 import { unclosedCodeFenceRule } from '../markdown/unclosed-code-fence'
@@ -121,6 +122,7 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     clauseCommaRule,
     dateWeekdayRule,
     reversedDateRangeRule,
+    duplicateSentenceRule,
     orderedListNumberingRule,
     tableColumnsRule,
     unclosedCodeFenceRule,
