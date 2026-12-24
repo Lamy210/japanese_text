@@ -15,7 +15,7 @@ const nativeRuleIds = [
   'typography/full-width-space', 'typography/unnecessary-space',
   'typography/invisible-separator',
   'typography/punctuation', 'typography/repeated-punctuation', 'typography/brackets', 'typography/alnum-width',
-  'typography/katakana-long-vowel',
+  'typography/katakana-long-vowel', 'typography/unit-notation-consistency',
   'wording/ng-word', 'wording/terminology', 'wording/redundancy',
   'wording/common-typo',
   'wording/nominalized-action',

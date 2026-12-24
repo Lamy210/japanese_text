@@ -9,6 +9,7 @@ import { repeatedPunctuationRule } from '../fast/repeated-punctuation'
 import { bracketsRule } from '../fast/brackets'
 import { alnumWidthRule } from '../fast/alnum-width'
 import { katakanaLongVowelRule } from '../fast/katakana-long-vowel'
+import { unitNotationConsistencyRule } from '../fast/unit-notation-consistency'
 import { createNgWordRule } from '../fast/ng-word'
 import { createTerminologyRule } from '../fast/terminology'
 import { redundancyRule } from '../fast/redundancy'
@@ -84,6 +85,7 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     bracketsRule,
     alnumWidthRule,
     katakanaLongVowelRule,
+    unitNotationConsistencyRule,
     createNgWordRule(() => config.ngWords),
     createTerminologyRule(() => config.terminology),
     redundancyRule,
