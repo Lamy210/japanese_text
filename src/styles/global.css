@@ -231,6 +231,35 @@
     }
   }
 
+  /* ---- NLP 状態チップ ---- */
+  .nlp-status-chip {
+    gap: 6px;
+  }
+
+  .nlp-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--fg-muted);
+    flex: none;
+  }
+
+  .nlp-status-analyzing .nlp-status-dot {
+    background: #eab308;
+  }
+
+  .nlp-status-ready .nlp-status-dot {
+    background: #22c55e;
+  }
+
+  .nlp-status-error .nlp-status-dot {
+    background: #ef4444;
+  }
+
+  .nlp-status-error {
+    border-color: #ef4444;
+  }
+
   /* ---- Buttons ---- */
   .btn {
     display: inline-flex;

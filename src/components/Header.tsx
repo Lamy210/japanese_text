@@ -15,6 +15,7 @@ import {
   cycleTheme
 } from '../state/actions'
 import { BUILTIN_PRESETS, PRESET_LABELS } from '../core/config/presets'
+import { NLP_STATUS_LABELS } from '../core/nlp/nlp-status'
 import type { PresetId } from '../core/config/schema'
 import { WorkspaceSwitcher } from './WorkspaceSwitcher'
 import { nextAuxiliaryPanels } from './document-sidebar-model'
@@ -159,6 +160,20 @@ export function Header(props: { readonly onBrainstormOpen?: () => void; readonly
             <span aria-hidden="true">☾</span>
           </Show>
           <span class="theme-label">{appState.config.theme === 'system' ? 'Auto' : ''}</span>
+        </button>
+
+        <button
+          type="button"
+          class={`btn nlp-status-chip nlp-status-${appState.nlpStatus()}`}
+          onClick={() => {
+            appState.setSettingsTab('general')
+            appState.setSettingsOpen(true)
+          }}
+          title="NLP解析の状態 (クリックで設定の全般タブを開く)"
+          aria-label={`NLP解析の状態: ${NLP_STATUS_LABELS[appState.nlpStatus()]}`}
+        >
+          <span class="nlp-status-dot" aria-hidden="true" />
+          <span class="nlp-status-label">NLP: {NLP_STATUS_LABELS[appState.nlpStatus()]}</span>
         </button>
 
         <button

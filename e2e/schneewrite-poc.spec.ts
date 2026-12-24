@@ -284,6 +284,16 @@ test.describe('SchneeWrite Phase 0+1 PoC E2E', () => {
     await expect(page.locator('.rule-search-count')).toHaveCount(0)
   })
 
+  test('Header NLP status chip opens the general settings tab', async ({ page }) => {
+    const chip = page.locator('.nlp-status-chip')
+    await expect(chip).toBeVisible()
+    await expect(chip).toContainText('NLP: 待機中')
+
+    await chip.click()
+    await expect(page.getByRole('tab', { name: '全般' })).toHaveAttribute('aria-selected', 'true')
+    await expect(page.locator('.settings-note', { hasText: 'NLP解析の状態' })).toContainText('待機中')
+  })
+
   test('IPADIC import is gated by consent and rejects a wrong archive', async ({ page }) => {
     await page.locator('button[title^="設定"]').click()
     await page.getByRole('tab', { name: '全般' }).click()

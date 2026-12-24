@@ -23,17 +23,10 @@ import { generateId, type NgWordEntry } from '../core/config/schema'
 import type { Severity, RuleCategory } from '../core/types'
 import { listRuleManifests, RULE_CATEGORY_LABELS } from '../core/rules/registry'
 import { isLegacyDictionaryOwnedRule } from '../core/analysis/packs'
+import { NLP_STATUS_LABELS } from '../core/nlp/nlp-status'
 
 const SEVERITIES: Severity[] = ['error', 'warning', 'info']
 const SEVERITY_LABELS: Record<Severity, string> = { error: 'Error', warning: 'Warning', info: 'Info' }
-
-/** NLP解析の状態表示用ラベル */
-const NLP_STATUS_LABELS = {
-  idle: '待機中',
-  analyzing: '解析中',
-  ready: '準備完了',
-  error: 'エラー (辞書の読み込みに失敗した可能性があります)'
-} as const
 
 export function SettingsDialog() {
   const [ngWord, setNgWord] = createSignal('')

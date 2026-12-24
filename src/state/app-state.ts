@@ -22,6 +22,7 @@ import { getProseSmellForRule, type ProseSmellId } from '../core/rules/smell-map
 import type { DocumentSnapshot } from '../core/workspace/types'
 import type { DocumentSummary } from '../document/types'
 import type { MorphToken } from '../core/nlp/types'
+import type { NlpStatus } from '../core/nlp/nlp-status'
 import type { SnapshotSummary } from '../history/types'
 import type { WorkspaceSummary } from '../workspace/workspace-service'
 import type { StorageCapability } from '../workspace/storage-capability'
@@ -214,7 +215,7 @@ const [workspaceMutationPending, setWorkspaceMutationPending] = createSignal(fal
 const [storageCapability, setStorageCapability] = createSignal<StorageCapability | undefined>(undefined)
 
 const [morphTokens, setMorphTokens] = createSignal<readonly MorphToken[]>([])
-const [nlpStatus, setNlpStatus] = createSignal<'idle' | 'analyzing' | 'ready' | 'error'>('idle')
+const [nlpStatus, setNlpStatus] = createSignal<NlpStatus>('idle')
 
 const [analysisStatus, setAnalysisStatus] = createSignal<AnalysisStatus>('idle')
 const [workerStatus, setWorkerStatus] = createSignal<WorkerStatus>('starting')
