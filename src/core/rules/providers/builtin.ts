@@ -53,6 +53,7 @@ import { paragraphDensityRule } from '../fast/paragraph-density'
 import { mixedToneRule } from '../fast/mixed-tone'
 import { crossParagraphToneRule } from '../fast/cross-paragraph-tone'
 import { headingOrderRule } from '../markdown/heading-order'
+import { duplicateHeadingRule } from '../markdown/duplicate-heading'
 import {
   createCitationNumberRule,
   createCitationComparisonRule,
@@ -129,6 +130,7 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     unresolvedReferenceRule,
     paragraphDensityRule,
     headingOrderRule,
+    duplicateHeadingRule,
     createCitationNumberRule(() => config.citation),
     createCitationComparisonRule(() => config.citation),
     createCitationExternalFactRule(() => config.citation),
