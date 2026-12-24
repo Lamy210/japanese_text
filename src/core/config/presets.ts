@@ -113,7 +113,8 @@ export const BUILTIN_PRESETS: PresetDefinition[] = [
       ['reference/unused', 'info'],
       ['reference/duplicate-anchor', 'warning'],
       ['markdown/heading-order', 'warning'],
-      ['markdown/duplicate-heading', 'warning']
+      ['markdown/duplicate-heading', 'warning'],
+      ['markdown/empty-heading', 'warning']
     ),
     citation: { scope: 'paragraph', detectNumbers: true, detectComparison: true, detectExternalFact: true }
   },
@@ -193,7 +194,8 @@ export const BUILTIN_PRESETS: PresetDefinition[] = [
       ['reference/unused', 'info'],
       ['reference/duplicate-anchor', 'warning'],
       ['markdown/heading-order', 'warning'],
-      ['markdown/duplicate-heading', 'warning']
+      ['markdown/duplicate-heading', 'warning'],
+      ['markdown/empty-heading', 'warning']
     ),
     citation: { scope: 'paragraph', detectNumbers: true, detectComparison: true, detectExternalFact: true }
   },
@@ -273,7 +275,8 @@ export const BUILTIN_PRESETS: PresetDefinition[] = [
       ['reference/unused', 'warning'],
       ['reference/duplicate-anchor', 'error'],
       ['markdown/heading-order', 'error'],
-      ['markdown/duplicate-heading', 'warning']
+      ['markdown/duplicate-heading', 'warning'],
+      ['markdown/empty-heading', 'warning']
     ),
     citation: { scope: 'paragraph', detectNumbers: true, detectComparison: true, detectExternalFact: true }
   },
