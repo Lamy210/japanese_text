@@ -97,6 +97,8 @@ SchneeWriteは、japanese_textに「文章リファクタリング＋視覚的�
 | Weak Specification | 基準が曖昧な要求 | `style/weak-specification` | ✅ 実装済み |
 | Unclear Requirement | 要求が未確定・判定不能 | `style/unclear-requirement` | ✅ 実装済み |
 | Excessive Abbreviation | 略語の多用 | `style/excessive-abbreviation` + 用語集連携 | ✅ 実装済み |
+| Paraphrase Candidate | 平易な言い換えができる表現 | `wording/simple-ppdb`（形態素解析 + Simple PPDB） | ✅ 実装済み（NLP） |
+| List Candidate | 箇条書きにできる列挙 | `style/enumeration-list`（形態素解析） | ✅ 実装済み（NLP） |
 
 ---
 

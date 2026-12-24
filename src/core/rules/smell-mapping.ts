@@ -24,6 +24,8 @@ export type ProseSmellId =
   | 'weak-specification'
   | 'unclear-requirement'
   | 'excessive-abbreviation'
+  | 'paraphrase-candidate'
+  | 'list-candidate'
 
 /** Smell ID → 表示ラベル・説明 */
 export const PROSE_SMELL_META: Record<ProseSmellId, { label: string; description: string }> = {
@@ -41,6 +43,8 @@ export const PROSE_SMELL_META: Record<ProseSmellId, { label: string; description
   'weak-specification': { label: '曖昧な要件', description: '基準が曖昧な要求があります' },
   'unclear-requirement': { label: '不明確な要件', description: '要求が確定していない・判定できない箇所があります' },
   'excessive-abbreviation': { label: '略語多用', description: '未定義の略語が多く使われています' },
+  'paraphrase-candidate': { label: '言い換え候補', description: 'より平易な言い換えができる表現があります' },
+  'list-candidate': { label: '箇条書き候補', description: '並列した名詞の列挙は箇条書きにできます' },
 } as const
 
 /** ルールID → Prose Smell ID のマッピング。1つのルールが複数のSmellに対応することはない。 */
@@ -64,6 +68,10 @@ const RULE_TO_SMELL: ReadonlyMap<string, ProseSmellId> = new Map([
   ['style/ambiguous-subject', 'ambiguous-subject'],
   ['style/nested-clause', 'nested-clause'],
   ['style/unresolved-reference', 'unresolved-reference'],
+  // NLP (形態素解析) 由来の診断も同じスメル体系で横断的に扱う
+  ['wording/simple-ppdb', 'paraphrase-candidate'],
+  ['style/enumeration-list', 'list-candidate'],
+  ['wording/particle-repetition-morph', 'duplicated-statement'],
 ])
 
 /** ルールIDからProse Smell IDを取得する。該当なしの場合は undefined を返す。 */
@@ -87,4 +95,6 @@ export const IMPLEMENTED_SMELLS: readonly ProseSmellId[] = [
   'ambiguous-subject',
   'nested-clause',
   'unresolved-reference',
+  'paraphrase-candidate',
+  'list-candidate',
 ] as const
