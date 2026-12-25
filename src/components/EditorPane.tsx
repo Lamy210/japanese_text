@@ -14,6 +14,7 @@ import type { MarkdownCommand } from '../editor/markdown-commands'
 import { appState } from '../state/app-state'
 import { lintController } from '../state/lint-controller'
 import { formatDocumentAction, persistDocumentDebounced } from '../state/actions'
+import { scheduleNlpAnalysis } from '../state/nlp-controller'
 import { complexityGutter, updateComplexity } from '../editor/complexity-gutter'
 import { posHighlight, applyPosTokens, clearPosTokens } from '../editor/pos-highlight'
 import '../styles/complexity-gutter.css'
@@ -33,6 +34,7 @@ const MARKDOWN_TOOLS: ReadonlyArray<{ command: MarkdownCommand; label: string; t
 export function EditorPane() {
   let container: HTMLDivElement | undefined
   const [editorCursor, setEditorCursor] = createSignal(0)
+  let composing = false
   const [markdownMode, setMarkdownMode] = createSignal<'edit' | 'split' | 'preview'>('edit')
   const mode = () => appState.docType() === 'markdown' ? markdownMode() : 'edit'
   const showPreview = () => mode() !== 'edit'
@@ -50,7 +52,7 @@ export function EditorPane() {
             if (!update.docChanged) return
             const text = update.state.doc.toString()
             appState.onDocumentEdited(text)
-            lintController.scheduleLint()
+            if (!composing && !update.view.composing) lintController.scheduleLint()
 
             const workspaceId = appState.activeWorkspaceId()
             const documentId = appState.activeDocumentId()
@@ -73,7 +75,18 @@ export function EditorPane() {
           onFormatShortcut: () => {
             void formatDocumentAction()
           },
-          showLineNumbers: appState.config.editor.showLineNumbers
+          showLineNumbers: appState.config.editor.showLineNumbers,
+          onCompositionStart: () => {
+            composing = true
+            appState.setImeComposing(true)
+          },
+          onCompositionEnd: () => {
+            composing = false
+            appState.setImeComposing(false)
+            // 変換確定後にまとめて解析する（変換途中の文字列は対象外）
+            lintController.scheduleLint()
+            scheduleNlpAnalysis()
+          }
         }),
         complexityGutter(),
         posHighlight()

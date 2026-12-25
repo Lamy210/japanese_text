@@ -80,6 +80,8 @@ export function createEditorExtensions(options: {
   onDocumentChanged: (update: ViewUpdate) => void
   onFormatShortcut: () => void
   showLineNumbers: boolean
+  onCompositionStart?: () => void
+  onCompositionEnd?: () => void
 }): Extension[] {
   return [
     history(),
@@ -107,6 +109,16 @@ export function createEditorExtensions(options: {
         }
       }
     ]),
+    EditorView.domEventHandlers({
+      compositionstart: () => {
+        options.onCompositionStart?.()
+        return false
+      },
+      compositionend: () => {
+        options.onCompositionEnd?.()
+        return false
+      }
+    }),
     EditorView.updateListener.of(options.onDocumentChanged)
   ]
 }

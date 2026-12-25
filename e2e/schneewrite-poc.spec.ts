@@ -294,6 +294,19 @@ test.describe('SchneeWrite Phase 0+1 PoC E2E', () => {
     await expect(page.locator('.settings-note', { hasText: 'NLP解析の状態' })).toContainText('待機中')
   })
 
+  test('Diagnostics are suppressed while the IME is composing', async ({ page }) => {
+    const content = page.locator('.cm-content')
+    await content.click()
+    await content.evaluate((el) => el.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true })))
+
+    await page.keyboard.type('これは，テストです。')
+    await page.waitForTimeout(400)
+    await expect(page.locator('.diagnostic-item', { hasText: 'typography/punctuation' })).toHaveCount(0)
+
+    await content.evaluate((el) => el.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true })))
+    await expect(page.locator('.diagnostic-item', { hasText: 'typography/punctuation' }).first()).toBeVisible({ timeout: 5000 })
+  })
+
   test('IPADIC import is gated by consent and rejects a wrong archive', async ({ page }) => {
     await page.locator('button[title^="設定"]').click()
     await page.getByRole('tab', { name: '全般' }).click()

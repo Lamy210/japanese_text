@@ -216,6 +216,8 @@ const [storageCapability, setStorageCapability] = createSignal<StorageCapability
 
 const [morphTokens, setMorphTokens] = createSignal<readonly MorphToken[]>([])
 const [nlpStatus, setNlpStatus] = createSignal<NlpStatus>('idle')
+/** IME変換中は解析を遅延し、変換途中の文字列への誤指摘を避ける */
+const [imeComposing, setImeComposing] = createSignal(false)
 
 const [analysisStatus, setAnalysisStatus] = createSignal<AnalysisStatus>('idle')
 const [workerStatus, setWorkerStatus] = createSignal<WorkerStatus>('starting')
@@ -265,7 +267,7 @@ export const appState = {
       setDocumentText(text)
       setRevision((r) => r + 1)
     })
-    scheduleNlpAnalysis()
+    if (!imeComposing()) scheduleNlpAnalysis()
   },
   /** Reject in-flight lint results computed under the previous RuleProfile. */
   invalidateAnalysisForConfigChange: (): void => {
@@ -484,6 +486,8 @@ export const appState = {
   setMorphTokens,
   nlpStatus,
   setNlpStatus,
+  imeComposing,
+  setImeComposing,
   nlpDiagnostics,
   setNlpDiagnostics,
 
