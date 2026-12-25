@@ -47,6 +47,7 @@ import { reversedNumberRangeRule } from '../fast/reversed-number-range'
 import { orderedListNumberingRule } from '../markdown/ordered-list-numbering'
 import { tableColumnsRule } from '../markdown/table-columns'
 import { unclosedCodeFenceRule } from '../markdown/unclosed-code-fence'
+import { emptyTableCellRule } from '../markdown/empty-table-cell'
 import { listCountMismatchRule } from '../fast/list-count-mismatch'
 import { ambiguousSubjectRule } from '../fast/ambiguous-subject'
 import { nestedClauseRule } from '../fast/nested-clause'
@@ -131,6 +132,7 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     orderedListNumberingRule,
     tableColumnsRule,
     unclosedCodeFenceRule,
+    emptyTableCellRule,
     listCountMismatchRule,
     ambiguousSubjectRule,
     nestedClauseRule,
