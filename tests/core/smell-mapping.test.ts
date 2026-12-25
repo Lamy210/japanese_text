@@ -33,4 +33,11 @@ describe('NLP診断のスメル統合', () => {
       { smell: 'paraphrase-candidate', count: 1 }
     ])
   })
+
+  test('名詞の連鎖と文の重複も対応するスメルに含まれる', () => {
+    expect(getProseSmellForRule('style/noun-chain-morph')).toBe('noun-chain')
+    expect(getProseSmellForRule('style/max-kanji-continuous-length')).toBe('noun-chain')
+    expect(getProseSmellForRule('style/duplicate-sentence')).toBe('duplicated-statement')
+    expect(IMPLEMENTED_SMELLS).toContain('noun-chain')
+  })
 })

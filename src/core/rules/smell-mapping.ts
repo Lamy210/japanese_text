@@ -26,6 +26,7 @@ export type ProseSmellId =
   | 'excessive-abbreviation'
   | 'paraphrase-candidate'
   | 'list-candidate'
+  | 'noun-chain'
 
 /** Smell ID → 表示ラベル・説明 */
 export const PROSE_SMELL_META: Record<ProseSmellId, { label: string; description: string }> = {
@@ -45,6 +46,7 @@ export const PROSE_SMELL_META: Record<ProseSmellId, { label: string; description
   'excessive-abbreviation': { label: '略語多用', description: '未定義の略語が多く使われています' },
   'paraphrase-candidate': { label: '言い換え候補', description: 'より平易な言い換えができる表現があります' },
   'list-candidate': { label: '箇条書き候補', description: '並列した名詞の列挙は箇条書きにできます' },
+  'noun-chain': { label: '名詞の連鎖', description: '名詞が連続して区切りが分かりにくい箇所があります' },
 } as const
 
 /** ルールID → Prose Smell ID のマッピング。1つのルールが複数のSmellに対応することはない。 */
@@ -72,6 +74,9 @@ const RULE_TO_SMELL: ReadonlyMap<string, ProseSmellId> = new Map([
   ['wording/simple-ppdb', 'paraphrase-candidate'],
   ['style/enumeration-list', 'list-candidate'],
   ['wording/particle-repetition-morph', 'duplicated-statement'],
+  ['style/duplicate-sentence', 'duplicated-statement'],
+  ['style/noun-chain-morph', 'noun-chain'],
+  ['style/max-kanji-continuous-length', 'noun-chain'],
 ])
 
 /** ルールIDからProse Smell IDを取得する。該当なしの場合は undefined を返す。 */
@@ -97,4 +102,5 @@ export const IMPLEMENTED_SMELLS: readonly ProseSmellId[] = [
   'unresolved-reference',
   'paraphrase-candidate',
   'list-candidate',
+  'noun-chain',
 ] as const

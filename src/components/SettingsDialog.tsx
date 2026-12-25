@@ -206,6 +206,15 @@ export function SettingsDialog() {
                     />
                     助詞の重複候補
                   </label>
+                  <label class="checkbox-label">
+                    <input
+                      type="checkbox"
+                      aria-label="名詞の連鎖候補を有効にする"
+                      checked={appState.config.nlpSuggestions.nounChain}
+                      onChange={(e) => setNlpSuggestionEnabled('nounChain', e.currentTarget.checked)}
+                    />
+                    名詞の連鎖候補
+                  </label>
                   <p class="settings-note">
                     IPADIC辞書の利用に同意している場合のみ動作します。OFFにすると該当する提案を表示しません。
                     この選択は現在のRuleProfileに保存されます。

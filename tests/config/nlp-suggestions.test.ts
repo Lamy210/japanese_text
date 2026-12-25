@@ -7,7 +7,8 @@ describe('nlpSuggestions 設定', () => {
     expect(createDefaultConfig().nlpSuggestions).toEqual({
       paraphrase: true,
       bulletize: true,
-      particleRepeat: true
+      particleRepeat: true,
+      nounChain: true
     })
   })
 
@@ -16,7 +17,8 @@ describe('nlpSuggestions 設定', () => {
     expect(config.nlpSuggestions).toEqual({
       paraphrase: false,
       bulletize: true,
-      particleRepeat: true
+      particleRepeat: true,
+      nounChain: true
     })
   })
 
@@ -33,7 +35,8 @@ describe('nlpSuggestions 設定', () => {
     expect(imported.nlpSuggestions).toEqual({
       paraphrase: true,
       bulletize: false,
-      particleRepeat: true
+      particleRepeat: true,
+      nounChain: true
     })
   })
 })

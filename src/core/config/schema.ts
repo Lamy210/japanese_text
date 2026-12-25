@@ -66,6 +66,8 @@ export interface NlpSuggestionSettings {
   bulletize: boolean
   /** 同じ助詞が隣接している箇所の確認候補 */
   particleRepeat: boolean
+  /** 名詞が3語以上続いている箇所の確認候補 */
+  nounChain: boolean
 }
 
 export interface PrivacyPolicy {
@@ -115,7 +117,8 @@ export const DEFAULT_EDITOR: EditorPreferences = {
 export const DEFAULT_NLP_SUGGESTIONS: NlpSuggestionSettings = {
   paraphrase: true,
   bulletize: true,
-  particleRepeat: true
+  particleRepeat: true,
+  nounChain: true
 }
 
 /** 新規ユーザーは本文を永続化しない Private Session から開始する。 */

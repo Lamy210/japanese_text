@@ -270,6 +270,9 @@ export function validateAppConfig(input: unknown, options: ValidateConfigOptions
     if (input.nlpSuggestions.particleRepeat !== undefined) {
       config.nlpSuggestions.particleRepeat = Boolean(input.nlpSuggestions.particleRepeat)
     }
+    if (input.nlpSuggestions.nounChain !== undefined) {
+      config.nlpSuggestions.nounChain = Boolean(input.nlpSuggestions.nounChain)
+    }
   }
 
   // --- theme ---

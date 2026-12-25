@@ -13,6 +13,10 @@ import {
   findParticleRepetitionCandidates,
   PARTICLE_REPETITION_RULE_ID
 } from '../core/nlp/particle-repetition-provider'
+import {
+  findNounChainCandidates,
+  NOUN_CHAIN_RULE_ID
+} from '../core/nlp/noun-chain-provider'
 import { LineIndex } from '../core/text/positions'
 import { IPADIC_ARCHIVE_SPEC } from '../core/nlp/ipadic-archive-spec'
 import type { Diagnostic, RawDiagnostic } from '../core/types'
@@ -126,6 +130,10 @@ async function runNlpAnalysis(): Promise<void> {
       ...(suggestions.particleRepeat
         ? findParticleRepetitionCandidates(outcome.value)
             .map((raw) => toNlpDiagnostic(raw, PARTICLE_REPETITION_RULE_ID, lineIndex))
+        : []),
+      ...(suggestions.nounChain
+        ? findNounChainCandidates(outcome.value)
+            .map((raw) => toNlpDiagnostic(raw, NOUN_CHAIN_RULE_ID, lineIndex))
         : [])
     ]
     appState.setNlpDiagnostics(diagnostics)
