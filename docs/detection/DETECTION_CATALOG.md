@@ -5,7 +5,7 @@
 
 ## 1. このカタログの使い方
 
-- **実装済みルール**（79件）は `src/core/rules/providers/builtin.ts` に登録された正本から生成した一覧です。
+- **実装済みルール**（81件）は `src/core/rules/providers/builtin.ts` に登録された正本から生成した一覧です。
 - **検出候補**は研究調査（`docs/research/detection-catalog-linguistics.md`）に104件を整理し、その上位20件を「次の候補」に抜粋しています。
 - すべての診断は原文の **UTF-16 オフセット**（`start`/`end`）で位置を返します。コード・URL・Markdown構造はルールごとにマスクされます。
 - **Safe Fix** は表記・空白・句読点など機械的変換に限定し、文脈依存の修正は **Suggestion** または **none** とします。候補適用前には `src/core/rewrite/evaluate.ts` が数値・単位・日付・URL・コード・英字語・否定・条件・義務/推奨/任意の保持を検査します（fail-closed）。
@@ -26,9 +26,9 @@
 | 評価方法 | `tests/rules/*.test.ts` の正例・負例・境界・Unicode・マスク、`tests/corpus/*` の exact-span 評価、`scripts/benchmark-analysis.ts` の性能評価 |
 | 実装状況 | 実装済み（正本登録）/ 部分実装 / 未実装（研究調査側に記載） |
 
-## 3. 実装済みルール（79件・正本一覧）
+## 3. 実装済みルール（81件・正本一覧）
 
-カテゴリ別件数: style 29 / wording 16 / typography 13 / markdown 11 / reference 7 / evidence 3。
+カテゴリ別件数: style 30 / wording 16 / typography 13 / markdown 12 / reference 7 / evidence 3。
 NLP 由来の診断（形態素解析が必要）: `wording/simple-ppdb`、`style/enumeration-list`、`wording/particle-repetition-morph`、`style/noun-chain-morph`。
 
 | Rule ID | Tier | Severity | 説明 |
@@ -51,6 +51,7 @@ NLP 由来の診断（形態素解析が必要）: `wording/simple-ppdb`、`styl
 | `markdown/duplicate-heading` | fast | warning | 同じ階層に見出し名が重複している箇所を検出します |
 | `markdown/empty-heading` | fast | warning | 見出し名がない空の Markdown 見出しを検出します |
 | `markdown/empty-link-text` | fast | warning | テキストが空の Markdown リンクを検出します |
+| `markdown/generic-link-text` | fast | info | 「こちら」「詳細はこちら」などリンク先が分かりにくい一般的な Markdown リンクテキストを検出します。読み手に内容が伝わる具体的なテキストを促します（自動修正なし）。 |
 | `markdown/empty-table-cell` | fast | info | Markdown表の本文行にある空のセルを検出します |
 | `markdown/heading-order` | deep | warning | Markdown見出しのレベルスキップを検出します (例: h1 の直後に h3)。階層を1つずつ下げることでアウトライン構造が正しく保持されます。コードブロック内の # は対象外です。 |
 | `markdown/ordered-list-numbering` | fast | warning | 番号付きリストの項番が飛んでいる箇所を検出します (例: 1, 2, 4)。番号を振り直すか、意図した欠番か確認してください。 |
@@ -101,6 +102,7 @@ NLP 由来の診断（形態素解析が必要）: `wording/simple-ppdb`、`styl
 | `style/sentence-length` | deep | warning | 一文が長すぎる場合に検出します (textlint-rule-sentence-length)。長い文は読みやすさを損なうため、句点での分割を検討してください。上限は設定から変更できます (デフォルト: 100文字)。 |
 | `style/sentence-split` | fast | info | 長い一文について、前の節が完結し次の節を新しい文として始められる読点の位置に、分割候補を提示します。候補は自動適用されません。 |
 | `style/unclear-requirement` | fast | info | 仕様書・要件定義で要求が確定していない表現 (未定、TBD、検討中、なるべく、別途等) を検出します。判断条件・期限・測定可能な基準の明記を促す情報診断で、自動修正は行いません。 |
+| `style/vague-quantity` | fast | info | 仕様書・要件定義で許容範囲が不明確な概数表現 (約10件、10件程度、数十件等) を検出し、下限・上限や許容値の明記を促します。自動修正はしません。 |
 | `style/unresolved-reference` | fast | info | 「上記」「以下」などの参照先が文書内に見つからない箇所を検出します |
 | `style/weak-specification` | fast | info | 仕様書・要件定義で基準が曖昧な要求表現 (適切に、必要に応じて、原則として、迅速に等) を検出します。判断基準・数値・例外条件の明記を促す情報診断で、自動修正は行いません。 |
 

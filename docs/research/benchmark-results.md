@@ -29,11 +29,11 @@
 
 ## 3. テスト・ビルド（同日時点）
 
-- `vitest run`: 200 files / 2,241 tests passed（本ターンの新規テスト27件を含む）
+- `vitest run`: 202 files / 2,283 tests passed（本ターンの新規テスト27件 + 追加ルールテスト42件を含む）
 - `tsc --noEmit`: 成功
 - `vite build`: 成功（既存の INEFFECTIVE_DYNAMIC_IMPORT 警告2件のみ）
 - Playwright: 19 passed（dev server :3000）
-- 新規: `tests/core/metrics/cognitive-load.test.ts` 10件、`tests/core/diagnostic-insight.test.ts` 6件、`tests/core/rewrite-evaluate.test.ts` 11件
+- 新規: `tests/core/metrics/cognitive-load.test.ts` 10件、`tests/core/diagnostic-insight.test.ts` 6件、`tests/core/rewrite-evaluate.test.ts` 11件、`tests/rules/vague-quantity.test.ts` 24件、`tests/rules/generic-link-text.test.ts` 18件
 
 ## 4. 未確認・次の計測
 

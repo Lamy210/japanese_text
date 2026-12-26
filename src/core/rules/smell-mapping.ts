@@ -65,6 +65,7 @@ const RULE_TO_SMELL: ReadonlyMap<string, ProseSmellId> = new Map([
   ['wording/nominalized-action', 'nominalized-action'],
   ['wording/double-honorific', 'double-honorific'],
   ['style/weak-specification', 'weak-specification'],
+  ['style/vague-quantity', 'weak-specification'],
   ['style/unclear-requirement', 'unclear-requirement'],
   ['style/excessive-abbreviation', 'excessive-abbreviation'],
   ['style/ambiguous-subject', 'ambiguous-subject'],

@@ -35,6 +35,7 @@ import { raNukiRule } from '../fast/ra-nuki'
 import { saIreRule } from '../fast/sa-ire'
 import { weakSpecificationRule } from '../fast/weak-specification'
 import { unclearRequirementRule } from '../fast/unclear-requirement'
+import { vagueQuantityRule } from '../fast/vague-quantity'
 import { createExcessiveAbbreviationRule } from '../fast/excessive-abbreviation'
 import { commaCountRule } from '../deep/comma-count'
 import { sentenceSplitRule } from '../fast/sentence-split'
@@ -51,6 +52,7 @@ import { tableColumnsRule } from '../markdown/table-columns'
 import { unclosedCodeFenceRule } from '../markdown/unclosed-code-fence'
 import { emptyTableCellRule } from '../markdown/empty-table-cell'
 import { emptyLinkTextRule } from '../markdown/empty-link-text'
+import { genericLinkTextRule } from '../markdown/generic-link-text'
 import { uncheckedTaskItemRule } from '../markdown/unchecked-task-item'
 import { listCountMismatchRule } from '../fast/list-count-mismatch'
 import { ambiguousSubjectRule } from '../fast/ambiguous-subject'
@@ -118,6 +120,7 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     saIreRule,
     weakSpecificationRule,
     unclearRequirementRule,
+    vagueQuantityRule,
     createExcessiveAbbreviationRule(() => config.terminology),
     mixedToneRule,
     crossParagraphToneRule,
@@ -140,6 +143,7 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     unclosedCodeFenceRule,
     emptyTableCellRule,
     emptyLinkTextRule,
+    genericLinkTextRule,
     uncheckedTaskItemRule,
     listCountMismatchRule,
     ambiguousSubjectRule,
