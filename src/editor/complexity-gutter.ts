@@ -4,7 +4,7 @@
  */
 import { EditorView, gutter, GutterMarker } from '@codemirror/view'
 import { StateField, StateEffect, type Extension } from '@codemirror/state'
-import { scoreSentenceComplexity, type ComplexityLevel } from '../core/metrics/sentence-complexity'
+import { scoreSentenceComplexity, type ComplexityLevel, type SentenceComplexity } from '../core/metrics/sentence-complexity'
 
 // 行ごとの複雑性情報
 interface LineComplexity {
@@ -77,10 +77,20 @@ export function complexityGutter(): Extension {
   ]
 }
 
-/** エディタビューの複雑性スコアを更新する */
+/**
+ * エディタビューの複雑性スコアを更新する。
+ * 共有ストア（src/state/complexity-analysis.ts）から得た結果を反映する場合は
+ * applyComplexityScores を直接使う。
+ */
 export function updateComplexity(view: EditorView): void {
-  const text = view.state.doc.toString()
-  const scores = scoreSentenceComplexity(text)
+  applyComplexityScores(view, scoreSentenceComplexity(view.state.doc.toString()))
+}
+
+/** 計算済みの複雑性スコアをガターへ反映する */
+export function applyComplexityScores(
+  view: EditorView,
+  scores: readonly SentenceComplexity[]
+): void {
   const map = new Map<number, LineComplexity>()
 
   for (const s of scores) {

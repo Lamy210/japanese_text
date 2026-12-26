@@ -87,7 +87,11 @@ describe('Japanese writing corpus: evaluation accounting', () => {
     expect(scoreSpans([a, b], [a, a, c])).toEqual({ tp: 1, fp: 2, fn: 1 })
     expect(scoreSpans([], [])).toEqual({ tp: 0, fp: 0, fn: 0 })
     expect(metrics({ tp: 1, fp: 1, fn: 3 })).toMatchObject({ precision: 0.5, recall: 0.25 })
-    expect(metrics({ tp: 0, fp: 0, fn: 0 })).toMatchObject({ precision: null, recall: null })
+    expect(metrics({ tp: 1, fp: 1, fn: 3 }).f1).toBeCloseTo(1 / 3, 10)
+    expect(metrics({ tp: 1, fp: 0, fn: 0 })).toMatchObject({ precision: 1, recall: 1, f1: 1 })
+    expect(metrics({ tp: 0, fp: 1, fn: 1 })).toMatchObject({ precision: 0, recall: 0, f1: 0 })
+    expect(metrics({ tp: 0, fp: 1, fn: 0 })).toMatchObject({ precision: 0, recall: null, f1: null })
+    expect(metrics({ tp: 0, fp: 0, fn: 0 })).toMatchObject({ precision: null, recall: null, f1: null })
   })
 
   test('aggregates TP/FP/FN per rule without mistaking true negatives for correct spans', () => {

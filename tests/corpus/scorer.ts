@@ -15,6 +15,7 @@ export interface Counts {
 export interface Metrics extends Counts {
   precision: number | null
   recall: number | null
+  f1: number | null
 }
 
 function key(label: SpanLabel): string {
@@ -45,11 +46,15 @@ export function scoreSpans(gold: readonly SpanLabel[], predicted: readonly SpanL
 }
 
 export function metrics(counts: Counts): Metrics {
-  return {
-    ...counts,
-    precision: counts.tp + counts.fp === 0 ? null : counts.tp / (counts.tp + counts.fp),
-    recall: counts.tp + counts.fn === 0 ? null : counts.tp / (counts.tp + counts.fn)
-  }
+  const precision = counts.tp + counts.fp === 0 ? null : counts.tp / (counts.tp + counts.fp)
+  const recall = counts.tp + counts.fn === 0 ? null : counts.tp / (counts.tp + counts.fn)
+  // 真陽性がなく FP も FN もない場合は F1 を定義しない。片方だけ 0 なら F1 は 0。
+  const f1 = precision === null || recall === null
+    ? null
+    : precision + recall === 0
+      ? 0
+      : (2 * precision * recall) / (precision + recall)
+  return { ...counts, precision, recall, f1 }
 }
 
 export function addCounts(a: Counts, b: Counts): Counts {

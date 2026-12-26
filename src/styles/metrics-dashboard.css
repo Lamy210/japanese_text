@@ -193,6 +193,19 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* 全体評価の暫定バッジ */
+  .provisional-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 5px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--fg-muted);
+    vertical-align: middle;
+  }
+
   /* 認知負荷 (多次元) */
   .cognitive-load-list {
     list-style: none;

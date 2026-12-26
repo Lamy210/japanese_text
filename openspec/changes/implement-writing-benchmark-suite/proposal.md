@@ -54,6 +54,7 @@ scorer の単体テスト、corpus 整合性テスト、benchmark smoke、結果
 
 ## 実装タスク
 - [x] 既存 corpus/scorer と bench:analysis の確認
+- [x] scorer に F1 を追加
 - [ ] 品質サマリの JSON 出力スクリプト
 - [ ] 正常文負例コーパスの拡充
 - [ ] 実行記録テンプレート

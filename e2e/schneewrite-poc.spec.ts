@@ -39,6 +39,9 @@ test.describe('SchneeWrite Phase 0+1 PoC E2E', () => {
     await expect(dashboard.getByRole('heading', { name: '冗長度' })).toBeVisible()
     await expect(dashboard.getByRole('heading', { name: 'スメル内訳' })).toBeVisible()
     await expect(dashboard.getByRole('heading', { name: '全体評価' })).toBeVisible()
+    // 複雑度バーは色だけでなく読み上げ用の説明を持つ
+    await expect(dashboard.locator('.complexity-bars[role="img"]')).toHaveAttribute('aria-label', /複雑度の内訳/)
+    await expect(dashboard.locator('.provisional-badge')).toHaveText('暫定')
   })
 
   test('Clicking a prose smell filters the diagnostics panel', async ({ page }) => {

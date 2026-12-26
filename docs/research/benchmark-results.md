@@ -8,7 +8,7 @@
 
 - ケース数: 172（positive 72 / negative 100、development 91 / holdout 81）
 - 対象: 10ルール（二重敬語、依頼表現、助詞重複、同語反復、名詞化動作、重複句、冗長表現、接続詞3種）
-- 集計: TP 78 / FP 0 / FN 0、Precision 1.00 / Recall 1.00（**この合成コーパス上での値**）
+- 集計: TP 78 / FP 0 / FN 0、Precision 1.00 / Recall 1.00 / F1 1.00（**この合成コーパス上での値**）
 - 負例の誤警告率: 0 / 100
 - 注記: 作者が作成した合成フィクスチャであり、実世界の精度推定ではない。`tests/corpus/scorer.ts` と `quality-summary.ts` で exact-span を評価。
 
@@ -29,11 +29,11 @@
 
 ## 3. テスト・ビルド（同日時点）
 
-- `vitest run`: 202 files / 2,283 tests passed（本ターンの新規テスト27件 + 追加ルールテスト42件を含む）
+- `vitest run`: 203 files / 2,288 tests passed（本ターンの新規テスト27件 + 追加ルールテスト42件 + 共有ストア/F1テスト5件を含む）
 - `tsc --noEmit`: 成功
 - `vite build`: 成功（既存の INEFFECTIVE_DYNAMIC_IMPORT 警告2件のみ）
 - Playwright: 19 passed（dev server :3000）
-- 新規: `tests/core/metrics/cognitive-load.test.ts` 10件、`tests/core/diagnostic-insight.test.ts` 6件、`tests/core/rewrite-evaluate.test.ts` 11件、`tests/rules/vague-quantity.test.ts` 24件、`tests/rules/generic-link-text.test.ts` 18件
+- 新規: `tests/core/metrics/cognitive-load.test.ts` 10件、`tests/core/diagnostic-insight.test.ts` 6件、`tests/core/rewrite-evaluate.test.ts` 11件、`tests/rules/vague-quantity.test.ts` 24件、`tests/rules/generic-link-text.test.ts` 18件、`tests/state/complexity-analysis.test.ts` 5件
 
 ## 4. 未確認・次の計測
 

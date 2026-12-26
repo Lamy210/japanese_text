@@ -5,9 +5,10 @@
  * 基本統計・複雑度・冗長度・全体評価をリアクティブに表示する。
  */
 
-import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js'
+import { createMemo, For, Show } from 'solid-js'
 import { appState } from '../state/app-state'
-import { scoreSentenceComplexity, averageComplexityFactors, mostComplexSentences } from '../core/metrics/sentence-complexity'
+import { averageComplexityFactors, mostComplexSentences } from '../core/metrics/sentence-complexity'
+import { scheduleComplexityAnalysis, complexityText, complexityResult } from '../state/complexity-analysis'
 import {
   analyzeCognitiveLoad,
   cognitiveLoadLevelLabel
@@ -23,29 +24,12 @@ function truncate(text: string, max: number): string {
 }
 
 export function MetricsDashboard() {
-  // デバウンス付き複雑度計算
-  const [complexityResult, setComplexityResult] = createSignal<ReturnType<typeof scoreSentenceComplexity>>([])
-  // 複雑度計算に使ったテキスト（結果と行番号の対応を保つため結果と同時に更新する）
-  const [complexityText, setComplexityText] = createSignal('')
-  let debounceTimer: ReturnType<typeof setTimeout> | undefined
-
-  const scheduleComplexityUpdate = (text: string) => {
-    if (debounceTimer !== undefined) clearTimeout(debounceTimer)
-    debounceTimer = setTimeout(() => {
-      setComplexityText(text)
-      setComplexityResult(scoreSentenceComplexity(text))
-    }, 500)
-  }
-
-  // documentText の変更を検知してデバウンス更新
+  // 複雑性計算は EditorPane の Gutter と共有ストアで1回だけ実行する。
+  // この memo は documentText の変更を検知してデバウンス予約するためだけに存在する。
   const textTracker = createMemo(() => {
     const text = appState.documentText()
-    scheduleComplexityUpdate(text)
+    scheduleComplexityAnalysis(text)
     return text
-  })
-
-  onCleanup(() => {
-    if (debounceTimer !== undefined) clearTimeout(debounceTimer)
   })
 
   // 基本統計
@@ -138,6 +122,12 @@ export function MetricsDashboard() {
     }
   })
 
+  // バーチャートの読み上げ用要約（色だけに依存しない）
+  const complexityBarLabel = createMemo(() => {
+    const c = complexitySummary().counts
+    return `複雑度の内訳: 単純 ${c.simple}文、やや複雑 ${c.moderate}文、複雑 ${c.complex}文、非常に複雑 ${c['very-complex']}文`
+  })
+
   // textTracker を参照して memo の依存関係を確立
   void textTracker()
 
@@ -173,30 +163,30 @@ export function MetricsDashboard() {
       {/* 複雑度 */}
       <section class="metrics-section">
         <h3>複雑度</h3>
-        <div class="complexity-bars">
-          <div class="bar simple" style={{ width: `${barPercents().simple}%` }} />
-          <div class="bar moderate" style={{ width: `${barPercents().moderate}%` }} />
-          <div class="bar complex" style={{ width: `${barPercents().complex}%` }} />
-          <div class="bar very-complex" style={{ width: `${barPercents().veryComplex}%` }} />
+        <div class="complexity-bars" role="img" aria-label={complexityBarLabel()}>
+          <div class="bar simple" style={{ width: `${barPercents().simple}%` }} aria-hidden="true" />
+          <div class="bar moderate" style={{ width: `${barPercents().moderate}%` }} aria-hidden="true" />
+          <div class="bar complex" style={{ width: `${barPercents().complex}%` }} aria-hidden="true" />
+          <div class="bar very-complex" style={{ width: `${barPercents().veryComplex}%` }} aria-hidden="true" />
         </div>
         <p class="metrics-detail">
           平均: {complexitySummary().avgScore.toFixed(1)} / 最大: {complexitySummary().maxScore.toFixed(1)}
         </p>
         <dl class="metrics-grid" style={{ 'margin-top': '8px' }}>
           <div class="metric-item">
-            <dt>Simple</dt>
+            <dt>単純</dt>
             <dd>{complexitySummary().counts.simple}</dd>
           </div>
           <div class="metric-item">
-            <dt>Moderate</dt>
+            <dt>やや複雑</dt>
             <dd>{complexitySummary().counts.moderate}</dd>
           </div>
           <div class="metric-item">
-            <dt>Complex</dt>
+            <dt>複雑</dt>
             <dd>{complexitySummary().counts.complex}</dd>
           </div>
           <div class="metric-item">
-            <dt>Very Complex</dt>
+            <dt>非常に複雑</dt>
             <dd>{complexitySummary().counts['very-complex']}</dd>
           </div>
         </dl>
@@ -350,10 +340,13 @@ export function MetricsDashboard() {
         <dl class="metrics-grid">
           <div class="metric-item">
             <dt>リーダビリティ</dt>
-            <dd>{overallReadability()}</dd>
+            <dd>
+              {overallReadability()}
+              <span class="provisional-badge">暫定</span>
+            </dd>
           </div>
         </dl>
-        <p class="metrics-detail">平均複雑度の逆数ベース（暫定）</p>
+        <p class="metrics-detail">平均複雑度の逆数ベースの参考値です。文章の良し悪しを単独で決めるものではありません。</p>
       </section>
     </aside>
   )
