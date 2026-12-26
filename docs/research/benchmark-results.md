@@ -1,0 +1,43 @@
+# ベースライン計測結果（2026-12-26）
+
+> 実測値です。合成データ・合成コーパスに対する結果であり、実文書での精度やブラウザ入力遅延を保証するものではありません。
+
+## 1. 検出品質（exact-span 合成コーパス v2）
+
+コマンド: `./node_modules/.bin/vitest run tests/corpus/japanese-quality-v2.test.ts --reporter=verbose`
+
+- ケース数: 172（positive 72 / negative 100、development 91 / holdout 81）
+- 対象: 10ルール（二重敬語、依頼表現、助詞重複、同語反復、名詞化動作、重複句、冗長表現、接続詞3種）
+- 集計: TP 78 / FP 0 / FN 0、Precision 1.00 / Recall 1.00（**この合成コーパス上での値**）
+- 負例の誤警告率: 0 / 100
+- 注記: 作者が作成した合成フィクスチャであり、実世界の精度推定ではない。`tests/corpus/scorer.ts` と `quality-summary.ts` で exact-span を評価。
+
+## 2. 性能（自前ルール CPU、合成ワークロード 10,000 UTF-16）
+
+コマンド: `bun run bench:analysis`（environment: bun 1.4.2 / darwin / arm64、warmups 2、iterations 5）
+
+| workload | fast p50 / p95 (ms) | deep-own p50 / p95 | idle p50 / p95 | all-own-fresh p50 / p95 | all-own-shared p50 / p95 |
+|---|---:|---:|---:|---:|---:|
+| prose | 13.8 / 15.2 | 1.8 / 3.6 | 1.9 / 2.2 | 19.0 / 25.7 | 14.4 / 15.3 |
+| markdown | 18.1 / 20.3 | 6.1 / 6.6 | 5.9 / 7.0 | 34.4 / 46.8 | 22.4 / 27.9 |
+| repetition | 22.3 / 30.8 | 3.6 / 4.0 | 3.7 / 6.2 | 27.5 / 31.3 | 30.3 / 31.5 |
+| long-sentence | 13.3 / 26.5 | 2.8 / 3.0 | 1.5 / 7.5 | 20.9 / 23.3 | 12.6 / 14.7 |
+
+- スコープ: 自前ルールの CPU 時間とコンテキスト構築のみ。Worker 通信、ブラウザ描画、textlint アダプタ、実文書は含まない。
+- smoke 実行（1,000 / 10,000 UTF-16）も成功。
+- 共有コンテキスト（`prepareOwnRuleExecution`）による再利用が `all-own-shared` に現れる。
+
+## 3. テスト・ビルド（同日時点）
+
+- `vitest run`: 200 files / 2,241 tests passed（本ターンの新規テスト27件を含む）
+- `tsc --noEmit`: 成功
+- `vite build`: 成功（既存の INEFFECTIVE_DYNAMIC_IMPORT 警告2件のみ）
+- Playwright: 19 passed（dev server :3000）
+- 新規: `tests/core/metrics/cognitive-load.test.ts` 10件、`tests/core/diagnostic-insight.test.ts` 6件、`tests/core/rewrite-evaluate.test.ts` 11件
+
+## 4. 未確認・次の計測
+
+- 実ブラウザでの入力遅延 p95、INP、メモリ使用量（未計測）
+- 実文書コーパスでの Precision / Recall（未整備・ライセンス確認が必要）
+- 言い換え候補の意味保持評価（保護要素ルールのみ実装、意味類似度/NLI は未導入）
+- 正常文負例のカバレッジ拡充（既存 negative 100件は限定的）
