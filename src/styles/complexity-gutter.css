@@ -11,63 +11,70 @@
   padding: 0;
 }
 
-/* レベル別背景色 — ライトテーマ */
-.cm-complexity-simple .cm-gutterElement {
+.cm-complexity-marker {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* レベル別背景色 — ライトテーマ
+   elementClass はガター要素自身に付与されるため複合セレクタで指定する */
+.cm-gutterElement.cm-complexity-simple {
   background-color: #d4edda; /* 緑 */
 }
 
-.cm-complexity-moderate .cm-gutterElement {
+.cm-gutterElement.cm-complexity-moderate {
   background-color: #fff3cd; /* 黄 */
 }
 
-.cm-complexity-complex .cm-gutterElement {
+.cm-gutterElement.cm-complexity-complex {
   background-color: #ffeaa7; /* オレンジ */
 }
 
-.cm-complexity-very-complex .cm-gutterElement {
+.cm-gutterElement.cm-complexity-very-complex {
   background-color: #f8d7da; /* 赤 */
 }
 
 /* ダークテーマ対応 */
 @media (prefers-color-scheme: dark) {
-  .cm-complexity-simple .cm-gutterElement {
+  .cm-gutterElement.cm-complexity-simple {
     background-color: #1b4332;
   }
-  .cm-complexity-moderate .cm-gutterElement {
+  .cm-gutterElement.cm-complexity-moderate {
     background-color: #5c4b1e;
   }
-  .cm-complexity-complex .cm-gutterElement {
+  .cm-gutterElement.cm-complexity-complex {
     background-color: #7c4a1e;
   }
-  .cm-complexity-very-complex .cm-gutterElement {
+  .cm-gutterElement.cm-complexity-very-complex {
     background-color: #6b2020;
   }
 }
 
 /* アプリのテーマクラスでのダークモード対応 */
-.dark .cm-complexity-simple .cm-gutterElement {
+.dark .cm-gutterElement.cm-complexity-simple {
   background-color: #1b4332;
 }
-.dark .cm-complexity-moderate .cm-gutterElement {
+.dark .cm-gutterElement.cm-complexity-moderate {
   background-color: #5c4b1e;
 }
-.dark .cm-complexity-complex .cm-gutterElement {
+.dark .cm-gutterElement.cm-complexity-complex {
   background-color: #7c4a1e;
 }
-.dark .cm-complexity-very-complex .cm-gutterElement {
+.dark .cm-gutterElement.cm-complexity-very-complex {
   background-color: #6b2020;
 }
 
 /* data-theme属性でのダークモード対応（global.cssと整合） */
-[data-theme='dark'] .cm-complexity-simple .cm-gutterElement {
+[data-theme='dark'] .cm-gutterElement.cm-complexity-simple {
   background-color: #1b4332;
 }
-[data-theme='dark'] .cm-complexity-moderate .cm-gutterElement {
+[data-theme='dark'] .cm-gutterElement.cm-complexity-moderate {
   background-color: #5c4b1e;
 }
-[data-theme='dark'] .cm-complexity-complex .cm-gutterElement {
+[data-theme='dark'] .cm-gutterElement.cm-complexity-complex {
   background-color: #7c4a1e;
 }
-[data-theme='dark'] .cm-complexity-very-complex .cm-gutterElement {
+[data-theme='dark'] .cm-gutterElement.cm-complexity-very-complex {
   background-color: #6b2020;
 }

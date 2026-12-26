@@ -8,6 +8,10 @@
 import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js'
 import { appState } from '../state/app-state'
 import { scoreSentenceComplexity, averageComplexityFactors, mostComplexSentences } from '../core/metrics/sentence-complexity'
+import {
+  analyzeCognitiveLoad,
+  cognitiveLoadLevelLabel
+} from '../core/metrics/cognitive-load'
 import { countProseSmells } from '../core/metrics/prose-smells'
 import { getProseSmellForRule, PROSE_SMELL_META } from '../core/rules/smell-mapping'
 import '../styles/metrics-dashboard.css'
@@ -79,6 +83,15 @@ export function MetricsDashboard() {
 
   // スコア上位の文（どこを直すかの候補）
   const topSentences = createMemo(() => mostComplexSentences(complexityResult()))
+
+  // 多次元の認知負荷（文の複雑度と現在の診断から推定する）
+  const cognitiveLoad = createMemo(() =>
+    analyzeCognitiveLoad({
+      text: complexityText(),
+      sentences: complexityResult(),
+      diagnostics: appState.diagnostics()
+    })
+  )
 
   /** 指定オフセットの行番号（1始まり）。計算に使ったテキスト基準なので結果とずれない */
   const lineOf = (start: number): number => complexityText().slice(0, start).split('\n').length
@@ -225,6 +238,63 @@ export function MetricsDashboard() {
             </ol>
           </div>
         </Show>
+      </section>
+
+      {/* 認知負荷 (多次元) */}
+      <section class="metrics-section">
+        <h3>認知負荷</h3>
+        <p class="metrics-detail">
+          文章の特徴から推定した負荷因子です（直接測定ではありません）。高い次元の原因から確認してください。
+        </p>
+        <ul class="cognitive-load-list">
+          <For each={cognitiveLoad().dimensions}>
+            {(dimension) => (
+              <li class={`cognitive-load-item level-${dimension.level}`}>
+                <div class="cognitive-load-head">
+                  <span class="cognitive-load-label">{dimension.label}</span>
+                  <span class="cognitive-load-score">
+                    <span class="cognitive-load-level" aria-hidden="true">
+                      {cognitiveLoadLevelLabel(dimension.level)}
+                    </span>
+                    {dimension.score}
+                  </span>
+                </div>
+                <div
+                  class="cognitive-load-meter"
+                  role="meter"
+                  aria-label={`${dimension.label} ${dimension.score}`}
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  aria-valuenow={dimension.score}
+                >
+                  <div class="cognitive-load-meter-fill" style={{ width: `${dimension.score}%` }} />
+                </div>
+                <Show
+                  when={dimension.drivers.length > 0}
+                  fallback={<p class="cognitive-load-driver">目立った要因はありません</p>}
+                >
+                  <p class="cognitive-load-driver">
+                    主な要因: {dimension.drivers[0]!.label}（{dimension.drivers[0]!.detail}）
+                  </p>
+                  <Show when={dimension.drivers.length > 1}>
+                    <details class="cognitive-load-details">
+                      <summary>要因の内訳（{dimension.drivers.length}件）</summary>
+                      <ul>
+                        <For each={dimension.drivers}>
+                          {(driver) => (
+                            <li>
+                              {driver.label}: {driver.detail}（+{driver.points}）
+                            </li>
+                          )}
+                        </For>
+                      </ul>
+                    </details>
+                  </Show>
+                </Show>
+              </li>
+            )}
+          </For>
+        </ul>
       </section>
 
       {/* 冗長度 */}

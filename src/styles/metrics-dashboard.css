@@ -193,6 +193,105 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* 認知負荷 (多次元) */
+  .cognitive-load-list {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cognitive-load-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .cognitive-load-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .cognitive-load-label {
+    font-size: 12px;
+    color: var(--fg);
+  }
+
+  .cognitive-load-score {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+  }
+
+  .cognitive-load-level {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 0 5px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    color: var(--fg-muted);
+  }
+
+  .cognitive-load-meter {
+    height: 5px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    overflow: hidden;
+  }
+
+  .cognitive-load-meter-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--fg-muted);
+  }
+
+  .cognitive-load-item.level-medium .cognitive-load-meter-fill {
+    background: #eab308;
+  }
+
+  .cognitive-load-item.level-high .cognitive-load-meter-fill {
+    background: #ef4444;
+  }
+
+  .cognitive-load-item.level-medium .cognitive-load-level {
+    color: #a16207;
+    border-color: #eab308;
+  }
+
+  .cognitive-load-item.level-high .cognitive-load-level {
+    color: #b91c1c;
+    border-color: #ef4444;
+  }
+
+  .cognitive-load-driver {
+    margin: 0;
+    font-size: 11px;
+    color: var(--fg-muted);
+    line-height: 1.5;
+  }
+
+  .cognitive-load-details {
+    font-size: 11px;
+    color: var(--fg-muted);
+
+    & summary {
+      cursor: pointer;
+    }
+
+    & ul {
+      margin: 4px 0 0;
+      padding-left: 16px;
+    }
+  }
+
   /* ダークテーマ対応 */
   [data-theme='dark'] .complexity-bars .bar.simple {
     background: #1b4332;

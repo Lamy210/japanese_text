@@ -32,17 +32,31 @@ const complexityField = StateField.define<Map<number, LineComplexity>>({
 
 // カスタムGutterMarker
 class ComplexityMarker extends GutterMarker {
-  constructor(private readonly level: ComplexityLevel) {
+  readonly elementClass: string
+
+  constructor(
+    private readonly level: ComplexityLevel,
+    private readonly score: number
+  ) {
     super()
+    this.elementClass = `cm-complexity-${level}`
   }
 
-  toDOM(): Text {
-    // Gutter内には空テキスト。背景色はCSSで制御
-    return document.createTextNode('')
+  toDOM(): Node {
+    // Gutter内は背景色で示し、読み上げ用のラベルを併設する（色だけに依存しない）
+    const span = document.createElement('span')
+    span.className = 'cm-complexity-marker'
+    span.setAttribute('aria-label', `複雑度 ${this.level} (${this.score.toFixed(1)})`)
+    span.title = `複雑度: ${this.level} (${this.score.toFixed(1)})`
+    return span
   }
 
-  eq(other: ComplexityMarker): boolean {
-    return other instanceof ComplexityMarker && other.level === this.level
+  eq(other: GutterMarker): boolean {
+    return (
+      other instanceof ComplexityMarker &&
+      other.level === this.level &&
+      other.score === this.score
+    )
   }
 }
 
@@ -56,9 +70,9 @@ export function complexityGutter(): Extension {
         const map = view.state.field(complexityField)
         const info = map.get(line.from)
         if (info === undefined) return null
-        return new ComplexityMarker(info.level)
+        return new ComplexityMarker(info.level, info.score)
       },
-      initialSpacer: () => new ComplexityMarker('simple')
+      initialSpacer: () => new ComplexityMarker('simple', 0)
     })
   ]
 }

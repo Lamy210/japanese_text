@@ -16,6 +16,8 @@ import { appState } from '../state/app-state'
 import { allowDiagnosticSpelling, applyAllSafeFixes, ignoreDiagnosticForDocument, restoreDocumentDiagnostic, jumpToDiagnostic, quickFixCandidate } from '../state/actions'
 import { createIgnoredDiagnostic } from '../state/ignored-diagnostics'
 import { getProseSmellForRule, PROSE_SMELL_META } from '../core/rules/smell-mapping'
+import { describeDiagnostic } from '../core/diagnostic-insight'
+import { evaluateRewriteCandidate } from '../core/rewrite/evaluate'
 
 const SEVERITY_META: Record<string, { icon: string; label: string }> = {
   error: { icon: '✕', label: 'Error' },
@@ -149,6 +151,7 @@ export function DiagnosticsPanel() {
                       </span>
                     </Show>
                   </p>
+                  <DiagnosticInsight diagnostic={d} />
                   <Show when={(d.replacement !== undefined || (d.alternatives !== undefined && d.alternatives.length > 0)) && d.fixKind !== 'none'}>
                     <AlternativePicker diagnostic={d} />
                   </Show>
@@ -219,6 +222,38 @@ export function DiagnosticsPanel() {
   )
 }
 
+/** 問題の種類・読み手への影響・改善の効果・意味変更リスクを段階的に表示する */
+function DiagnosticInsight(props: { diagnostic: Diagnostic }) {
+  const insight = describeDiagnostic(props.diagnostic)
+  return (
+    <details class="diagnostic-insight" onClick={(e) => e.stopPropagation()}>
+      <summary>問題の詳細（種類・影響・改善のヒント）</summary>
+      <dl class="diagnostic-insight-list">
+        <div>
+          <dt>種類</dt>
+          <dd>{insight.category}</dd>
+        </div>
+        <div>
+          <dt>読み手への影響</dt>
+          <dd>{insight.impact}</dd>
+        </div>
+        <div>
+          <dt>改善の効果</dt>
+          <dd>{insight.effect}</dd>
+        </div>
+        <div>
+          <dt>意味変更リスク</dt>
+          <dd>{insight.semanticRiskLabel}</dd>
+        </div>
+        <div>
+          <dt>信頼度</dt>
+          <dd>{insight.confidenceLabel}</dd>
+        </div>
+      </dl>
+    </details>
+  )
+}
+
 /** 複数候補がある場合はピッカーUIを表示、なければ単一候補のFixボタンを表示 */
 function AlternativePicker(props: { diagnostic: Diagnostic }) {
   const d = props.diagnostic
@@ -229,6 +264,9 @@ function AlternativePicker(props: { diagnostic: Diagnostic }) {
   const selected = (): string => candidates()[selectedIndex()] ?? ''
   /** 修正対象範囲の原文 */
   const original = (): string => appState.documentText().slice(d.start, d.end)
+  /** 保護要素・否定・条件などの安全評価 */
+  const evaluation = createMemo(() => evaluateRewriteCandidate(original(), selected()))
+  const blocked = (): boolean => evaluation().status === 'reject'
 
   return (
     <>
@@ -242,11 +280,12 @@ function AlternativePicker(props: { diagnostic: Diagnostic }) {
             <button
               type="button"
               class="btn btn-small btn-fix"
+              disabled={blocked()}
               onClick={(e) => {
                 e.stopPropagation()
                 quickFixCandidate(d, 0)
               }}
-              title="この修正を適用"
+              title={blocked() ? '保護要素が失われるため適用できません' : 'この修正を適用'}
             >
               修正
             </button>
@@ -269,16 +308,23 @@ function AlternativePicker(props: { diagnostic: Diagnostic }) {
         <button
           type="button"
           class="btn btn-small btn-fix"
+          disabled={blocked()}
           onClick={(e) => {
             e.stopPropagation()
             quickFixCandidate(d, selectedIndex())
           }}
-          title="選択した修正を適用"
+          title={blocked() ? '保護要素が失われるため適用できません' : '選択した修正を適用'}
         >
           修正
         </button>
       </Show>
     </div>
+    <Show when={evaluation().status !== 'pass'}>
+      <p class={`rewrite-eval rewrite-eval-${evaluation().status}`} role="status">
+        {blocked() ? '適用できません: ' : '確認が必要です: '}
+        {evaluation().reasons.join(' / ')}
+      </p>
+    </Show>
     <Show when={candidates().length > 0}>
       <details class="diagnostic-diff">
         <summary onClick={(e) => e.stopPropagation()}>変更前後の比較</summary>

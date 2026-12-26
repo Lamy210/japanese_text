@@ -55,7 +55,7 @@ const RULE_TO_SMELL: ReadonlyMap<string, ProseSmellId> = new Map([
   ['style/sentence-split', 'long-sentence'],
   ['style/paragraph-density', 'dense-paragraph'],
   ['wording/redundancy', 'redundant-expression'],
-  ['style/repeated-phrase', 'duplicated-statement'],
+  ['wording/repeated-phrase', 'duplicated-statement'],
   ['style/consecutive-conjunction', 'duplicated-statement'],
   ['style/additive-conjunction-density', 'duplicated-statement'],
   ['style/mixed-conjunction-density', 'duplicated-statement'],

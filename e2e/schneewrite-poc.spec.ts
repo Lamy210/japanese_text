@@ -15,20 +15,27 @@ test.describe('SchneeWrite Phase 0+1 PoC E2E', () => {
   test('Complexity gutter element is registered in DOM', async ({ page }) => {
     const gutter = page.locator('.cm-complexity-gutter')
     await expect(gutter).toBeAttached()
+
+    await page.locator('.cm-content').click()
+    await page.keyboard.type('ユーザーは情報を登録する。')
+    await page.waitForTimeout(600)
+    // elementClass はガター要素自身に付与される
+    await expect(page.locator('.cm-gutterElement[class*="cm-complexity-"]').first()).toBeAttached()
   })
 
   test('MetricsDashboard is visible with all sections', async ({ page }) => {
     const dashboard = page.locator('.metrics-dashboard')
     await expect(dashboard).toBeVisible()
 
-    // Verify all five sections exist
+    // Verify all six sections exist
     const sections = dashboard.locator('.metrics-section')
     const count = await sections.count()
-    expect(count).toBe(5) // 基本統計, 複雑度, 冗長度, スメル内訳, 全体評価
+    expect(count).toBe(6) // 基本統計, 複雑度, 認知負荷, 冗長度, スメル内訳, 全体評価
 
     // Verify key section headings are present (use role selector to avoid matching detail text)
     await expect(dashboard.getByRole('heading', { name: '基本統計' })).toBeVisible()
     await expect(dashboard.getByRole('heading', { name: '複雑度' })).toBeVisible()
+    await expect(dashboard.getByRole('heading', { name: '認知負荷' })).toBeVisible()
     await expect(dashboard.getByRole('heading', { name: '冗長度' })).toBeVisible()
     await expect(dashboard.getByRole('heading', { name: 'スメル内訳' })).toBeVisible()
     await expect(dashboard.getByRole('heading', { name: '全体評価' })).toBeVisible()
@@ -119,6 +126,12 @@ test.describe('SchneeWrite Phase 0+1 PoC E2E', () => {
     await expect(complexityTop.locator('h4')).toHaveText('複雑な文')
     await expect(complexityTop.locator('.complexity-top-item').first()).toBeVisible()
     await expect(complexityTop.locator('.complexity-top-line').first()).toHaveText(/^L\d+$/)
+
+    // 多次元の認知負荷が8次元表示される
+    const cognitive = dashboard.getByRole('heading', { name: '認知負荷' })
+    await expect(cognitive).toBeVisible()
+    await expect(dashboard.locator('.cognitive-load-item')).toHaveCount(8)
+    await expect(dashboard.locator('.cognitive-load-meter[role="meter"]')).toHaveCount(8)
   })
 
   test('Existing lint gutter still works alongside complexity gutter', async ({ page }) => {
@@ -206,6 +219,14 @@ test.describe('SchneeWrite Phase 0+1 PoC E2E', () => {
     await expect(diff).toBeVisible()
     // 冗長表現の削除部分が差分として強調される
     await expect(diff.locator('.diff-delete')).toContainText('あらかじめ')
+
+    // 診断インスペクタが種類・影響・意味変更リスクを表示する
+    await item.locator('summary', { hasText: '問題の詳細' }).click()
+    const insight = item.locator('.diagnostic-insight')
+    await expect(insight).toBeVisible()
+    await expect(insight).toContainText('読み手への影響')
+    await expect(insight).toContainText('意味変更リスク')
+    await expect(insight).toContainText('中（意味が変わる可能性があるため差分を確認）')
   })
 
   test('Replacing the whole document keeps the revision advancing', async ({ page }) => {

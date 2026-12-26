@@ -38,6 +38,7 @@ describe('NLP診断のスメル統合', () => {
     expect(getProseSmellForRule('style/noun-chain-morph')).toBe('noun-chain')
     expect(getProseSmellForRule('style/max-kanji-continuous-length')).toBe('noun-chain')
     expect(getProseSmellForRule('style/duplicate-sentence')).toBe('duplicated-statement')
+    expect(getProseSmellForRule('wording/repeated-phrase')).toBe('duplicated-statement')
     expect(IMPLEMENTED_SMELLS).toContain('noun-chain')
   })
 })

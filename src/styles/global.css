@@ -540,10 +540,64 @@
     color: var(--fg-subtle);
   }
 
-  .rule-id {
+  .rewrite-eval {
+    margin: 4px 0 0;
+    font-size: 11px;
+    line-height: 1.5;
+    padding: 3px 6px;
+    border-radius: 4px;
+  }
+
+  .rewrite-eval-reject {
+    color: #b91c1c;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+  }
+
+  .rewrite-eval-warn {
+    color: #a16207;
+    background: rgba(234, 179, 8, 0.12);
+    border: 1px solid rgba(234, 179, 8, 0.4);
+  }
+
+  .diagnostic-insight {
+    margin-top: 4px;
     font-size: 11px;
     color: var(--fg-muted);
-    background: var(--bg-subtle);
+
+    & summary {
+      cursor: pointer;
+      color: var(--fg-subtle);
+    }
+  }
+
+  .diagnostic-insight-list {
+    margin: 4px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+
+    & > div {
+      display: flex;
+      gap: 6px;
+    }
+
+    & dt {
+      flex: none;
+      min-width: 82px;
+      color: var(--fg-subtle);
+    }
+
+    & dd {
+      margin: 0;
+      color: var(--fg-muted);
+      line-height: 1.5;
+    }
+  }
+
+  .rule-id {
+    font-size: 11px;
+    color: var(--fg-muted);    background: var(--bg-subtle);
     padding: 0 4px;
     border-radius: 4px;
   }
