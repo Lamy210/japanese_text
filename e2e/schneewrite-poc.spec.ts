@@ -137,6 +137,17 @@ test.describe('SchneeWrite Phase 0+1 PoC E2E', () => {
     await expect(dashboard.locator('.cognitive-load-meter[role="meter"]')).toHaveCount(8)
   })
 
+  test('Clicking a complex sentence jumps to it in the editor', async ({ page }) => {
+    const first = page.locator('.complexity-top-jump').first()
+    await expect(first).toBeVisible()
+    const title = await first.getAttribute('title')
+    expect(title).toBeTruthy()
+    await first.click()
+    await expect(page.locator('.cm-editor')).toHaveClass(/cm-focused/)
+    const selected = await page.evaluate(() => window.getSelection()?.toString() ?? '')
+    expect(selected.trim()).toBe(title?.split('（クリックで')[0])
+  })
+
   test('Existing lint gutter still works alongside complexity gutter', async ({ page }) => {
     const content = page.locator('.cm-content')
     await content.click()

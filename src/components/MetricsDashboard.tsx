@@ -15,6 +15,7 @@ import {
 } from '../core/metrics/cognitive-load'
 import { countProseSmells } from '../core/metrics/prose-smells'
 import { getProseSmellForRule, PROSE_SMELL_META } from '../core/rules/smell-mapping'
+import { jumpToPosition } from '../editor/editor-adapter'
 import '../styles/metrics-dashboard.css'
 
 /** 長い文を一覧表示用に切り詰める */
@@ -218,10 +219,17 @@ export function MetricsDashboard() {
             <ol>
               <For each={topSentences()}>
                 {(s) => (
-                  <li class={`complexity-top-item ${s.level}`} title={s.text.trim()}>
-                    <span class="complexity-top-score">{s.score.toFixed(1)}</span>
-                    <span class="complexity-top-line">L{lineOf(s.start)}</span>
-                    <span class="complexity-top-text">{truncate(s.text, 40)}</span>
+                  <li class={`complexity-top-item ${s.level}`}>
+                    <button
+                      type="button"
+                      class="complexity-top-jump"
+                      title={`${s.text.trim()}（クリックでエディタの該当箇所へ移動）`}
+                      onClick={() => jumpToPosition(s.start, s.end)}
+                    >
+                      <span class="complexity-top-score">{s.score.toFixed(1)}</span>
+                      <span class="complexity-top-line">L{lineOf(s.start)}</span>
+                      <span class="complexity-top-text">{truncate(s.text, 40)}</span>
+                    </button>
                   </li>
                 )}
               </For>
