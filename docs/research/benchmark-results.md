@@ -12,6 +12,15 @@
 - 負例の誤警告率: 0 / 100
 - 注記: 作者が作成した合成フィクスチャであり、実世界の精度推定ではない。`tests/corpus/scorer.ts` と `quality-summary.ts` で exact-span を評価。
 
+### 正常文負例コーパス v1
+
+コマンド: `./node_modules/.bin/vitest run tests/corpus/normal-text-v1.test.ts`
+
+- ケース数: 32（business / technical / chat / report / academic / general / markdown / ui）
+- 対象: general プリセットの全自前ルール（fast / deep / idle）
+- 結果: 診断 0 件（誤警告 0 / 32）
+- 注記: 作者が作成した正常文フィクスチャであり、実世界の誤警告率ではない。ルール追加・変更時の回帰検出用。
+
 ## 2. 性能（自前ルール CPU、合成ワークロード 10,000 UTF-16）
 
 コマンド: `bun run bench:analysis`（environment: bun 1.4.2 / darwin / arm64、warmups 2、iterations 5）
@@ -40,4 +49,4 @@
 - 実ブラウザでの入力遅延 p95、INP、メモリ使用量（未計測）
 - 実文書コーパスでの Precision / Recall（未整備・ライセンス確認が必要）
 - 言い換え候補の意味保持評価（保護要素ルールのみ実装、意味類似度/NLI は未導入）
-- 正常文負例のカバレッジ拡充（既存 negative 100件は限定的）
+- 正常文負例は作者作成の32件のみ（実文書での誤警告率は未計測）
