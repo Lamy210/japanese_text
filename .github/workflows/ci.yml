@@ -44,6 +44,9 @@ jobs:
       - name: Analysis benchmark smoke (correctness only, no timing thresholds)
         run: bun run bench:smoke
 
+      - name: Analysis quality baseline (synthetic fixtures, fail on regressions)
+        run: bun run bench:quality -- --json > /dev/null
+
       - name: Production build
         run: bun run build
 

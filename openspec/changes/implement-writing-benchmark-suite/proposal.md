@@ -55,9 +55,9 @@ scorer の単体テスト、corpus 整合性テスト、benchmark smoke、結果
 ## 実装タスク
 - [x] 既存 corpus/scorer と bench:analysis の確認
 - [x] scorer に F1 を追加
-- [ ] 品質サマリの JSON 出力スクリプト
+- [x] 品質サマリの JSON 出力スクリプト（`bun run bench:quality -- --json`、Markdown は `bun run bench:quality`）
 - [x] 正常文負例コーパスの拡充（`tests/corpus/normal-text-v1.json` 32件、0診断を回帰確認）
-- [ ] 実行記録テンプレート
+- [x] 実行記録テンプレート（`docs/research/benchmark-run-template.md`）
 
 ## 依存関係
 なし（既存テスト基盤を利用）。
