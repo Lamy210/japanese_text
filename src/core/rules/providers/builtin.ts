@@ -51,6 +51,7 @@ import { tableColumnsRule } from '../markdown/table-columns'
 import { unclosedCodeFenceRule } from '../markdown/unclosed-code-fence'
 import { emptyTableCellRule } from '../markdown/empty-table-cell'
 import { emptyLinkTextRule } from '../markdown/empty-link-text'
+import { uncheckedTaskItemRule } from '../markdown/unchecked-task-item'
 import { listCountMismatchRule } from '../fast/list-count-mismatch'
 import { ambiguousSubjectRule } from '../fast/ambiguous-subject'
 import { nestedClauseRule } from '../fast/nested-clause'
@@ -139,6 +140,7 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     unclosedCodeFenceRule,
     emptyTableCellRule,
     emptyLinkTextRule,
+    uncheckedTaskItemRule,
     listCountMismatchRule,
     ambiguousSubjectRule,
     nestedClauseRule,
