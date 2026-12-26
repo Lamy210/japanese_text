@@ -14,7 +14,8 @@ import type { EditableDocument } from '../document/types'
 import { formatDocument as formatDocumentCore } from '../core/formatter/formatter'
 import { checkCompleteFormatterLint } from '../core/formatter/lint-safety'
 import { prepareConfigImport } from '../core/config/transfer'
-import { applyFixesTransaction, applyReplacement, jumpToPosition } from '../editor/editor-adapter'
+import { applyFixesTransaction, applyReplacement, getEditorView, jumpToPosition } from '../editor/editor-adapter'
+import { findAdjacentDiagnostic, type DiagnosticDirection } from '../core/diagnostic-navigation'
 import { lintController } from './lint-controller'
 import { scheduleNlpAnalysis } from './nlp-controller'
 import { installVerifiedNlpArchive } from '../core/nlp/archive-installer'
@@ -194,6 +195,23 @@ export async function restoreDocumentDiagnostic(key: string): Promise<boolean> {
 export function jumpToDiagnostic(diagnostic: Diagnostic): void {
   appState.setSelectedDiagnosticId(diagnostic.id)
   jumpToPosition(diagnostic.start, diagnostic.end)
+}
+
+/** 表示中の診断を順に移動する (F8 / Shift+F8 とパネルのボタンから呼ぶ) */
+export function stepDiagnostic(direction: DiagnosticDirection): void {
+  const view = getEditorView()
+  const cursor = view?.state.selection.main.head ?? 0
+  const target = findAdjacentDiagnostic(
+    appState.filteredDiagnostics(),
+    appState.selectedDiagnosticId(),
+    cursor,
+    direction
+  )
+  if (target === undefined) {
+    appState.pushToast('info', '移動できる診断はありません。')
+    return
+  }
+  jumpToDiagnostic(target)
 }
 
 async function activeWorkspaceForHistory(): Promise<Workspace | undefined> {

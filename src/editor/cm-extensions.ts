@@ -79,6 +79,8 @@ export function toCodeMirrorDiagnostics(diagnostics: Diagnostic[]): CMDiagnostic
 export function createEditorExtensions(options: {
   onDocumentChanged: (update: ViewUpdate) => void
   onFormatShortcut: () => void
+  onNextDiagnostic?: () => void
+  onPreviousDiagnostic?: () => void
   showLineNumbers: boolean
   onCompositionStart?: () => void
   onCompositionEnd?: () => void
@@ -98,6 +100,26 @@ export function createEditorExtensions(options: {
       ...defaultKeymap,
       ...historyKeymap,
       ...searchKeymap,
+      // lintKeymap も F8 を nextDiagnostic に割り当てるため、パネル選択と同期する
+      // 自前の移動を先に置いて優先する。
+      {
+        key: 'F8',
+        preventDefault: true,
+        run: () => {
+          if (options.onNextDiagnostic === undefined) return false
+          options.onNextDiagnostic()
+          return true
+        }
+      },
+      {
+        key: 'Shift-F8',
+        preventDefault: true,
+        run: () => {
+          if (options.onPreviousDiagnostic === undefined) return false
+          options.onPreviousDiagnostic()
+          return true
+        }
+      },
       ...lintKeymap,
       indentWithTab,
       {

@@ -13,7 +13,7 @@ import type { Diagnostic } from '../core/types'
 import { diffTexts } from '../core/text/diff'
 import { fixCandidates, planSafeFixes } from '../core/diagnostic-fixes'
 import { appState } from '../state/app-state'
-import { allowDiagnosticSpelling, applyAllSafeFixes, ignoreDiagnosticForDocument, restoreDocumentDiagnostic, jumpToDiagnostic, quickFixCandidate } from '../state/actions'
+import { allowDiagnosticSpelling, applyAllSafeFixes, ignoreDiagnosticForDocument, restoreDocumentDiagnostic, jumpToDiagnostic, quickFixCandidate, stepDiagnostic } from '../state/actions'
 import { createIgnoredDiagnostic } from '../state/ignored-diagnostics'
 import { getProseSmellForRule, PROSE_SMELL_META } from '../core/rules/smell-mapping'
 import { describeDiagnostic } from '../core/diagnostic-insight'
@@ -54,7 +54,31 @@ export function DiagnosticsPanel() {
   return (
     <aside class="diagnostics-panel" aria-label="診断パネル">
       <div class="panel-header">
-        <h2 class="panel-title">診断</h2>
+        <div class="panel-header-top">
+          <h2 class="panel-title">診断</h2>
+          <div class="diagnostic-nav" role="group" aria-label="診断の移動">
+            <button
+              type="button"
+              class="diagnostic-nav-button"
+              disabled={diagnostics().length === 0}
+              aria-label="前の診断へ移動"
+              title="前の診断へ移動 (Shift+F8)"
+              onClick={() => stepDiagnostic('prev')}
+            >
+              ↑ 前へ
+            </button>
+            <button
+              type="button"
+              class="diagnostic-nav-button"
+              disabled={diagnostics().length === 0}
+              aria-label="次の診断へ移動"
+              title="次の診断へ移動 (F8)"
+              onClick={() => stepDiagnostic('next')}
+            >
+              ↓ 次へ
+            </button>
+          </div>
+        </div>
         <div class="filter-tabs" role="tablist" aria-label="深刻度で絞り込み">
           <For each={filterTabs()}>
             {(tab) => (
@@ -125,8 +149,16 @@ export function DiagnosticsPanel() {
             {(d: Diagnostic) => (
               <div
                 role="listitem"
+                tabindex="0"
+                aria-current={appState.selectedDiagnosticId() === d.id ? 'true' : undefined}
                 class={`diagnostic-item severity-${d.severity} ${appState.selectedDiagnosticId() === d.id ? 'selected' : ''}`}
                 onClick={() => jumpToDiagnostic(d)}
+                onKeyDown={(event) => {
+                  if (event.target !== event.currentTarget) return
+                  if (event.key !== 'Enter' && event.key !== ' ') return
+                  event.preventDefault()
+                  jumpToDiagnostic(d)
+                }}
               >
                 <span class={`severity-badge severity-${d.severity}`} title={SEVERITY_META[d.severity].label}>
                   <span aria-hidden="true">{SEVERITY_META[d.severity].icon}</span>

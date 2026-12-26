@@ -148,6 +148,29 @@ test.describe('SchneeWrite Phase 0+1 PoC E2E', () => {
     expect(selected.trim()).toBe(title?.split('（クリックで')[0])
   })
 
+  test('F8 and panel buttons move between diagnostics', async ({ page }) => {
+    const content = page.locator('.cm-content')
+    await content.click()
+    await page.keyboard.type('これは，テストです。\n\n別の，テストです。')
+    await page.waitForTimeout(1200)
+    expect(await page.locator('.diagnostic-list .diagnostic-item').count()).toBeGreaterThanOrEqual(2)
+
+    await page.keyboard.press('F8')
+    await expect(page.locator('.cm-editor')).toHaveClass(/cm-focused/)
+    await expect(page.locator('.diagnostic-item.selected')).toHaveCount(1)
+    const firstSelected = await page.locator('.diagnostic-item.selected').innerText()
+    expect((await page.evaluate(() => window.getSelection()?.toString() ?? '')).length).toBeGreaterThan(0)
+
+    await page.keyboard.press('Shift+F8')
+    await expect(page.locator('.diagnostic-item.selected')).toHaveCount(1)
+    const secondSelected = await page.locator('.diagnostic-item.selected').innerText()
+    expect(secondSelected).not.toBe(firstSelected)
+
+    await page.getByRole('button', { name: '次の診断へ移動' }).click()
+    await expect(page.locator('.diagnostic-item.selected')).toHaveCount(1)
+    expect(await page.locator('.diagnostic-item.selected').innerText()).not.toBe(secondSelected)
+  })
+
   test('Existing lint gutter still works alongside complexity gutter', async ({ page }) => {
     const content = page.locator('.cm-content')
     await content.click()

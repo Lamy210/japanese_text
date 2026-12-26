@@ -13,7 +13,7 @@ import { setEditorView, applyMarkdownCommand } from '../editor/editor-adapter'
 import type { MarkdownCommand } from '../editor/markdown-commands'
 import { appState } from '../state/app-state'
 import { lintController } from '../state/lint-controller'
-import { formatDocumentAction, persistDocumentDebounced } from '../state/actions'
+import { formatDocumentAction, persistDocumentDebounced, stepDiagnostic } from '../state/actions'
 import { scheduleNlpAnalysis } from '../state/nlp-controller'
 import { complexityGutter, applyComplexityScores } from '../editor/complexity-gutter'
 import { scheduleComplexityAnalysis, cancelComplexityAnalysis, complexityResult } from '../state/complexity-analysis'
@@ -76,6 +76,8 @@ export function EditorPane() {
           onFormatShortcut: () => {
             void formatDocumentAction()
           },
+          onNextDiagnostic: () => stepDiagnostic('next'),
+          onPreviousDiagnostic: () => stepDiagnostic('prev'),
           showLineNumbers: appState.config.editor.showLineNumbers,
           onCompositionStart: () => {
             composing = true

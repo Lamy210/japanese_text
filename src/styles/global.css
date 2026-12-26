@@ -377,12 +377,49 @@
     gap: 8px;
   }
 
+  .panel-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
   .panel-title {
     font-size: 13px;
     font-weight: 700;
     color: var(--fg-muted);
     text-transform: uppercase;
     letter-spacing: 0.04em;
+  }
+
+  .diagnostic-nav {
+    display: flex;
+    gap: 4px;
+  }
+
+  .diagnostic-nav-button {
+    padding: 2px 7px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--fg-muted);
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .diagnostic-nav-button:hover:not(:disabled) {
+    background: var(--bg-subtle);
+    color: var(--fg);
+  }
+
+  .diagnostic-nav-button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .diagnostic-nav-button:disabled {
+    opacity: 0.45;
+    cursor: default;
   }
 
   .filter-tabs {
@@ -473,6 +510,11 @@
 
     &:hover {
       background: var(--bg-subtle);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
     }
 
     &.selected {
