@@ -74,4 +74,19 @@ describe('describeDiagnostic', () => {
     expect(insight.semanticRiskLabel.length).toBeGreaterThan(0)
     expect(insight.confidenceLabel).toBe('中')
   })
+
+  test('ルール固有の改善効果メッセージを返す', () => {
+    const redundancy = describeDiagnostic(makeDiagnostic({
+      ruleId: 'wording/redundancy',
+      fixKind: 'suggestion',
+      replacement: '確認する'
+    }))
+    expect(redundancy.effect).toContain('重複した語句を削る')
+
+    const sentenceSplit = describeDiagnostic(makeDiagnostic({ ruleId: 'style/sentence-split' }))
+    expect(sentenceSplit.effect).toContain('長い文を区切る')
+
+    const raNuki = describeDiagnostic(makeDiagnostic({ ruleId: 'wording/ra-nuki', fixKind: 'suggestion', replacement: '見られる' }))
+    expect(raNuki.effect).toContain('標準的な可能表現')
+  })
 })

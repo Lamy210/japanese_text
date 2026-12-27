@@ -304,6 +304,7 @@ test.describe('SchneeWrite Phase 0+1 PoC E2E', () => {
     const options = item.locator('.fix-alternative-select option')
     await expect(options).toHaveCount(2)
     await expect(options.nth(0)).toContainText('。また')
+    await expect(item.locator('.candidate-status')).toHaveText('安全')
   })
 
   test('Unapplied rules stay visible in settings and can be enabled', async ({ page }) => {

@@ -67,4 +67,43 @@ describe('evaluateRewriteCandidate', () => {
     expect(evaluateRewriteCandidate('件数は１２３件です', '件数は123件です').status).toBe('pass')
     expect(evaluateRewriteCandidate('件数は１２３件です', '件数は124件です').status).toBe('reject')
   })
+
+  test('推測・断定の表現が減ると reject', () => {
+    const possible = evaluateRewriteCandidate('障害が発生する可能性があります', '障害が発生します')
+    expect(possible.status).toBe('reject')
+    expect(possible.reasons.some((r) => r.includes('推測・可能性'))).toBe(true)
+    expect(possible.score).toBe(0)
+
+    const certain = evaluateRewriteCandidate('必ず再起動してください', '再起動してください')
+    expect(certain.status).toBe('reject')
+    expect(certain.reasons.some((r) => r.includes('断定・確定'))).toBe(true)
+  })
+
+  test('主体・対象を示す表現が減ると reject', () => {
+    const result = evaluateRewriteCandidate('担当者が利用者に対して説明する', '説明する')
+    expect(result.status).toBe('reject')
+    expect(result.reasons.some((r) => r.includes('主体・対象'))).toBe(true)
+  })
+
+  test('丁寧語の有無や長さの変化は warn として理由を返す', () => {
+    const polite = evaluateRewriteCandidate('設定を確認します', '設定を確認する')
+    expect(polite.status).toBe('warn')
+    expect(polite.reasons.some((r) => r.includes('丁寧語'))).toBe(true)
+    expect(polite.score).toBe(50)
+
+    const length = evaluateRewriteCandidate('この機能はユーザーが設定を変更するための画面です。', '画面です。')
+    expect(length.status).toBe('warn')
+  })
+
+  test('ルール別の削除理由を選べる', () => {
+    const duplicate = evaluateRewriteCandidate('同じ文です。', '', { ruleId: 'style/duplicate-sentence' })
+    expect(duplicate.status).toBe('warn')
+    expect(duplicate.reasons[0]).toContain('重複した文の削除候補')
+
+    const redundancy = evaluateRewriteCandidate('冗長な表現です。', '', { ruleId: 'wording/redundancy' })
+    expect(redundancy.reasons[0]).toContain('冗長な表現の削除候補')
+
+    const generic = evaluateRewriteCandidate('文です。', '')
+    expect(generic.reasons[0]).toContain('文全体を削除')
+  })
 })

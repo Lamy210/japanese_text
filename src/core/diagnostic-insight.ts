@@ -61,6 +61,49 @@ const CATEGORY_PREFIX: Readonly<Record<string, string>> = {
   reference: '参照・リンク'
 }
 
+/** ルール固有の「改善の効果」。未登録ルールは修正種別に応じた汎用説明に落とす。 */
+const RULE_EFFECTS: Readonly<Record<string, string>> = {
+  'wording/redundancy': '重複した語句を削ることで、要点が伝わりやすくなります。',
+  'wording/repeated-phrase': '同じ接続表現の繰り返しを整理すると、文のつながりが分かりやすくなります。',
+  'wording/tautology': '同じ意味の語の重複を解消すると、記述が引き締まります。',
+  'wording/double-honorific': '過剰な敬語を整理すると、自然で信頼感のある表現になります。',
+  'wording/honorific-request': '一般的な依頼表現に揃えると、読み手が意図をすぐ理解できます。',
+  'wording/ra-nuki': '標準的な可能表現に直すと、書き言葉としての正確さが上がります。',
+  'wording/sa-ire': '不要な「さ」を除いた使役形に直すと、文法上の違和感がなくなります。',
+  'wording/common-typo': '誤記の可能性がある表記を正すと、読み手の混乱を防げます。',
+  'wording/particle-repetition-morph': '連続した不要な助詞を取り除くと、文の構造が読み取りやすくなります。',
+  'style/sentence-split': '長い文を区切ると、係り先が追いやすく誤読を減らせます。',
+  'style/particle-no-chain': '「の」の連鎖をほどくと、どの語が何を修飾しているか明確になります。',
+  'style/paragraph-density': '段落を分けると、話題の切り替わりが伝わりやすくなります。',
+  'style/repeated-sentence-ending': '文末表現に変化を付けると、単調さが減り読み進めやすくなります。',
+  'style/sentence-length': '文を短くすると、読み手の理解負荷を下げられます。',
+  'style/weak-specification': '判断基準を具体的に書くと、実装や確認のばらつきを防げます。',
+  'style/unclear-requirement': '要件を確定させると、合意形成と完了判定がしやすくなります。',
+  'style/enumeration-list': '列挙を箇条書きにすると、項目の比較と抜け漏れ確認がしやすくなります。',
+  'style/vague-quantity': '数値や範囲を具体化すると、読み手が規模を正確に把握できます。',
+  'typography/punctuation': '句読点を統一すると、文の区切りが伝わりやすくなります。',
+  'typography/repeated-punctuation': '連続した句読点を整理すると、表記の揺れや入力ミスを防げます。',
+  'markdown/table-columns': '表の列数を揃えると、Markdown として正しく表示されます。',
+  'markdown/ordered-list-numbering': '項番を揃えると、手順の抜けや順序の誤解を防げます。',
+  'wording/simple-ppdb': 'より簡潔で一般的な言い回しにすると、読み手の負担を減らせます。'
+}
+
+function effectOf(d: Diagnostic): string {
+  const ruleEffect = RULE_EFFECTS[d.ruleId]
+  if (ruleEffect !== undefined) {
+    if (d.fixKind === 'safe') return `${ruleEffect}安全に修正できます。`
+    if (d.fixKind === 'suggestion' && d.replacement !== undefined) {
+      return `${ruleEffect}適用前に差分を確認してください。`
+    }
+    return ruleEffect
+  }
+  if (d.fixKind === 'safe') return '表記の揺れや明確な誤りを安全に修正できます。'
+  if (d.fixKind === 'suggestion' && d.replacement !== undefined) {
+    return '修正候補を適用すると簡潔さや読みやすさが改善する可能性があります。適用前に差分を確認してください。'
+  }
+  return '指摘を確認して書き換えると、読み手の理解負荷や誤読のリスクを下げられます。'
+}
+
 function categoryOf(ruleId: string): string {
   const prefix = ruleId.split('/')[0] ?? ''
   return CATEGORY_PREFIX[prefix] ?? 'その他'
@@ -76,14 +119,6 @@ function confidenceOf(d: Diagnostic): InsightConfidence {
   if (d.fixKind === 'safe' || d.severity === 'error' || d.source === 'textlint') return 'high'
   if (d.severity === 'warning') return 'medium'
   return 'low'
-}
-
-function effectOf(d: Diagnostic): string {
-  if (d.fixKind === 'safe') return '表記の揺れや明確な誤りを安全に修正できます。'
-  if (d.fixKind === 'suggestion' && d.replacement !== undefined) {
-    return '修正候補を適用すると簡潔さや読みやすさが改善する可能性があります。適用前に差分を確認してください。'
-  }
-  return '指摘を確認して書き換えると、読み手の理解負荷や誤読のリスクを下げられます。'
 }
 
 export function describeDiagnostic(d: Diagnostic): DiagnosticInsight {

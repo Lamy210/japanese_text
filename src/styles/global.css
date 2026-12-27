@@ -714,6 +714,51 @@
     overflow-wrap: anywhere;
   }
 
+  .candidate-status {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+
+  .candidate-status-pass {
+    color: #166534;
+    background: #dcfce7;
+    border-color: #86efac;
+  }
+
+  .candidate-status-warn {
+    color: #92400e;
+    background: #fef3c7;
+    border-color: #fcd34d;
+  }
+
+  .candidate-status-reject {
+    color: #991b1b;
+    background: #fee2e2;
+    border-color: #fca5a5;
+  }
+
+  [data-theme='dark'] .candidate-status-pass {
+    color: #86efac;
+    background: #143a2a;
+    border-color: #166534;
+  }
+
+  [data-theme='dark'] .candidate-status-warn {
+    color: #fcd34d;
+    background: #422006;
+    border-color: #854d0e;
+  }
+
+  [data-theme='dark'] .candidate-status-reject {
+    color: #fca5a5;
+    background: #450a0a;
+    border-color: #991b1b;
+  }
+
   /* 変更前後のインラインdiff */
   .diagnostic-diff {
     margin-top: 6px;

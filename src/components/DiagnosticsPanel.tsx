@@ -17,7 +17,8 @@ import { allowDiagnosticSpelling, applyAllSafeFixes, ignoreDiagnosticForDocument
 import { createIgnoredDiagnostic } from '../state/ignored-diagnostics'
 import { getProseSmellForRule, PROSE_SMELL_META } from '../core/rules/smell-mapping'
 import { describeDiagnostic } from '../core/diagnostic-insight'
-import { evaluateRewriteCandidate } from '../core/rewrite/evaluate'
+import type { RewriteEvaluation } from '../core/rewrite/evaluate'
+import { rankRewriteCandidates } from '../core/rewrite/ranking'
 
 const SEVERITY_META: Record<string, { icon: string; label: string }> = {
   error: { icon: '✕', label: 'Error' },
@@ -30,6 +31,14 @@ const FIX_LABEL: Record<string, string> = {
   suggestion: 'Suggestion',
   none: ''
 }
+
+const CANDIDATE_STATUS_LABEL: Record<RewriteEvaluation['status'], string> = {
+  pass: '安全',
+  warn: '要確認',
+  reject: '適用不可'
+}
+
+const PASS_EVALUATION: RewriteEvaluation = { status: 'pass', reasons: [], score: 100 }
 
 export function DiagnosticsPanel() {
   const counts = () => appState.filteredCounts()
@@ -286,18 +295,26 @@ function DiagnosticInsight(props: { diagnostic: Diagnostic }) {
   )
 }
 
-/** 複数候補がある場合はピッカーUIを表示、なければ単一候補のFixボタンを表示 */
+/** 複数候補がある場合は評価スコア順のピッカーUIを表示、なければ単一候補のFixボタンを表示 */
 function AlternativePicker(props: { diagnostic: Diagnostic }) {
   const d = props.diagnostic
   /** 第一候補 (replacement) を含む全候補 */
   const candidates = (): string[] => fixCandidates(d)
-  const [selectedIndex, setSelectedIndex] = createSignal(0)
-  /** 選択中の修正候補 (ピッカーの表示と差分の両方に使う) */
-  const selected = (): string => candidates()[selectedIndex()] ?? ''
+  const [preferredIndex, setPreferredIndex] = createSignal<number | null>(null)
   /** 修正対象範囲の原文 */
   const original = (): string => appState.documentText().slice(d.start, d.end)
+  /** 評価スコア降順の候補一覧 (同点は元の候補順) */
+  const ranked = createMemo(() => rankRewriteCandidates(original(), candidates(), { ruleId: d.ruleId }))
+  /** 選択中の候補。未選択ならスコア最上位を選ぶ */
+  const selectedEntry = createMemo(() => {
+    const list = ranked()
+    const index = preferredIndex()
+    return (index === null ? undefined : list.find((entry) => entry.index === index)) ?? list[0]
+  })
+  /** 選択中の修正候補 (ピッカーの表示と差分の両方に使う) */
+  const selected = (): string => selectedEntry()?.candidate ?? ''
   /** 保護要素・否定・条件などの安全評価 */
-  const evaluation = createMemo(() => evaluateRewriteCandidate(original(), selected()))
+  const evaluation = (): RewriteEvaluation => selectedEntry()?.evaluation ?? PASS_EVALUATION
   const blocked = (): boolean => evaluation().status === 'reject'
 
   return (
@@ -326,14 +343,16 @@ function AlternativePicker(props: { diagnostic: Diagnostic }) {
       >
         <select
           class="fix-alternative-select"
-          value={selectedIndex()}
-          onChange={(e) => setSelectedIndex(Number(e.currentTarget.value))}
+          value={selectedEntry()?.index ?? 0}
+          onChange={(e) => setPreferredIndex(Number(e.currentTarget.value))}
           onClick={(e) => e.stopPropagation()}
           aria-label="修正候補を選択"
         >
-          <For each={candidates()}>
-            {(candidate, i) => (
-              <option value={i()}>{candidate === '' ? '(削除)' : candidate}</option>
+          <For each={ranked()}>
+            {(entry) => (
+              <option value={entry.index}>
+                {entry.candidate === '' ? '(削除)' : entry.candidate}（{CANDIDATE_STATUS_LABEL[entry.evaluation.status]}）
+              </option>
             )}
           </For>
         </select>
@@ -343,12 +362,20 @@ function AlternativePicker(props: { diagnostic: Diagnostic }) {
           disabled={blocked()}
           onClick={(e) => {
             e.stopPropagation()
-            quickFixCandidate(d, selectedIndex())
+            quickFixCandidate(d, selectedEntry()?.index ?? 0)
           }}
           title={blocked() ? '保護要素が失われるため適用できません' : '選択した修正を適用'}
         >
           修正
         </button>
+      </Show>
+      <Show when={selectedEntry() !== undefined}>
+        <span
+          class={`candidate-status candidate-status-${evaluation().status}`}
+          title={`評価スコア: ${evaluation().score}`}
+        >
+          {CANDIDATE_STATUS_LABEL[evaluation().status]}
+        </span>
       </Show>
     </div>
     <Show when={evaluation().status !== 'pass'}>
