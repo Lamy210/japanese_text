@@ -55,7 +55,7 @@ Provider 契約テスト、revision ゲート、Worker 障害・辞書ロード�
 - 辞書なし環境で既存機能に回帰なし。
 
 ## 実装タスク
-- [ ] Snapshot 型と共有キャッシュ
+- [x] Snapshot 型と共有キャッシュ（`src/core/nlp/analysis-snapshot.ts`。revision・documentType・sourceUtf16Length をキーに MorphToken 配列を共有し、4 Provider が同一参照を再利用する）
 - [ ] NLP Provider の Registry 統合
 - [ ] 依存解析 PoC の評価と採否記録
 
