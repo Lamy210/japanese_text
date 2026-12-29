@@ -57,7 +57,7 @@ Provider 契約テスト、revision ゲート、Worker 障害・辞書ロード�
 ## 実装タスク
 - [x] Snapshot 型と共有キャッシュ（`src/core/nlp/analysis-snapshot.ts`。revision・documentType・sourceUtf16Length をキーに MorphToken 配列を共有し、4 Provider が同一参照を再利用する）
 - [x] NLP Provider の Registry 統合（`src/core/rules/providers/nlp.ts`。4ルールを advertise-only マニフェストとして登録し、`config.rules[id].enabled` トグルが `nlpSuggestions` と両方で診断を制御する。プリセットにも追加済み）
-- [ ] 依存解析 PoC の評価と採否記録
+- [x] 依存解析 PoC の評価と採否記録（`docs/research/dependency-parsing-decision.md`。GiNZA/KWJA/KNP/Juman++ 等はブラウザ完結・local-first の不変条件と相容れないため PoC 実施前に不採用。形態素+限定パターンのヒューリスティックを維持）
 
 ## 依存関係
 `expand-lexical-resources`、`optimize-analysis-performance`。
