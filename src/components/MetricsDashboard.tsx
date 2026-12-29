@@ -9,6 +9,7 @@ import { createMemo, For, Show } from 'solid-js'
 import { appState } from '../state/app-state'
 import { averageComplexityFactors, mostComplexSentences } from '../core/metrics/sentence-complexity'
 import { scheduleComplexityAnalysis, complexityText, complexityResult } from '../state/complexity-analysis'
+import { scheduleDiscourseAnalysis, discourseResult } from '../state/discourse-analysis'
 import {
   analyzeCognitiveLoad,
   cognitiveLoadLevelLabel
@@ -31,6 +32,14 @@ export function MetricsDashboard() {
     const text = appState.documentText()
     scheduleComplexityAnalysis(text)
     return text
+  })
+
+  // 談話解析（段落類似度）の予約。NLPトークンが更新されたらデバウンスして計算する。
+  // 参照等価でスキップするため、同じ Snapshot 由来のトークンでは再計算されない。
+  const tokenTracker = createMemo(() => {
+    const nextTokens = appState.morphTokens()
+    scheduleDiscourseAnalysis(nextTokens)
+    return nextTokens
   })
 
   // 基本統計
@@ -129,8 +138,9 @@ export function MetricsDashboard() {
     return `複雑度の内訳: 単純 ${c.simple}文、やや複雑 ${c.moderate}文、複雑 ${c.complex}文、非常に複雑 ${c['very-complex']}文`
   })
 
-  // textTracker を参照して memo の依存関係を確立
+  // textTracker/tokenTracker を参照して memo の依存関係を確立
   void textTracker()
+  void tokenTracker()
 
   return (
     <aside class="metrics-dashboard" aria-label="文章改善ダッシュボード">
@@ -312,6 +322,32 @@ export function MetricsDashboard() {
             <dd>{redundancyStats().suggestionCount}</dd>
           </div>
         </dl>
+      </section>
+
+      {/* 談話 */}
+      <section class="metrics-section">
+        <h3>
+          談話
+          <span class="provisional-badge">暫定</span>
+        </h3>
+        <p class="metrics-detail">
+          隣接段落間の内容語重複率に基づく話題変化の指標です。係り受け解析を用いない表層ヒューリスティックのため、精度は限定的です。
+        </p>
+        <Show
+          when={discourseResult() !== null}
+          fallback={<p class="metrics-detail">段落類似度の計算待ち、または対象段落がありません。</p>}
+        >
+          <dl class="metrics-grid">
+            <div class="metric-item">
+              <dt>話題急転</dt>
+              <dd>{discourseResult()!.abruptCount}</dd>
+            </div>
+            <div class="metric-item">
+              <dt>重複説明</dt>
+              <dd>{discourseResult()!.repetitiveCount}</dd>
+            </div>
+          </dl>
+        </Show>
       </section>
 
       {/* スメル内訳 */}

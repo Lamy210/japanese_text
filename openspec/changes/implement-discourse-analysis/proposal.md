@@ -53,7 +53,7 @@
 - モデルなしでも軽量指標が動作する。
 
 ## 実装タスク
-- [ ] 段落類似度の軽量指標
+- [x] 段落類似度の軽量指標（`src/core/metrics/paragraph-similarity.ts` + `src/state/discourse-analysis.ts`。MorphToken から隣接段落間の内容語 Jaccard 類似度を計算し、話題急転・重複説明の件数を MetricsDashboard の「談話」セクションに表示）
 - [ ] 指示語候補スコアの拡張
 - [ ] 意味埋め込み PoC の評価
 
