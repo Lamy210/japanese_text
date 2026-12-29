@@ -55,7 +55,7 @@
 
 ## 実装タスク
 - [x] 複雑性計算の共有化（`src/state/complexity-analysis.ts` でガターとダッシュボードの計算を共有）
-- [ ] ブラウザ計測ベンチ
+- [x] ブラウザ計測ベンチ（`bun run bench:browser` / `e2e/browser-latency.spec.ts`。入力→次フレームと fast tier 診断反映の p50/p95 をローカル計測）
 - [ ] Worker キャンセル・上限の強化
 
 ## 依存関係

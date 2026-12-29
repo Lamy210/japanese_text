@@ -42,21 +42,31 @@ bun run bench:analysis          # 性能ベースライン JSON
 - 意味評価器フックの確認（未設定・成功・低類似度・失敗・不正結果）:
 - 前回との差分と要因:
 
-## 6. 性能（自前ルール CPU、合成ワークロード）
+## 6. 実ブラウザ入力遅延（ローカル Chromium）
+
+- 実行コマンド: `bun run bench:browser`（JSON は `-- --json`）
+- 実行日時 / ブラウザ / headless / URL:
+- workload ごとのベースライン文字数、n、warmup:
+- 入力→次フレーム p50 / p95（ms）:
+- 入力→fast tier 診断反映 p50 / p95 / p99（ms）:
+- 前回との差分と要因:
+- 備考: fast tier debounce 100ms を含む。描画完了、deep/idle tier、Worker コールドスタート、実文書、本番ネットワークは含まない。
+
+## 7. 性能（自前ルール CPU、合成ワークロード）
 
 - 実行コマンド: `bun run bench:analysis`
 - workload ごとの p50 / p95 / p99（ms）:
 - 前回との差分と要因:
 - 備考: ブラウザ入力遅延、Worker 通信、実文書は含まない。
 
-## 7. テスト・ビルド
+## 8. テスト・ビルド
 
 - `./node_modules/.bin/vitest run`:
 - `./node_modules/.bin/tsc --noEmit`:
 - `./node_modules/.bin/vite build`:
 - Playwright（該当する場合）:
 
-## 8. 解釈と未確認事項
+## 9. 解釈と未確認事項
 
 - 実測した事実:
 - 推測・未計測（実文書精度、ブラウザ入力遅延、意味保持など）:

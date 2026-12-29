@@ -16,6 +16,7 @@
     "bench:analysis": "bun scripts/benchmark-analysis.ts --json",
     "bench:smoke": "bun scripts/benchmark-analysis.ts --smoke",
     "bench:quality": "bun scripts/benchmark-quality.ts",
+    "bench:browser": "bun scripts/benchmark-browser-latency.ts",
     "dict:generate": "bun scripts/generate-dictionary-packs.ts",
     "dict:check": "bun scripts/generate-dictionary-packs.ts --check",
     "dict:release:verify": "bun scripts/verify-ipadic-release.ts"
