@@ -14,6 +14,7 @@ import {
   type NormalTextSample,
   type QualitySample
 } from '../tests/corpus/quality-report'
+import type { RewriteCandidateCase } from '../tests/corpus/rewrite-quality'
 
 type QualityCorpusFile = {
   schemaVersion: number
@@ -23,6 +24,11 @@ type QualityCorpusFile = {
 type NormalTextCorpusFile = {
   schemaVersion: number
   cases: NormalTextSample[]
+}
+
+type RewriteCorpusFile = {
+  schemaVersion: number
+  cases: RewriteCandidateCase[]
 }
 
 function sha256(bytes: Uint8Array): string {
@@ -47,11 +53,15 @@ const json = args.has('--json')
 
 const quality = readCorpus<QualityCorpusFile>('tests/corpus/japanese-quality-v2.json')
 const normalText = readCorpus<NormalTextCorpusFile>('tests/corpus/normal-text-v1.json')
+const rewrite = readCorpus<RewriteCorpusFile>('tests/corpus/rewrite-candidates-v1.json')
 if (quality.data.schemaVersion !== 2) {
   throw new Error(`Unsupported quality corpus schema: ${quality.data.schemaVersion}`)
 }
 if (normalText.data.schemaVersion !== 1) {
   throw new Error(`Unsupported normal-text corpus schema: ${normalText.data.schemaVersion}`)
+}
+if (rewrite.data.schemaVersion !== 1) {
+  throw new Error(`Unsupported rewrite corpus schema: ${rewrite.data.schemaVersion}`)
 }
 
 const report = buildQualityReport({
@@ -64,6 +74,11 @@ const report = buildQualityReport({
     sha256: normalText.sha256,
     schemaVersion: normalText.data.schemaVersion,
     cases: normalText.data.cases
+  },
+  rewrite: {
+    sha256: rewrite.sha256,
+    schemaVersion: rewrite.data.schemaVersion,
+    cases: rewrite.data.cases
   },
   metadata: {
     generatedAt: new Date().toISOString(),
@@ -82,6 +97,10 @@ if (json) {
   process.stdout.write(formatQualityMarkdown(report) + '\n')
 }
 
-if (report.quality.mismatches.length > 0 || report.normalText.diagnostics.length > 0) {
+if (
+  report.quality.mismatches.length > 0
+  || report.normalText.diagnostics.length > 0
+  || report.rewrite.summary.mismatches.length > 0
+) {
   process.exitCode = 1
 }

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import qualityData from './japanese-quality-v2.json'
 import normalData from './normal-text-v1.json'
+import rewriteData from './rewrite-candidates-v1.json'
 import {
   analyzeQualitySamples,
   buildQualityReport,
@@ -9,9 +10,11 @@ import {
   type QualityReport,
   type QualitySample
 } from './quality-report'
+import type { RewriteCandidateCase } from './rewrite-quality'
 
 const qualityCases = qualityData.cases as QualitySample[]
 const normalCases = normalData.cases as NormalTextSample[]
+const rewriteCases = rewriteData.cases as RewriteCandidateCase[]
 
 function input() {
   return {
@@ -24,6 +27,11 @@ function input() {
       sha256: 'normal-fixture-hash',
       schemaVersion: normalData.schemaVersion,
       cases: normalCases
+    },
+    rewrite: {
+      sha256: 'rewrite-fixture-hash',
+      schemaVersion: rewriteData.schemaVersion,
+      cases: rewriteCases
     },
     metadata: {
       generatedAt: '2026-12-26T00:00:00.000Z',
@@ -51,6 +59,11 @@ describe('quality report builder', () => {
     expect(report.normalText.diagnostics).toEqual([])
     expect(report.normalText.falseAlarmCases).toBe(0)
     expect(report.normalText.falseAlarmRate).toBe(0)
+    expect(report.rewrite.corpusId).toBe('rewrite-candidates-v1')
+    expect(report.rewrite.corpusSchemaVersion).toBe(1)
+    expect(report.rewrite.summary.cases).toBe(17)
+    expect(report.rewrite.summary.statusCounts).toEqual({ pass: 5, warn: 5, reject: 7 })
+    expect(report.rewrite.summary.mismatches).toEqual([])
   })
 
   test('reports exact-span mismatches instead of hiding them in aggregate counts', () => {
@@ -78,7 +91,11 @@ describe('quality report builder', () => {
     expect(markdown).toContain('| development |')
     expect(markdown).toContain('| holdout |')
     expect(markdown).toContain('診断 0 件（誤警告 0 / 32、0.0%）')
+    expect(markdown).toContain('## 3. 言い換え候補評価コーパス v1')
+    expect(markdown).toContain('`rewrite-fixture-hash`')
+    expect(markdown).toContain('ケース数: 17（pass 5 / warn 5 / reject 7）')
     expect(markdown).not.toContain('誤警告の内訳')
+    expect(markdown).not.toContain('不一致の内訳')
   })
 
   test('renders false-alarm details and null metrics honestly', () => {
@@ -118,5 +135,26 @@ describe('quality report builder', () => {
       }
     }
     expect(formatQualityMarkdown(emptyQuality)).toContain('—')
+
+    const withRewriteMismatch: QualityReport = {
+      ...report,
+      rewrite: {
+        ...report.rewrite,
+        summary: {
+          cases: 1,
+          statusCounts: { pass: 0, warn: 0, reject: 1 },
+          mismatches: [{
+            id: 'broken-case',
+            expectedStatus: 'pass',
+            actualStatus: 'reject',
+            missingReasons: ['数値'],
+            checkMismatches: [{ id: 'logic:negation', expected: 'pass', actual: 'reject' }]
+          }]
+        }
+      }
+    }
+    const mismatchMarkdown = formatQualityMarkdown(withRewriteMismatch)
+    expect(mismatchMarkdown).toContain('不一致の内訳')
+    expect(mismatchMarkdown).toContain('| broken-case | pass | reject | 数値 | logic:negation: pass→reject |')
   })
 })

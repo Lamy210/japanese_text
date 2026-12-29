@@ -5,20 +5,51 @@
  * 否定・条件・義務/推奨/任意の区別・推測/断定・主体/対象が失われていないかを
  * 機械的に確認する。意味類似度だけでは意味保持を保証しないため、保護トークンの
  * 多重集合比較と文体・制約表現の減少チェックを組み合わせる。判定は保守的（fail-closed）。
+ *
+ * 任意の SemanticSimilarityEvaluator を渡すと、ルール評価を通った候補に
+ * 意味類似度チェックを追加できる。評価器が失敗・不正な値を返した場合は
+ * ルール評価のみで判定する（規則ベースの安全側は維持する）。
  */
 export type RewriteStatus = 'pass' | 'warn' | 'reject'
+export type RewriteCheckStatus = RewriteStatus | 'skipped'
+
+export interface RewriteCheck {
+  readonly id: string
+  readonly label: string
+  readonly status: RewriteCheckStatus
+  readonly detail: string
+}
 
 export interface RewriteEvaluation {
   readonly status: RewriteStatus
   readonly reasons: readonly string[]
   /** 候補ランキング用スコア (pass=100, warn=50, reject=0) */
   readonly score: number
+  /** 各観点の判定根拠（保護要素、文体、意味評価器など） */
+  readonly checks: readonly RewriteCheck[]
+}
+
+/** 任意の意味評価器が返す結果。score は 0..1 の類似度 */
+export interface SemanticEvaluatorResult {
+  readonly score: number
+  readonly modelId: string
+  readonly license: string
+}
+
+export interface SemanticSimilarityEvaluator {
+  evaluate(original: string, candidate: string): SemanticEvaluatorResult
 }
 
 export interface RewriteEvaluationOptions {
   /** ルール固有の理由メッセージを選ぶための任意コンテキスト */
   readonly ruleId?: string
+  /** 任意の意味類似度評価器。未指定・失敗時はルール評価のみで判定する */
+  readonly semanticEvaluator?: SemanticSimilarityEvaluator
+  /** 意味類似度がこの値未満なら warn にする (既定 0.6) */
+  readonly semanticThreshold?: number
 }
+
+export const DEFAULT_SEMANTIC_THRESHOLD = 0.6
 
 interface TokenRule {
   readonly kind: string
@@ -90,6 +121,110 @@ function deletionReason(ruleId: string | undefined): string {
   return '文全体を削除する修正です。重複や不要な記述か確認してください。'
 }
 
+function bigramCounts(text: string): Map<string, number> {
+  const chars = Array.from(text.replace(/\s+/gu, ''))
+  const grams = chars.length < 2 ? chars : chars.map((char, index) =>
+    index < chars.length - 1 ? char + chars[index + 1]! : ''
+  ).filter((gram) => gram !== '')
+  const counts = new Map<string, number>()
+  for (const gram of grams) counts.set(gram, (counts.get(gram) ?? 0) + 1)
+  return counts
+}
+
+/**
+ * 埋め込み評価器がない場合の参考値。文字バイグラムのコサイン類似度 (0..1)。
+ * 同意語への置換では低く出るため、単独で pass/reject の根拠にはしない。
+ */
+export function surfaceSimilarity(original: string, candidate: string): number {
+  const a = bigramCounts(original)
+  const b = bigramCounts(candidate)
+  if (a.size === 0 || b.size === 0) return original.trim() === candidate.trim() ? 1 : 0
+  let dot = 0
+  let normA = 0
+  let normB = 0
+  for (const count of a.values()) normA += count * count
+  for (const count of b.values()) normB += count * count
+  for (const [gram, countA] of a) {
+    const countB = b.get(gram)
+    if (countB !== undefined) dot += countA * countB
+  }
+  return Math.min(1, dot / (Math.sqrt(normA) * Math.sqrt(normB)))
+}
+
+interface SemanticCheckOutcome {
+  readonly check: RewriteCheck
+  readonly warning: string | null
+}
+
+function evaluateSemantic(
+  original: string,
+  candidate: string,
+  evaluator: SemanticSimilarityEvaluator | undefined,
+  threshold: number
+): SemanticCheckOutcome {
+  const fallback = `表層類似度 ${surfaceSimilarity(original, candidate).toFixed(3)}（参考値。意味保持の証明ではありません）`
+  if (evaluator === undefined) {
+    return {
+      check: {
+        id: 'semantic:similarity',
+        label: '意味類似度',
+        status: 'skipped',
+        detail: `任意の意味評価器は未設定です。ルール評価のみで判定しました。${fallback}`
+      },
+      warning: null
+    }
+  }
+  let result: SemanticEvaluatorResult
+  try {
+    result = evaluator.evaluate(original, candidate)
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    return {
+      check: {
+        id: 'semantic:similarity',
+        label: '意味類似度',
+        status: 'skipped',
+        detail: `意味評価器の評価に失敗したためルール評価のみで判定しました: ${message}`
+      },
+      warning: null
+    }
+  }
+  const valid = typeof result === 'object' && result !== null
+    && typeof result.score === 'number' && Number.isFinite(result.score)
+    && result.score >= 0 && result.score <= 1
+    && typeof result.modelId === 'string' && result.modelId.trim() !== ''
+    && typeof result.license === 'string' && result.license.trim() !== ''
+  if (!valid) {
+    return {
+      check: {
+        id: 'semantic:similarity',
+        label: '意味類似度',
+        status: 'skipped',
+        detail: '意味評価器の結果が不正なためルール評価のみで判定しました'
+      },
+      warning: null
+    }
+  }
+  const detail = `類似度 ${result.score.toFixed(3)}（基準 ${threshold.toFixed(2)}、${result.modelId} / ${result.license}）`
+  if (result.score < threshold) {
+    return {
+      check: { id: 'semantic:similarity', label: '意味類似度', status: 'warn', detail },
+      warning: `意味類似度が低い (${result.score.toFixed(3)} / 基準 ${threshold.toFixed(2)}; ${result.modelId})。意味が変わっていないか確認してください。`
+    }
+  }
+  return {
+    check: { id: 'semantic:similarity', label: '意味類似度', status: 'pass', detail },
+    warning: null
+  }
+}
+
+function semanticThresholdOf(options: RewriteEvaluationOptions): number {
+  const requested = options.semanticThreshold
+  return typeof requested === 'number' && Number.isFinite(requested) && requested >= 0 && requested <= 1
+    ? requested
+    : DEFAULT_SEMANTIC_THRESHOLD
+}
+
 /** 候補を評価し、保護要素の欠落は reject、文体差・削除・大きな長さ変化は warn とする */
 export function evaluateRewriteCandidate(
   original: string,
@@ -97,65 +232,106 @@ export function evaluateRewriteCandidate(
   options: RewriteEvaluationOptions = {}
 ): RewriteEvaluation {
   const reasons: string[] = []
+  const checks: RewriteCheck[] = []
 
   // 削除候補は意図的な操作として「要確認」に留める（重複文の削除など）
   if (candidate.trim() === '') {
+    const reason = deletionReason(options.ruleId)
     return {
       status: 'warn',
-      reasons: [deletionReason(options.ruleId)],
-      score: 50
+      reasons: [reason],
+      score: 50,
+      checks: [
+        { id: 'deletion', label: '削除候補', status: 'warn', detail: reason },
+        {
+          id: 'semantic:similarity',
+          label: '意味類似度',
+          status: 'skipped',
+          detail: '削除候補のため意味評価器は実行しません'
+        }
+      ]
     }
   }
 
   for (const rule of TOKEN_RULES) {
     const missing = missingTokens(original, candidate, rule.pattern, rule.kind)
     if (missing.length > 0) {
+      const detail = `欠落: ${missing.slice(0, 3).join('、')}`
       reasons.push(`${rule.kind}が保持されていません: ${missing.slice(0, 3).join('、')}`)
+      checks.push({ id: `protected:${rule.kind}`, label: `${rule.kind}の保持`, status: 'reject', detail })
+    } else {
+      checks.push({ id: `protected:${rule.kind}`, label: `${rule.kind}の保持`, status: 'pass', detail: '保持' })
     }
   }
 
-  if (countOf(candidate, NEGATION) < countOf(original, NEGATION)) {
-    reasons.push('否定表現が減っています')
-  }
-  if (countOf(candidate, CONDITION) < countOf(original, CONDITION)) {
-    reasons.push('条件・例外の表現が減っています')
-  }
-  for (const [kind, pattern] of Object.entries(OBLIGATION)) {
-    if (countOf(candidate, pattern) < countOf(original, pattern)) {
-      reasons.push(`${kind}の表現が減っています`)
+  const checkReduced = (id: string, label: string, pattern: RegExp, missingReason: string): void => {
+    const before = countOf(original, pattern)
+    const after = countOf(candidate, pattern)
+    if (after < before) {
+      reasons.push(missingReason)
+      checks.push({ id, label, status: 'reject', detail: `減少 (${before} → ${after})` })
+    } else {
+      checks.push({ id, label, status: 'pass', detail: `保持 (${before} → ${after})` })
     }
+  }
+
+  checkReduced('logic:negation', '否定表現', NEGATION, '否定表現が減っています')
+  checkReduced('logic:condition', '条件・例外の表現', CONDITION, '条件・例外の表現が減っています')
+  for (const [kind, pattern] of Object.entries(OBLIGATION)) {
+    checkReduced(`obligation:${kind}`, `${kind}の表現`, pattern, `${kind}の表現が減っています`)
   }
   for (const [kind, pattern] of Object.entries(MODALITY)) {
-    if (countOf(candidate, pattern) < countOf(original, pattern)) {
-      reasons.push(`${kind}の表現が減っています（事実か推測かの区別を確認してください）`)
-    }
+    checkReduced(`modality:${kind}`, `${kind}の表現`, pattern, `${kind}の表現が減っています（事実か推測かの区別を確認してください）`)
   }
-  if (countOf(candidate, ROLE_MARKERS) < countOf(original, ROLE_MARKERS)) {
-    reasons.push('主体・対象を示す表現が減っています')
-  }
+  checkReduced('role:markers', '主体・対象を示す表現', ROLE_MARKERS, '主体・対象を示す表現が減っています')
 
   if (reasons.length > 0) {
-    return { status: 'reject', reasons, score: 0 }
+    checks.push({
+      id: 'semantic:similarity',
+      label: '意味類似度',
+      status: 'skipped',
+      detail: '保護要素・論理表現の欠落があるため意味評価器は実行しません'
+    })
+    return { status: 'reject', reasons, score: 0, checks }
   }
 
   const warnings: string[] = []
   const originalPolite = countOf(original, POLITE)
   const candidatePolite = countOf(candidate, POLITE)
   if ((originalPolite === 0) !== (candidatePolite === 0)) {
-    warnings.push('丁寧語の有無が変わっています（文体が変わっていないか確認してください）')
+    const reason = '丁寧語の有無が変わっています（文体が変わっていないか確認してください）'
+    warnings.push(reason)
+    checks.push({ id: 'style:politeness', label: '丁寧語の一貫性', status: 'warn', detail: reason })
+  } else {
+    checks.push({ id: 'style:politeness', label: '丁寧語の一貫性', status: 'pass', detail: '変化なし' })
   }
 
   const normalizedOriginal = original.trim().length
   if (normalizedOriginal >= 20) {
     const ratio = candidate.trim().length / normalizedOriginal
     if (ratio > 3 || ratio < 0.25) {
-      warnings.push(`文字数が大きく変わっています（元の約${ratio.toFixed(1)}倍）。意味が保たれているか確認してください。`)
+      const reason = `文字数が大きく変わっています（元の約${ratio.toFixed(1)}倍）。意味が保たれているか確認してください。`
+      warnings.push(reason)
+      checks.push({ id: 'style:length', label: '文字数の変化', status: 'warn', detail: reason })
+    } else {
+      checks.push({ id: 'style:length', label: '文字数の変化', status: 'pass', detail: `約${ratio.toFixed(2)}倍` })
     }
+  } else {
+    checks.push({ id: 'style:length', label: '文字数の変化', status: 'skipped', detail: '短い候補のため長さ評価を省略' })
   }
+
+  const semantic = evaluateSemantic(
+    original,
+    candidate,
+    options.semanticEvaluator,
+    semanticThresholdOf(options)
+  )
+  checks.push(semantic.check)
+  if (semantic.warning !== null) warnings.push(semantic.warning)
 
   if (warnings.length > 0) {
-    return { status: 'warn', reasons: warnings, score: 50 }
+    return { status: 'warn', reasons: warnings, score: 50, checks }
   }
 
-  return { status: 'pass', reasons: [], score: 100 }
+  return { status: 'pass', reasons: [], score: 100, checks }
 }

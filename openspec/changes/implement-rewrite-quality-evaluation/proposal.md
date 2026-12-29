@@ -56,7 +56,7 @@ Ruri v3 量子化ONNXはPoC候補、NLIモデルはサイズ・ライセンス�
 ## 実装タスク
 - [x] ルールベース保護要素評価の初期実装
 - [x] 事実/推測・主体/対象の検出拡張（推測/断定・明示的な役割表現・丁寧語の変化を検査）
-- [ ] 意味評価フックとコーパス評価
+- [x] 意味評価フックとコーパス評価（`SemanticSimilarityEvaluator` 任意フック、失敗・不正結果はルール評価へフォールバック、`tests/corpus/rewrite-candidates-v1.json` 17件）
 
 ## 依存関係
 `expand-lexical-resources`（意味評価器を導入する場合）。

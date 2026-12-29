@@ -34,21 +34,29 @@ bun run bench:analysis          # 性能ベースライン JSON
 - 誤警告の内訳（ルール・tier・文例）:
 - 前回との差分と要因:
 
-## 5. 性能（自前ルール CPU、合成ワークロード）
+## 5. 修正候補評価（rewrite-candidates-v1）
+
+- コーパス SHA-256:
+- ケース数 / pass・warn・reject 内訳:
+- 不一致ケース:
+- 意味評価器フックの確認（未設定・成功・低類似度・失敗・不正結果）:
+- 前回との差分と要因:
+
+## 6. 性能（自前ルール CPU、合成ワークロード）
 
 - 実行コマンド: `bun run bench:analysis`
 - workload ごとの p50 / p95 / p99（ms）:
 - 前回との差分と要因:
 - 備考: ブラウザ入力遅延、Worker 通信、実文書は含まない。
 
-## 6. テスト・ビルド
+## 7. テスト・ビルド
 
 - `./node_modules/.bin/vitest run`:
 - `./node_modules/.bin/tsc --noEmit`:
 - `./node_modules/.bin/vite build`:
 - Playwright（該当する場合）:
 
-## 7. 解釈と未確認事項
+## 8. 解釈と未確認事項
 
 - 実測した事実:
 - 推測・未計測（実文書精度、ブラウザ入力遅延、意味保持など）:

@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "description": "Authored rewrite-candidate safety regression cases. Tests rule-based protection checks and optional semantic evaluator behavior; not an accuracy estimate for real candidate generators.",
+  "cases": [
+    {
+      "id": "pass-redundancy-shortening",
+      "ruleId": "wording/redundancy",
+      "original": "確認を実施する",
+      "candidate": "確認する",
+      "expectedStatus": "pass",
+      "expectedReasonIncludes": []
+    },
+    {
+      "id": "pass-fullwidth-number-normalization",
+      "ruleId": "typography/punctuation",
+      "original": "件数は１２３件です",
+      "candidate": "件数は123件です",
+      "expectedStatus": "pass",
+      "expectedReasonIncludes": []
+    },
+    {
+      "id": "pass-protected-elements",
+      "ruleId": "wording/honorific-request",
+      "original": "2026年12月1日に API の設定を確認してください",
+      "candidate": "2026年12月1日に API の設定をご確認ください",
+      "expectedStatus": "pass",
+      "expectedReasonIncludes": []
+    },
+    {
+      "id": "reject-missing-number-and-unit",
+      "ruleId": "wording/redundancy",
+      "original": "10件のエラーを修正する",
+      "candidate": "エラーを修正する",
+      "expectedStatus": "reject",
+      "expectedReasonIncludes": ["数値", "単位"]
+    },
+    {
+      "id": "reject-polarity-flip",
+      "ruleId": "wording/redundancy",
+      "original": "この設定は変更できません",
+      "candidate": "この設定は変更できます",
+      "expectedStatus": "reject",
+      "expectedReasonIncludes": ["否定"]
+    },
+    {
+      "id": "reject-dropped-condition",
+      "ruleId": "wording/redundancy",
+      "original": "エラーが発生した場合は再試行する",
+      "candidate": "再試行する",
+      "expectedStatus": "reject",
+      "expectedReasonIncludes": ["条件"]
+    },
+    {
+      "id": "reject-dropped-obligation",
+      "ruleId": "wording/redundancy",
+      "original": "この手順は必須です",
+      "candidate": "この手順です",
+      "expectedStatus": "reject",
+      "expectedReasonIncludes": ["義務"]
+    },
+    {
+      "id": "reject-hidden-modality",
+      "ruleId": "wording/redundancy",
+      "original": "障害が発生する可能性があります",
+      "candidate": "障害が発生します",
+      "expectedStatus": "reject",
+      "expectedReasonIncludes": ["推測・可能性"]
+    },
+    {
+      "id": "reject-dropped-role-markers",
+      "ruleId": "wording/redundancy",
+      "original": "担当者が利用者に対して説明する",
+      "candidate": "説明する",
+      "expectedStatus": "reject",
+      "expectedReasonIncludes": ["主体・対象"]
+    },
+    {
+      "id": "warn-delete-duplicate-sentence",
+      "ruleId": "style/duplicate-sentence",
+      "original": "同じ文が繰り返されています。",
+      "candidate": "",
+      "expectedStatus": "warn",
+      "expectedReasonIncludes": ["重複した文の削除候補"],
+      "expectedCheckStatuses": {
+        "deletion": "warn",
+        "semantic:similarity": "skipped"
+      }
+    },
+    {
+      "id": "warn-delete-redundancy",
+      "ruleId": "wording/redundancy",
+      "original": "冗長な表現です。",
+      "candidate": "",
+      "expectedStatus": "warn",
+      "expectedReasonIncludes": ["冗長な表現の削除候補"]
+    },
+    {
+      "id": "warn-politeness-change",
+      "ruleId": "wording/redundancy",
+      "original": "設定を確認します",
+      "candidate": "設定を確認する",
+      "expectedStatus": "warn",
+      "expectedReasonIncludes": ["丁寧語"],
+      "expectedCheckStatuses": {
+        "style:politeness": "warn"
+      }
+    },
+    {
+      "id": "warn-extreme-length-change",
+      "ruleId": "wording/redundancy",
+      "original": "この機能はユーザーが設定を変更するための画面です。",
+      "candidate": "画面です。",
+      "expectedStatus": "warn",
+      "expectedReasonIncludes": ["文字数"],
+      "expectedCheckStatuses": {
+        "style:length": "warn"
+      }
+    },
+    {
+      "id": "warn-semantic-low-similarity",
+      "ruleId": "wording/simple-ppdb",
+      "original": "設定を変更します",
+      "candidate": "構成を修正します",
+      "expectedStatus": "warn",
+      "expectedReasonIncludes": ["意味類似度が低い"],
+      "expectedCheckStatuses": {
+        "semantic:similarity": "warn"
+      },
+      "semantic": {
+        "score": 0.25,
+        "modelId": "fixture-embed",
+        "license": "MIT"
+      }
+    },
+    {
+      "id": "pass-semantic-high-similarity",
+      "ruleId": "wording/redundancy",
+      "original": "確認を実施する",
+      "candidate": "確認する",
+      "expectedStatus": "pass",
+      "expectedReasonIncludes": [],
+      "expectedCheckStatuses": {
+        "semantic:similarity": "pass"
+      },
+      "semantic": {
+        "score": 0.88,
+        "modelId": "fixture-embed",
+        "license": "MIT"
+      }
+    },
+    {
+      "id": "pass-semantic-evaluator-failure",
+      "ruleId": "wording/redundancy",
+      "original": "確認を実施する",
+      "candidate": "確認する",
+      "expectedStatus": "pass",
+      "expectedReasonIncludes": [],
+      "expectedCheckStatuses": {
+        "semantic:similarity": "skipped"
+      },
+      "semantic": {
+        "throws": true
+      }
+    },
+    {
+      "id": "reject-semantic-cannot-override-protection",
+      "ruleId": "wording/redundancy",
+      "original": "10件のエラーを修正する",
+      "candidate": "エラーを修正する",
+      "expectedStatus": "reject",
+      "expectedReasonIncludes": ["数値"],
+      "expectedCheckStatuses": {
+        "semantic:similarity": "skipped"
+      },
+      "semantic": {
+        "score": 1,
+        "modelId": "fixture-embed",
+        "license": "MIT"
+      }
+    }
+  ]
+}

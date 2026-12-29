@@ -8,6 +8,11 @@ import { runOwnRules } from '../../src/core/engine/engine'
 import type { RuleTier } from '../../src/core/types'
 import { runSingleRule, testConfig } from '../helpers'
 import { summarizeQuality, type QualityRow, type QualitySummary } from './quality-summary'
+import {
+  evaluateRewriteCandidates,
+  type RewriteCandidateCase,
+  type RewriteQualitySummary
+} from './rewrite-quality'
 import type { Metrics, SpanLabel } from './scorer'
 
 export type QualitySample = {
@@ -62,6 +67,11 @@ export type QualityReportInput = {
     schemaVersion: number
     cases: readonly NormalTextSample[]
   }
+  rewrite: {
+    sha256: string
+    schemaVersion: number
+    cases: readonly RewriteCandidateCase[]
+  }
   metadata: {
     generatedAt: string
     commit: string | null
@@ -97,6 +107,12 @@ export type QualityReport = {
     mismatches: QualityMismatch[]
   }
   normalText: NormalTextSummary
+  rewrite: {
+    corpusId: 'rewrite-candidates-v1'
+    corpusSchemaVersion: number
+    corpusSha256: string
+    summary: RewriteQualitySummary
+  }
 }
 
 const TIERS: readonly RuleTier[] = ['fast', 'deep', 'idle']
@@ -205,7 +221,7 @@ export function buildQualityReport(input: QualityReportInput): QualityReport {
     commit: input.metadata.commit,
     environment: input.metadata.environment,
     scope:
-      'Authored synthetic exact-span fixture (japanese-quality-v2) and authored normal-text regression fixture (normal-text-v1). NOT real-world accuracy. Excludes parser-free textlint adapters, NLP providers, browser latency and user documents.',
+      'Authored synthetic exact-span fixture (japanese-quality-v2), authored normal-text regression fixture (normal-text-v1) and authored rewrite-candidate safety fixture (rewrite-candidates-v1). NOT real-world accuracy. Excludes parser-free textlint adapters, NLP providers, browser latency and user documents.',
     quality: {
       corpusId: 'japanese-quality-v2',
       corpusSchemaVersion: input.quality.schemaVersion,
@@ -213,7 +229,13 @@ export function buildQualityReport(input: QualityReportInput): QualityReport {
       summary,
       mismatches
     },
-    normalText
+    normalText,
+    rewrite: {
+      corpusId: 'rewrite-candidates-v1',
+      corpusSchemaVersion: input.rewrite.schemaVersion,
+      corpusSha256: input.rewrite.sha256,
+      summary: evaluateRewriteCandidates(input.rewrite.cases)
+    }
   }
 }
 
@@ -292,6 +314,32 @@ export function formatQualityMarkdown(report: QualityReport): string {
       ...report.normalText.diagnostics.map((diagnostic) =>
         `| ${diagnostic.id} | ${diagnostic.tier} | \`${diagnostic.ruleId}\` | ${diagnostic.slice.replace(/\|/g, '\\|')} |`
       ),
+      ''
+    )
+  }
+  const rewrite = report.rewrite.summary
+  lines.push(
+    '## 3. 言い換え候補評価コーパス v1',
+    '',
+    `- コーパス: \`${report.rewrite.corpusId}\` (schema ${report.rewrite.corpusSchemaVersion})`,
+    `- SHA-256: \`${report.rewrite.corpusSha256}\``,
+    `- ケース数: ${rewrite.cases}（pass ${rewrite.statusCounts.pass} / warn ${rewrite.statusCounts.warn} / reject ${rewrite.statusCounts.reject}）`,
+    `- 不一致ケース: ${rewrite.mismatches.length}`,
+    '- 注記: 作者が作成した修正候補の安全回帰フィクスチャ。任意の意味評価器はフィクスチャで代替し、実モデルの精度ではない。',
+    ''
+  )
+  if (rewrite.mismatches.length > 0) {
+    lines.push(
+      '### 不一致の内訳',
+      '',
+      '| case | expected | actual | missing reasons | check mismatches |',
+      '|---|---|---|---|---|',
+      ...rewrite.mismatches.map((mismatch) => {
+        const checks = mismatch.checkMismatches
+          .map((check) => `${check.id}: ${check.expected}→${check.actual}`)
+          .join(', ')
+        return `| ${mismatch.id} | ${mismatch.expectedStatus} | ${mismatch.actualStatus} | ${mismatch.missingReasons.join(' / ') || '—'} | ${checks || '—'} |`
+      }),
       ''
     )
   }

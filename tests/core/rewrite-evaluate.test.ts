@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'vitest'
-import { evaluateRewriteCandidate } from '../../src/core/rewrite/evaluate'
+import {
+  DEFAULT_SEMANTIC_THRESHOLD,
+  evaluateRewriteCandidate,
+  surfaceSimilarity,
+  type SemanticSimilarityEvaluator
+} from '../../src/core/rewrite/evaluate'
 
 describe('evaluateRewriteCandidate', () => {
   test('意味と保護要素を保つ候補は pass', () => {
@@ -105,5 +110,131 @@ describe('evaluateRewriteCandidate', () => {
 
     const generic = evaluateRewriteCandidate('文です。', '')
     expect(generic.reasons[0]).toContain('文全体を削除')
+  })
+
+  test('評価根拠を checks に記録し、評価器なしでは意味評価を skipped にする', () => {
+    const result = evaluateRewriteCandidate('確認を実施する', '確認する')
+    expect(result.status).toBe('pass')
+    expect(result.checks.find((check) => check.id === 'protected:数値')?.status).toBe('pass')
+    expect(result.checks.find((check) => check.id === 'logic:negation')?.status).toBe('pass')
+    const semantic = result.checks.find((check) => check.id === 'semantic:similarity')
+    expect(semantic?.status).toBe('skipped')
+    expect(semantic?.detail).toContain('任意の意味評価器は未設定')
+    expect(semantic?.detail).toContain('表層類似度')
+  })
+
+  test('表層類似度は決定的で 0..1 に収まり、同一文字列で 1 になる', () => {
+    expect(surfaceSimilarity('確認を実施する', '確認を実施する')).toBe(1)
+    expect(surfaceSimilarity('確認を実施する', '確認する')).toBeCloseTo(
+      surfaceSimilarity('確認する', '確認を実施する'),
+      10
+    )
+    const similarity = surfaceSimilarity('設定を変更します', '構成を修正します')
+    expect(similarity).toBeGreaterThanOrEqual(0)
+    expect(similarity).toBeLessThanOrEqual(1)
+    expect(surfaceSimilarity('', '')).toBe(1)
+    expect(surfaceSimilarity('あ', 'い')).toBe(0)
+  })
+
+  test('意味評価器が高い類似度を返すと pass の根拠になる', () => {
+    const evaluator: SemanticSimilarityEvaluator = {
+      evaluate: () => ({ score: 0.92, modelId: 'test-embed', license: 'MIT' })
+    }
+    const result = evaluateRewriteCandidate('確認を実施する', '確認する', { semanticEvaluator: evaluator })
+    expect(result.status).toBe('pass')
+    expect(result.score).toBe(100)
+    const semantic = result.checks.find((check) => check.id === 'semantic:similarity')
+    expect(semantic?.status).toBe('pass')
+    expect(semantic?.detail).toContain('0.920')
+    expect(semantic?.detail).toContain('test-embed / MIT')
+  })
+
+  test('意味評価器の低い類似度は warn にし、しきい値で調整できる', () => {
+    const evaluator: SemanticSimilarityEvaluator = {
+      evaluate: () => ({ score: 0.3, modelId: 'test-embed', license: 'MIT' })
+    }
+    const result = evaluateRewriteCandidate('設定を変更します', '構成を修正します', {
+      semanticEvaluator: evaluator
+    })
+    expect(DEFAULT_SEMANTIC_THRESHOLD).toBe(0.6)
+    expect(result.status).toBe('warn')
+    expect(result.score).toBe(50)
+    expect(result.reasons.some((reason) => reason.includes('意味類似度が低い'))).toBe(true)
+    expect(result.checks.find((check) => check.id === 'semantic:similarity')?.status).toBe('warn')
+
+    const strict = evaluateRewriteCandidate('設定を変更します', '構成を修正します', {
+      semanticEvaluator: { evaluate: () => ({ score: 0.7, modelId: 'test-embed', license: 'MIT' }) },
+      semanticThreshold: 0.8
+    })
+    expect(strict.status).toBe('warn')
+
+    const lenient = evaluateRewriteCandidate('設定を変更します', '構成を修正します', {
+      semanticEvaluator: { evaluate: () => ({ score: 0.3, modelId: 'test-embed', license: 'MIT' }) },
+      semanticThreshold: 0.2
+    })
+    expect(lenient.status).toBe('pass')
+  })
+
+  test('意味評価器の失敗・不正な結果はルール評価のみで判定する', () => {
+    const throwing: SemanticSimilarityEvaluator = {
+      evaluate: () => { throw new Error('model unavailable') }
+    }
+    const fallback = evaluateRewriteCandidate('確認を実施する', '確認する', { semanticEvaluator: throwing })
+    expect(fallback.status).toBe('pass')
+    expect(fallback.score).toBe(100)
+    const thrownCheck = fallback.checks.find((check) => check.id === 'semantic:similarity')
+    expect(thrownCheck?.status).toBe('skipped')
+    expect(thrownCheck?.detail).toContain('model unavailable')
+
+    const invalidResults = [
+      { score: Number.NaN, modelId: 'm', license: 'MIT' },
+      { score: 1.5, modelId: 'm', license: 'MIT' },
+      { score: -0.1, modelId: 'm', license: 'MIT' },
+      { score: 0.9, modelId: ' ', license: 'MIT' },
+      { score: 0.9, modelId: 'm', license: '' }
+    ]
+    for (const value of invalidResults) {
+      const result = evaluateRewriteCandidate('確認を実施する', '確認する', {
+        semanticEvaluator: { evaluate: () => value }
+      })
+      expect(result.status).toBe('pass')
+      expect(result.checks.find((check) => check.id === 'semantic:similarity')?.status).toBe('skipped')
+      expect(result.checks.find((check) => check.id === 'semantic:similarity')?.detail).toContain('不正')
+    }
+  })
+
+  test('意味評価器の高スコアでも保護要素の欠落は reject のままにする', () => {
+    let calls = 0
+    const evaluator: SemanticSimilarityEvaluator = {
+      evaluate: () => {
+        calls++
+        return { score: 1, modelId: 'test-embed', license: 'MIT' }
+      }
+    }
+    const result = evaluateRewriteCandidate('10件のエラーを修正する', 'エラーを修正する', {
+      semanticEvaluator: evaluator
+    })
+    expect(result.status).toBe('reject')
+    expect(result.score).toBe(0)
+    expect(calls).toBe(0)
+    expect(result.checks.find((check) => check.id === 'semantic:similarity')?.status).toBe('skipped')
+  })
+
+  test('削除候補では意味評価器を呼ばず、削除理由を checks に残す', () => {
+    let calls = 0
+    const evaluator: SemanticSimilarityEvaluator = {
+      evaluate: () => {
+        calls++
+        return { score: 1, modelId: 'test-embed', license: 'MIT' }
+      }
+    }
+    const result = evaluateRewriteCandidate('同じ文です。', '', {
+      ruleId: 'style/duplicate-sentence',
+      semanticEvaluator: evaluator
+    })
+    expect(result.status).toBe('warn')
+    expect(calls).toBe(0)
+    expect(result.checks.find((check) => check.id === 'deletion')?.detail).toContain('重複した文の削除候補')
+    expect(result.checks.find((check) => check.id === 'semantic:similarity')?.status).toBe('skipped')
   })
 })

@@ -53,7 +53,8 @@
 
 ## 5. 再現用の品質サマリ出力
 
-- `bun run bench:quality`: 上記 1〜2 の品質サマリを Markdown で出力（`-- --json` で JSON）。
-- コーパス SHA-256、TP/FP/FN、Precision/Recall/F1、ルール別・split別、正常文負例の誤警告を出力する。
-- 不一致ケースまたは正常文負例の誤警告がある場合は終了コード 1。合成フィクスチャの回帰確認用であり、実文書の精度ではない。
+- `bun run bench:quality`: 上記 1〜2 と修正候補評価コーパス v1 の品質サマリを Markdown で出力（`-- --json` で JSON）。
+- コーパス SHA-256、TP/FP/FN、Precision/Recall/F1、ルール別・split別、正常文負例の誤警告、修正候補の pass/warn/reject 内訳を出力する。
+- 不一致ケース、正常文負例の誤警告、修正候補評価の不一致がある場合は終了コード 1。合成フィクスチャの回帰確認用であり、実文書の精度ではない。
+- 修正候補評価コーパス v1（`tests/corpus/rewrite-candidates-v1.json`、17件）: pass 5 / warn 5 / reject 7。保護要素・否定・条件・義務・推論・主体/対象の欠落を reject、削除・丁寧語・極端な長さ変化・任意の意味評価器による低類似度を warn とする回帰を確認。意味評価器は `SemanticSimilarityEvaluator` として任意フックで渡し、未設定・例外・不正結果時はルール評価のみで判定する。
 - 実行記録の雛形は `docs/research/benchmark-run-template.md`。変更前後で同じコマンド・同じコーパスを使って記録する。

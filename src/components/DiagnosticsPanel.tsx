@@ -38,7 +38,7 @@ const CANDIDATE_STATUS_LABEL: Record<RewriteEvaluation['status'], string> = {
   reject: '適用不可'
 }
 
-const PASS_EVALUATION: RewriteEvaluation = { status: 'pass', reasons: [], score: 100 }
+const PASS_EVALUATION: RewriteEvaluation = { status: 'pass', reasons: [], score: 100, checks: [] }
 
 export function DiagnosticsPanel() {
   const counts = () => appState.filteredCounts()
