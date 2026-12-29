@@ -6,13 +6,14 @@
  * Tier 3: Idle       — document-wide analysis (unused references / duplicate anchor)
  */
 
-import type { LintRequest, LintTierResult, WorkerResponse } from '../worker/protocol'
+import type { LintCancelRequest, LintRequest, LintTierResult, WorkerResponse } from '../worker/protocol'
 import { isTierCompletion } from '../worker/revision-gate'
 import { TierCompletionTracker, type TierCompletionMessage } from './tier-completion'
 import { nextShadowLintRevision } from './shadow-revisions'
 import type { RuleTier } from '../core/types'
 import type { AppConfig } from '../core/config/schema'
 import { appState } from './app-state'
+import { lintRequestInputError } from '../worker/request-limits'
 
 const TIER1_DELAY_MS = 100
 const TIER2_DELAY_MS = 250
@@ -34,6 +35,7 @@ class AnalysisWorkerClient {
   private worker: Worker | null = null
   private restartAttempts = 0
   private recoveryTimer: ReturnType<typeof setTimeout> | null = null
+  private watchdogTimer: ReturnType<typeof setTimeout> | null = null
 
   start(): void {
     if (this.worker !== null) return
@@ -63,6 +65,22 @@ class AnalysisWorkerClient {
     }
   }
 
+  /** Arm the watchdog; any terminal response disarms it. */
+  armWatchdog(): void {
+    if (this.watchdogTimer !== null) clearTimeout(this.watchdogTimer)
+    this.watchdogTimer = setTimeout(() => {
+      this.watchdogTimer = null
+      this.handleWorkerFailure(`Workerが ${WORKER_WATCHDOG_MS / 1000} 秒以内に応答しませんでした。`)
+    }, WORKER_WATCHDOG_MS)
+  }
+
+  disarmWatchdog(): void {
+    if (this.watchdogTimer !== null) {
+      clearTimeout(this.watchdogTimer)
+      this.watchdogTimer = null
+    }
+  }
+
   private handleMessage(message: WorkerResponse): void {
     if (message.type === 'ready') {
       appState.setWorkerStatus('ok')
@@ -73,6 +91,10 @@ class AnalysisWorkerClient {
     }
     if (!isTierCompletion(message)) return
     lintController.decrementInFlight()
+    // Disarm watchdog when all pending tiers for this revision complete.
+    if (lintController.isIdle) {
+      this.disarmWatchdog()
+    }
     if (message.type === 'result') {
       // UIへの反映はrevision一致時のみ (§24: 最新revisionのみ表示)
       if (message.revision === appState.revision()) {
@@ -90,6 +112,7 @@ class AnalysisWorkerClient {
   }
 
   private handleWorkerFailure(message: string): void {
+    this.disarmWatchdog()
     appState.setWorkerStatus('error')
     appState.setWorkerErrorMessage(message)
     appState.setAnalysisStatus('error')
@@ -113,6 +136,7 @@ class AnalysisWorkerClient {
   }
 
   terminate(): void {
+    this.disarmWatchdog()
     if (this.worker !== null) {
       this.worker.terminate()
       this.worker = null
@@ -142,8 +166,19 @@ class AnalysisWorkerClient {
     }
     try {
       this.worker.postMessage(request)
+      this.armWatchdog()
     } catch (error) {
       this.handleWorkerFailure(`Workerへ解析要求を送信できませんでした: ${error instanceof Error ? error.message : String(error)}`)
+    }
+  }
+
+  cancel(revision: number): void {
+    if (this.worker === null) return
+    try {
+      const cancelRequest: LintCancelRequest = { type: 'cancel', revision }
+      this.worker.postMessage(cancelRequest)
+    } catch {
+      // Best-effort cancellation; do not trigger worker failure handling.
     }
   }
 
@@ -214,6 +249,8 @@ class LintController {
   private tier2Timer: ReturnType<typeof setTimeout> | null = null
   private idleHandle: number | null = null
   private inFlight = 0
+  /** Track the last scheduled interactive revision for cancellation. */
+  private lastScheduledRevision: number | null = null
   /** Consecutive manual Lint clicks for one revision share the same wait/Worker request. */
   private manualLintInFlight: {
     revision: number
@@ -242,6 +279,13 @@ class LintController {
 
   /** 文書変更時のスケジューリング (§25) */
   scheduleLint(): void {
+    // Cancel obsolete interactive revisions before scheduling new ones.
+    const prevRevision = this.lastScheduledRevision
+    if (prevRevision !== null && prevRevision >= 0) {
+      this.client.cancel(prevRevision)
+    }
+    this.lastScheduledRevision = appState.revision()
+
     // Tier 1: Immediate (入力後100ms以内)
     if (this.tier1Timer !== null) clearTimeout(this.tier1Timer)
     this.tier1Timer = setTimeout(() => {
@@ -306,12 +350,34 @@ class LintController {
   }
 
   private postLint(tiers: RuleTier[]): void {
+    const text = appState.documentText()
+    const revision = appState.revision()
+
+    // Preflight text size validation; emit per-tier errors without posting to Worker.
+    const inputError = lintRequestInputError({ text })
+    if (inputError !== null) {
+      appState.setAnalysisStatus('error')
+      appState.setWorkerErrorMessage(inputError)
+      for (const tier of tiers) {
+        const message: Extract<WorkerResponse, { type: 'error' }> = {
+          type: 'error',
+          revision,
+          tier,
+          message: inputError
+        }
+        // Manually trigger the handler path without Worker round-trip.
+        const handler = messageHandlers.get(revision)
+        if (handler !== undefined) handler(message)
+      }
+      return
+    }
+
     this.inFlight += tiers.length
     appState.setAnalysisStatus('linting')
     this.client.post({
       type: 'lint',
-      revision: appState.revision(),
-      text: appState.documentText(),
+      revision,
+      text,
       config: cloneConfig(),
       docType: appState.docType(),
       tiers
@@ -346,6 +412,10 @@ class LintController {
     if (this.inFlight === 0 && appState.analysisStatus() === 'linting') {
       appState.setAnalysisStatus('idle')
     }
+  }
+
+  get isIdle(): boolean {
+    return this.inFlight === 0
   }
 
   restartWorker(): void {

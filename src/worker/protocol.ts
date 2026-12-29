@@ -19,6 +19,12 @@ export interface LintRequest {
   tiers: LintTier[]
 }
 
+/** Best-effort cancellation for an obsolete interactive request. Shadow (negative) revisions are ignored. */
+export interface LintCancelRequest {
+  type: 'cancel'
+  revision: number
+}
+
 export interface LintTierResult {
   type: 'result'
   revision: number
@@ -48,5 +54,5 @@ export interface WorkerReadyMessage {
   segmenterAvailable: boolean
 }
 
-export type WorkerRequest = LintRequest
+export type WorkerRequest = LintRequest | LintCancelRequest
 export type WorkerResponse = LintTierResult | LintTierSkipped | LintErrorMessage | WorkerReadyMessage

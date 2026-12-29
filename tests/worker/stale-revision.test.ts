@@ -40,6 +40,20 @@ describe('Worker RevisionGate', () => {
     expect(gate.isObsolete(1)).toBe(true)
   })
 
+  test('explicit cancel marks a revision obsolete and ignores negative revisions', () => {
+    const gate = new RevisionGate()
+    gate.receive(10)
+    gate.cancel(10)
+    expect(gate.isObsolete(10)).toBe(true)
+    // Negative shadow revisions are ignored by cancel
+    gate.cancel(-5)
+    expect(gate.isObsolete(-5)).toBe(false)
+    // A newer UI revision still supersedes older ones
+    gate.receive(11)
+    expect(gate.isObsolete(10)).toBe(true)
+    expect(gate.isObsolete(11)).toBe(false)
+  })
+
   test('all tier terminal messages count as completion, ready does not', () => {
     const success: LintTierResult = {
       type: 'result', revision: 10, tier: 'fast', diagnostics: [], ruleErrors: [], durationMs: 1

@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { LintRequest, WorkerResponse } from '../../src/worker/protocol'
 import { appState } from '../../src/state/app-state'
+import { MAX_ANALYSIS_TEXT_LENGTH } from '../../src/worker/request-limits'
 
 class FakeWorker {
   static current: FakeWorker | null = null
@@ -161,5 +162,35 @@ describe('Worker fatal error and restart must not strand lint waiters', () => {
     expect(await settleImmediately(pending)).toBe('settled')
     expect((await pending).size).toBe(0)
     expect(appState.workerStatus()).toBe('error')
+  })
+
+  test('watchdog fails the Worker after 10s without any terminal response', async () => {
+    // Flush the 300ms relintAll timer scheduled by restartWorker() in beforeEach,
+    // so it does not re-arm the watchdog after lintAllNow().
+    await vi.advanceTimersByTimeAsync(350)
+    const pending = controller.lintAllNow()
+    expect(worker().requests.length).toBeGreaterThanOrEqual(1)
+    expect(await settleImmediately(pending)).toBe('pending')
+    await vi.advanceTimersByTimeAsync(10_100)
+    expect(worker().terminated).toBe(true)
+    expect(appState.workerStatus()).toBe('error')
+    expect(appState.analysisStatus()).toBe('error')
+    expect(await settleImmediately(pending)).toBe('settled')
+    expect((await pending).size).toBe(0)
+  })
+})
+
+describe('oversize document preflight', () => {
+  test('oversize text fails closed without posting to the Worker', async () => {
+    // Flush the 300ms relintAll timer from beforeEach so request counts are stable.
+    await vi.advanceTimersByTimeAsync(350)
+    appState.setDocument('あ'.repeat(MAX_ANALYSIS_TEXT_LENGTH + 1))
+    const requestsBefore = worker().requests.length
+    const pending = controller.lintAllNow()
+    expect(worker().requests.length).toBe(requestsBefore)
+    expect(await settleImmediately(pending)).toBe('settled')
+    expect((await pending).size).toBe(0)
+    expect(appState.analysisStatus()).toBe('error')
+    expect(appState.workerErrorMessage()).toContain('解析上限')
   })
 })

@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
-import type { LintRequest, WorkerResponse } from '../../src/worker/protocol'
+import type { LintRequest, WorkerRequest, WorkerResponse } from '../../src/worker/protocol'
 import { createDefaultConfig } from '../../src/core/config/validate'
 import { TEXTLINT_RULE_IDS } from '../../src/core/rules/providers/textlint'
 
 const mock = vi.hoisted(() => ({
-  onMessage: null as null | ((event: { data: LintRequest }) => void),
+  onMessage: null as null | ((event: { data: WorkerRequest }) => void),
   responses: [] as WorkerResponse[],
   textlintStarted: 0,
   textlintModuleImports: 0,
@@ -62,6 +62,17 @@ const dispatch = (
   callback({ data: request })
   return requestedRevision
 }
+
+const dispatchRaw = (data: WorkerRequest) => {
+  const callback = mock.onMessage
+  if (!callback) throw new Error('Worker message handler was not registered')
+  callback({ data })
+}
+
+const cancel = (rev: number) => {
+  dispatchRaw({ type: 'cancel', revision: rev })
+}
+
 const completion = (rev: number) =>
   mock.responses.filter(r => r.type !== 'ready' && r.revision === rev)
 
@@ -69,7 +80,7 @@ describe('real analysis Worker message protocol for obsolete revisions', () => {
   beforeAll(async () => {
     vi.stubGlobal('self', {
       postMessage: (response: WorkerResponse) => mock.responses.push(response),
-      addEventListener: (_type: string, callback: (e: { data: LintRequest }) => void) => {
+      addEventListener: (_type: string, callback: (e: { data: WorkerRequest }) => void) => {
         mock.onMessage = callback
       }
     })
@@ -160,5 +171,61 @@ describe('real analysis Worker message protocol for obsolete revisions', () => {
     await vi.waitFor(() => expect(completion(rev)).toHaveLength(2))
     expect(completion(rev).map(x => x.type)).toEqual(['error', 'result'])
     expect(completion(rev)[0]).toEqual(expect.objectContaining({ type: 'error', tier: 'fast' }))
+  })
+
+  test('cancel marks an in-flight revision obsolete so subsequent tiers are skipped', async () => {
+    let release: (() => void) | undefined
+    const pending = new Promise<void>(resolve => { release = resolve })
+    mock.waitForTextlint = () => pending
+    const rev = dispatch(['deep', 'idle'])
+    await vi.waitFor(() => expect(mock.textlintStarted).toBe(1))
+    cancel(rev)
+    release?.()
+    await vi.waitFor(() => expect(completion(rev)).toHaveLength(2))
+    expect(completion(rev).map(x => x.type)).toEqual(['skipped', 'skipped'])
+  })
+
+  test('cancel for a negative shadow revision is ignored and does not supersede UI work', async () => {
+    const rev = dispatch(['fast'])
+    cancel(-500)
+    await vi.waitFor(() => expect(completion(rev)).toHaveLength(1))
+    expect(completion(rev).map(x => x.type)).toEqual(['result'])
+  })
+
+  test('malformed tiers produce per-tier error responses without running own rules', async () => {
+    const before = mock.ownRuleTiers.length
+    const requestedRevision = ++revision
+    dispatchRaw({
+      type: 'lint',
+      revision: requestedRevision,
+      text: '資料を確認します。',
+      config: enabledTextlintConfig(),
+      docType: 'markdown',
+      tiers: ['fast', 'unknown'] as unknown as LintRequest['tiers']
+    })
+    await vi.waitFor(() => expect(completion(requestedRevision)).toHaveLength(1))
+    expect(completion(requestedRevision).map(x => ({ type: x.type, tier: x.type !== 'ready' ? x.tier : null }))).toEqual([
+      { type: 'error', tier: 'fast' }
+    ])
+    expect(mock.ownRuleTiers.length).toBe(before)
+  })
+
+  test('oversize text produces per-tier error responses without running own rules', async () => {
+    const before = mock.ownRuleTiers.length
+    const requestedRevision = ++revision
+    dispatchRaw({
+      type: 'lint',
+      revision: requestedRevision,
+      text: 'a'.repeat(1_000_001),
+      config: enabledTextlintConfig(),
+      docType: 'markdown',
+      tiers: ['fast', 'deep']
+    })
+    await vi.waitFor(() => expect(completion(requestedRevision)).toHaveLength(2))
+    expect(completion(requestedRevision).map(x => x.type)).toEqual(['error', 'error'])
+    for (const msg of completion(requestedRevision)) {
+      if (msg.type === 'error') expect(msg.message).toMatch(/解析上限/)
+    }
+    expect(mock.ownRuleTiers.length).toBe(before)
   })
 })

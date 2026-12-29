@@ -56,7 +56,7 @@
 ## 実装タスク
 - [x] 複雑性計算の共有化（`src/state/complexity-analysis.ts` でガターとダッシュボードの計算を共有）
 - [x] ブラウザ計測ベンチ（`bun run bench:browser` / `e2e/browser-latency.spec.ts`。入力→次フレームと fast tier 診断反映の p50/p95 をローカル計測）
-- [ ] Worker キャンセル・上限の強化
+- [x] Worker キャンセル・上限の強化（`cancel` メッセージと `RevisionGate.cancel` で古い interactive revision を破棄。本文 100万文字・3 tier 上限をメインスレッドのプリフライトと Worker 双方で検証し、10 秒 watchdog で無応答時は診断を利用不可にして Worker 再生成）
 
 ## 依存関係
 `integrate-japanese-linguistic-providers`。

@@ -7,15 +7,26 @@ import type { WorkerResponse } from './protocol'
  */
 export class RevisionGate {
   private newestUIRevision = -1
+  private readonly cancelledUIRevisions = new Set<number>()
 
   receive(revision: number): void {
     if (revision >= 0 && revision > this.newestUIRevision) {
       this.newestUIRevision = revision
+      for (const cancelled of this.cancelledUIRevisions) {
+        if (cancelled < this.newestUIRevision) this.cancelledUIRevisions.delete(cancelled)
+      }
     }
   }
 
+  /** Explicit cancellation before the next revision request arrives (e.g. during debounce typing). */
+  cancel(revision: number): void {
+    if (revision >= 0) this.cancelledUIRevisions.add(revision)
+  }
+
   isObsolete(revision: number): boolean {
-    return revision >= 0 && revision < this.newestUIRevision
+    return revision >= 0 && (
+      revision < this.newestUIRevision || this.cancelledUIRevisions.has(revision)
+    )
   }
 }
 

@@ -7,10 +7,11 @@
  * 個別ルールの例外はruleErrorsとして報告し、全体Lintは停止しない (§41)。
  */
 
-import type { LintRequest, WorkerResponse } from './protocol'
+import type { LintRequest, WorkerRequest, WorkerResponse } from './protocol'
 import { prepareOwnRuleExecution, runOwnRules, type PreparedOwnRuleExecution } from '../core/engine/engine'
 import { RevisionGate } from './revision-gate'
 import { TEXTLINT_RULE_IDS } from '../core/rules/providers/textlint'
+import { errorResponseTiers, lintRequestInputError, normalizeLintTiers } from './request-limits'
 
 const ctx = self as unknown as DedicatedWorkerGlobalScope
 
@@ -144,13 +145,41 @@ function post(message: WorkerResponse): void {
   ctx.postMessage(message)
 }
 
-ctx.addEventListener('message', (event: MessageEvent<LintRequest>) => {
+ctx.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
   const data = event.data
-  if (data === undefined || data === null || data.type !== 'lint') return
+  if (data === undefined || data === null) return
+  
+  if (data.type === 'cancel') {
+    // Best-effort cancellation for obsolete interactive requests.
+    // Shadow (negative) revisions are ignored by RevisionGate.cancel().
+    revisionGate.cancel(data.revision)
+    return
+  }
+  
+  if (data.type !== 'lint') return
+  
+  // Validate tiers before tracking or running work.
+  const tiers = normalizeLintTiers(data.tiers)
+  if (tiers === null) {
+    for (const tier of errorResponseTiers(data.tiers)) {
+      post({ type: 'error', revision: data.revision, tier, message: '解析リクエストの tier が不正です。' })
+    }
+    return
+  }
+  
+  // Validate text size before tracking or running work.
+  const inputError = lintRequestInputError(data)
+  if (inputError !== null) {
+    for (const tier of tiers) {
+      post({ type: 'error', revision: data.revision, tier, message: inputError })
+    }
+    return
+  }
+  
   // Track arrival before scheduling async work; negative formatter shadow
   // requests must never obsolete positive UI requests or be cancelled.
   revisionGate.receive(data.revision)
-  void runLint(data)
+  void runLint({ ...data, tiers })
 })
 
 // 準備完了を通知 (Intl.Segmenterのfeature detection結果も伝える — §45)
