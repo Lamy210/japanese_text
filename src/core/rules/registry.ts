@@ -8,14 +8,17 @@ import type { CoreRule } from '../types'
 import type { AppConfig } from '../config/schema'
 import { builtinRuleProvider } from './providers/builtin'
 import { textlintRuleProvider } from './providers/textlint'
+import { nlpRuleProvider } from './providers/nlp'
 import type { RuleManifest, RuleProvider } from './providers/types'
 
 export { TEXTLINT_RULE_IDS, TEXTLINT_RULE_META } from './providers/textlint'
+export { NLP_RULE_IDS, NLP_RULE_META } from './providers/nlp'
 export type { RuleManifest, RuleProvider } from './providers/types'
 
 export const DEFAULT_RULE_PROVIDERS: readonly RuleProvider[] = Object.freeze([
   builtinRuleProvider,
-  textlintRuleProvider
+  textlintRuleProvider,
+  nlpRuleProvider
 ])
 
 const RULE_ID = /^[a-z][a-z0-9-]*\/[a-z][a-z0-9-]*$/
@@ -62,7 +65,7 @@ export function buildRuleRegistry(
   for (const provider of providers) {
     for (const rule of provider.createRules(config)) {
       const manifest = manifests.get(rule.id)
-      if (manifest === undefined || manifest.providerId !== provider.id || manifest.source === 'textlint') {
+      if (manifest === undefined || manifest.providerId !== provider.id || manifest.source === 'textlint' || manifest.source === 'nlp') {
         throw new Error(`Runtime rule has no matching manifest: ${rule.id}`)
       }
       if (rules.has(rule.id)) throw new Error(`Duplicate runtime rule ID: ${rule.id}`)
@@ -78,7 +81,7 @@ export function buildRuleRegistry(
     }
   }
   for (const manifest of manifests.values()) {
-    if (manifest.source !== 'textlint' && !rules.has(manifest.id)) {
+    if (manifest.source !== 'textlint' && manifest.source !== 'nlp' && !rules.has(manifest.id)) {
       throw new Error(`Manifest has no matching runtime rule: ${manifest.id}`)
     }
   }

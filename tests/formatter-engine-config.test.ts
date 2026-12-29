@@ -9,7 +9,7 @@ import { validateAppConfig, createDefaultConfig, ConfigValidationError } from '.
 import { migrateConfig } from '../src/core/config/validate'
 import { BUILTIN_PRESETS, getPreset } from '../src/core/config/presets'
 import { runTextlint } from '../src/core/engine/textlint-adapter'
-import { buildRuleRegistry, TEXTLINT_RULE_META } from '../src/core/rules/registry'
+import { buildRuleRegistry, NLP_RULE_META, TEXTLINT_RULE_META } from '../src/core/rules/registry'
 import type { Diagnostic } from '../src/core/types'
 
 function fakeDiag(start: number, end: number, replacement: string | undefined, fixKind: Diagnostic['fixKind']): Diagnostic {
@@ -210,7 +210,7 @@ describe('Config validation / migration (§30 / §32)', () => {
 describe('Presets (§31)', () => {
   it('4つのBuilt-in Presetが定義され、全ルールIDが実在する', () => {
     const config = createDefaultConfig()
-    const known = new Set([...buildRuleRegistry(config).keys(), ...Object.keys(TEXTLINT_RULE_META)])
+    const known = new Set([...buildRuleRegistry(config).keys(), ...Object.keys(TEXTLINT_RULE_META), ...Object.keys(NLP_RULE_META)])
     expect(BUILTIN_PRESETS.length).toBe(4)
     for (const preset of BUILTIN_PRESETS) {
       expect(['general', 'technical', 'strict', 'minimal']).toContain(preset.id)

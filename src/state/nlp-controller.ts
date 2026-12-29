@@ -85,7 +85,7 @@ function toNlpDiagnostic(
     fixKind: raw.fixKind ?? 'none',
     replacement: raw.replacement,
     alternatives: raw.alternatives,
-    source: 'core'
+    source: 'nlp'
   }
 }
 
@@ -155,10 +155,11 @@ async function runNlpAnalysis(): Promise<void> {
   }
 
   const suggestions = appState.config.nlpSuggestions
+  const ruleEnabled = (ruleId: string): boolean => appState.config.rules[ruleId]?.enabled !== false
 
   // PPDB辞書 (約575KB) は起動時bundleに含めず、必要になったここで取得する。
   // 取得待ちの間に本文が変わった場合は、古い位置の診断を出さないよう破棄する。
-  if (suggestions.paraphrase) await ensureSimplePpdbDictionary()
+  if (suggestions.paraphrase && ruleEnabled(SIMPLE_PPDB_RULE_ID)) await ensureSimplePpdbDictionary()
   if (appState.revision() !== revision) {
     discardSnapshot(revision)
     return
@@ -167,19 +168,19 @@ async function runNlpAnalysis(): Promise<void> {
   // 4つのProviderは同じSnapshot.tokensを共有し、個別にトークナイザを呼ばない。
   const lineIndex = new LineIndex(text)
   const diagnostics: Diagnostic[] = [
-    ...(suggestions.paraphrase
+    ...(suggestions.paraphrase && ruleEnabled(SIMPLE_PPDB_RULE_ID)
       ? findParaphraseCandidates(tokens)
           .map((raw) => toNlpDiagnostic(raw, SIMPLE_PPDB_RULE_ID, lineIndex))
       : []),
-    ...(suggestions.bulletize
+    ...(suggestions.bulletize && ruleEnabled(ENUMERATION_RULE_ID)
       ? findEnumerationCandidates(tokens, text)
           .map((raw) => toNlpDiagnostic(raw, ENUMERATION_RULE_ID, lineIndex))
       : []),
-    ...(suggestions.particleRepeat
+    ...(suggestions.particleRepeat && ruleEnabled(PARTICLE_REPETITION_RULE_ID)
       ? findParticleRepetitionCandidates(tokens)
           .map((raw) => toNlpDiagnostic(raw, PARTICLE_REPETITION_RULE_ID, lineIndex))
       : []),
-    ...(suggestions.nounChain
+    ...(suggestions.nounChain && ruleEnabled(NOUN_CHAIN_RULE_ID)
       ? findNounChainCandidates(tokens)
           .map((raw) => toNlpDiagnostic(raw, NOUN_CHAIN_RULE_ID, lineIndex))
       : [])

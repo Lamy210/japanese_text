@@ -123,7 +123,11 @@ export const BUILTIN_PRESETS: PresetDefinition[] = [
       ['reference/duplicate-anchor', 'warning'],
       ['markdown/heading-order', 'warning'],
       ['markdown/duplicate-heading', 'warning'],
-      ['markdown/empty-heading', 'warning']
+      ['markdown/empty-heading', 'warning'],
+      ['wording/simple-ppdb', 'info'],
+      ['style/enumeration-list', 'info'],
+      ['wording/particle-repetition-morph', 'info'],
+      ['style/noun-chain-morph', 'info']
     ),
     citation: { scope: 'paragraph', detectNumbers: true, detectComparison: true, detectExternalFact: true }
   },
@@ -213,7 +217,11 @@ export const BUILTIN_PRESETS: PresetDefinition[] = [
       ['reference/duplicate-anchor', 'warning'],
       ['markdown/heading-order', 'warning'],
       ['markdown/duplicate-heading', 'warning'],
-      ['markdown/empty-heading', 'warning']
+      ['markdown/empty-heading', 'warning'],
+      ['wording/simple-ppdb', 'info'],
+      ['style/enumeration-list', 'info'],
+      ['wording/particle-repetition-morph', 'info'],
+      ['style/noun-chain-morph', 'info']
     ),
     citation: { scope: 'paragraph', detectNumbers: true, detectComparison: true, detectExternalFact: true }
   },
@@ -303,7 +311,11 @@ export const BUILTIN_PRESETS: PresetDefinition[] = [
       ['reference/duplicate-anchor', 'error'],
       ['markdown/heading-order', 'error'],
       ['markdown/duplicate-heading', 'warning'],
-      ['markdown/empty-heading', 'warning']
+      ['markdown/empty-heading', 'warning'],
+      ['wording/simple-ppdb', 'info'],
+      ['style/enumeration-list', 'info'],
+      ['wording/particle-repetition-morph', 'info'],
+      ['style/noun-chain-morph', 'info']
     ),
     citation: { scope: 'paragraph', detectNumbers: true, detectComparison: true, detectExternalFact: true }
   },

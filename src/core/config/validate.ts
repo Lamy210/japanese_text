@@ -25,7 +25,7 @@ import {
 } from './schema'
 import { getPreset } from './presets'
 import { defaultProfileAnalysisSettings, validateProfileAnalysisSettings } from '../analysis/profile-settings'
-import { buildRuleRegistry, TEXTLINT_RULE_META } from '../rules/registry'
+import { buildRuleRegistry, TEXTLINT_RULE_META, NLP_RULE_META } from '../rules/registry'
 
 export class ConfigValidationError extends Error {
   constructor(message: string) {
@@ -47,9 +47,9 @@ function asSeverity(value: unknown, fallback: Severity): Severity {
   return typeof value === 'string' && SEVERITIES.has(value) ? (value as Severity) : fallback
 }
 
-/** 全ルールIDの正規集合 (独自 + textlint) */
+/** 全ルールIDの正規集合 (独自 + textlint + nlp) */
 function allKnownRuleIds(config: AppConfig): string[] {
-  return [...buildRuleRegistry(config).keys(), ...Object.keys(TEXTLINT_RULE_META)]
+  return [...buildRuleRegistry(config).keys(), ...Object.keys(TEXTLINT_RULE_META), ...Object.keys(NLP_RULE_META)]
 }
 
 /** デフォルト設定 (General Japaneseベース) を構築 */

@@ -5,7 +5,9 @@ import {
   DEFAULT_RULE_PROVIDERS,
   listRuleManifests,
   TEXTLINT_RULE_IDS,
-  TEXTLINT_RULE_META
+  TEXTLINT_RULE_META,
+  NLP_RULE_IDS,
+  NLP_RULE_META
 } from '../../src/core/rules/registry'
 import { builtinRuleProvider } from '../../src/core/rules/providers/builtin'
 import type { RuleProvider } from '../../src/core/rules/providers/types'
@@ -42,7 +44,7 @@ describe('Phase 2E-A RuleProvider / RuleManifest', () => {
     const registry = buildRuleRegistry(config)
     expect([...registry.keys()]).toEqual(nativeRuleIds)
     const manifests = listRuleManifests()
-    expect(manifests).toHaveLength(nativeRuleIds.length + TEXTLINT_RULE_IDS.length)
+    expect(manifests).toHaveLength(nativeRuleIds.length + TEXTLINT_RULE_IDS.length + NLP_RULE_IDS.length)
     expect(new Set(manifests.map((manifest) => manifest.id)).size).toBe(manifests.length)
     expect(manifests.map((manifest) => manifest.id)).toEqual(
       [...manifests.map((manifest) => manifest.id)].sort((a, b) => {
@@ -70,6 +72,15 @@ describe('Phase 2E-A RuleProvider / RuleManifest', () => {
       expect(manifest.optionDefs).toEqual(meta.optionDefs)
       expect(manifest.tier).toBe('deep')
     }
+    expect(manifests.filter((manifest) => manifest.source === 'nlp').map((value) => value.id).sort())
+      .toEqual([...NLP_RULE_IDS].sort())
+    for (const [id, meta] of Object.entries(NLP_RULE_META)) {
+      const manifest = manifests.find((value) => value.id === id)!
+      expect(manifest.description).toBe(meta.description)
+      expect(manifest.defaultSeverity).toBe(meta.defaultSeverity)
+      expect(manifest.optionDefs).toEqual(meta.optionDefs)
+      expect(manifest.tier).toBe('idle')
+    }
   })
 
   test('does not rebuild default manifests for every lint registry construction', () => {
@@ -87,7 +98,7 @@ describe('Phase 2E-A RuleProvider / RuleManifest', () => {
 
   test('default providers cannot be mutated after their manifests are cached', () => {
     expect(Object.isFrozen(DEFAULT_RULE_PROVIDERS)).toBe(true)
-    expect(DEFAULT_RULE_PROVIDERS.map((provider) => provider.id)).toEqual(['builtin', 'textlint'])
+    expect(DEFAULT_RULE_PROVIDERS.map((provider) => provider.id)).toEqual(['builtin', 'textlint', 'nlp'])
   })
 
   test('manifest listing returns independent metadata including nested option definitions', () => {

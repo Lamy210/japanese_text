@@ -12,7 +12,7 @@ export type Severity = 'info' | 'warning' | 'error'
 export type FixKind = 'none' | 'safe' | 'suggestion'
 
 /** 診断の発生元 — 仕様書 §12 source属性 */
-export type DiagnosticSource = 'core' | 'textlint' | 'user'
+export type DiagnosticSource = 'core' | 'textlint' | 'user' | 'nlp'
 
 /** 診断1件 — 仕様書 §12 */
 export interface Diagnostic {
