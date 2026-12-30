@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { analyzeCognitiveLoad, cognitiveLoadLevelLabel } from '../../../src/core/metrics/cognitive-load'
+import { analyzeCognitiveLoad, cognitiveLoadLevelLabel, levelOf, clamp } from '../../../src/core/metrics/cognitive-load'
 import { scoreSentenceComplexity } from '../../../src/core/metrics/sentence-complexity'
 import type { Diagnostic } from '../../../src/core/types'
 
@@ -131,5 +131,110 @@ describe('analyzeCognitiveLoad', () => {
     expect(result.topDimensions).toHaveLength(3)
     expect(result.topDimensions[0]!.id).toBe('visual')
     expect(result.topDimensions[0]!.score).toBeGreaterThanOrEqual(result.topDimensions[1]!.score)
+  })
+
+  test('未知ルールIDの診断は黙ってスキップされ、スコアに影響しない', () => {
+    const result = analyzeCognitiveLoad({
+      text: '',
+      sentences: [],
+      diagnostics: [
+        diag('unknown/rule-that-does-not-exist'),
+        diag('another/fake-rule'),
+        diag('style/nested-clause')
+      ]
+    })
+    // 未知ルール2件は無視され、既知ルール1件のみ加点される
+    const grammar = result.dimensions.find((d) => d.id === 'grammar')!
+    expect(grammar.score).toBe(8) // nested-clause の grammar weight = 8 × 1
+    // 全次元の合計が既知ルールの寄与のみであることを確認
+    const totalPoints = result.dimensions.reduce((sum, d) => sum + d.score, 0)
+    expect(totalPoints).toBeLessThan(50) // 未知ルールが加点されていない
+  })
+
+  test('レベル境界値: 29はlow、30はmedium、59はmedium、60はhigh', () => {
+    // levelOf() の閾値ちょうどを直接検証
+    expect(levelOf(0)).toBe('low')
+    expect(levelOf(29)).toBe('low')
+    expect(levelOf(30)).toBe('medium')
+    expect(levelOf(59)).toBe('medium')
+    expect(levelOf(60)).toBe('high')
+    expect(levelOf(100)).toBe('high')
+  })
+
+  test('clamp は 0〜100 に丸め、四捨五入する', () => {
+    expect(clamp(-10)).toBe(0)
+    expect(clamp(0)).toBe(0)
+    expect(clamp(50.4)).toBe(50)
+    expect(clamp(50.5)).toBe(51)
+    expect(clamp(100)).toBe(100)
+    expect(clamp(200)).toBe(100)
+  })
+
+  test('語彙負荷の上限キャップ: 常用漢字外は30点、長いカタカナ語は20点まで', () => {
+    // 大量の常用漢字外と長いカタカナ語を含むテキスト
+    // 髙(非常用)×50文字 + カタカナ6文字語×10個
+    const nonJoyoChars = '髙'.repeat(50)
+    const longKatakana = 'コミュニケーション'.repeat(10) // 7文字×10
+    const text = `${nonJoyoChars}${longKatakana}`
+    const result = analyzeCognitiveLoad({ text, sentences: [], diagnostics: [] })
+    const vocab = result.dimensions.find((d) => d.id === 'vocabulary')!
+
+    // 常用漢字外のドライバーが存在し、points が30以下にキャップされている
+    const nonJoyoDriver = vocab.drivers.find((d) => d.label.includes('常用漢字外'))
+    expect(nonJoyoDriver).toBeDefined()
+    expect(nonJoyoDriver!.points).toBeLessThanOrEqual(30)
+
+    // カタカナ語のドライバーが存在し、points が20以下にキャップされている
+    const katakanaDriver = vocab.drivers.find((d) => d.label.includes('カタカナ'))
+    expect(katakanaDriver).toBeDefined()
+    expect(katakanaDriver!.points).toBeLessThanOrEqual(20)
+  })
+
+  test('~~~ フェンスとインラインコード内の語彙も除外される', () => {
+    // ~~~ フェンス
+    const tildeFence = '~~~\n髙橋コミュニケーション\n~~~\n確認します。'
+    const resultTilde = analyzeCognitiveLoad({ text: tildeFence, sentences: [], diagnostics: [] })
+    expect(resultTilde.dimensions.find((d) => d.id === 'vocabulary')!.score).toBe(0)
+
+    // インラインコード
+    const inlineCode = 'これは`髙橋コミュニケーション`を確認する文です。'
+    const resultInline = analyzeCognitiveLoad({ text: inlineCode, sentences: [], diagnostics: [] })
+    expect(resultInline.dimensions.find((d) => d.id === 'vocabulary')!.score).toBe(0)
+  })
+
+  test('指示語が3回以下なら記憶・参照負荷に加点されない', () => {
+    // 指示語3回（閾値未満）
+    const text = 'これを見て、それを使い、あれを確認する。'
+    const result = analyzeCognitiveLoad({
+      text,
+      sentences: scoreSentenceComplexity(text),
+      diagnostics: []
+    })
+    const memory = result.dimensions.find((d) => d.id === 'memory-reference')!
+    // 指示語由来のドライバーがないことを確認
+    const demonstrativeDriver = memory.drivers.find((d) => d.label.includes('指示語'))
+    expect(demonstrativeDriver).toBeUndefined()
+  })
+
+  test('drivers は points 降順にソートされている', () => {
+    // 複数のドライバーが同一次元に加点されるケース
+    const text = '髙橋さんのコミュニケーションを確認します。' // vocabulary: nonJoyo + katakana
+    const result = analyzeCognitiveLoad({
+      text,
+      sentences: scoreSentenceComplexity(text),
+      diagnostics: [
+        diag('style/excessive-abbreviation'), // vocabulary: 8
+        diag('wording/terminology') // vocabulary: 3
+      ]
+    })
+    const vocab = result.dimensions.find((d) => d.id === 'vocabulary')!
+    // ドライバーが2件以上ある場合、降順であることを確認
+    if (vocab.drivers.length >= 2) {
+      for (let i = 1; i < vocab.drivers.length; i++) {
+        expect(vocab.drivers[i - 1]!.points).toBeGreaterThanOrEqual(vocab.drivers[i]!.points)
+      }
+    }
+    // drivers が空でないことを確認
+    expect(vocab.drivers.length).toBeGreaterThan(0)
   })
 })

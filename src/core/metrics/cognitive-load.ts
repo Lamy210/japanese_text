@@ -110,11 +110,11 @@ export function cognitiveLoadLevelLabel(level: CognitiveLoadLevel): string {
   return LEVEL_LABELS[level]
 }
 
-function clamp(points: number): number {
+export function clamp(points: number): number {
   return Math.max(0, Math.min(100, Math.round(points)))
 }
 
-function levelOf(score: number): CognitiveLoadLevel {
+export function levelOf(score: number): CognitiveLoadLevel {
   if (score >= 60) return 'high'
   if (score >= 30) return 'medium'
   return 'low'
