@@ -137,15 +137,15 @@ describe('demonstrative-provider', () => {
     test('複数系列 (ko/so/a) が共起する場合に検出する', () => {
       // 「この設計と、その方針と、あの手法を比較しました。」
       const tokens: MorphToken[] = [
-        token('この', 'この', 'adnominal', 'p1', 0, []),
+        token('この', 'この', 'noun', 'p1', 0, ['連体詞']),
         token('設計', '設計', 'noun', 'p1', 2, []),
         token('と', 'と', 'particle', 'p1', 4, []),
         token('、', '、', 'symbol', 'p1', 5, []),
-        token('その', 'その', 'adnominal', 'p1', 6, []),
+        token('その', 'その', 'noun', 'p1', 6, ['連体詞']),
         token('方針', '方針', 'noun', 'p1', 8, []),
         token('と', 'と', 'particle', 'p1', 10, []),
         token('、', '、', 'symbol', 'p1', 11, []),
-        token('あの', 'あの', 'adnominal', 'p1', 12, []),
+        token('あの', 'あの', 'noun', 'p1', 12, ['連体詞']),
         token('手法', '手法', 'noun', 'p1', 14, []),
         token('を', 'を', 'particle', 'p1', 16, []),
         token('比較', '比較', 'noun', 'p1', 17, []),
@@ -178,9 +178,9 @@ describe('demonstrative-provider', () => {
 
     test('unknown トークンは指示語として扱わない', () => {
       const tokens: MorphToken[] = [
-        { ...token('これ', 'これ', 'pronoun', 'p1', 0, []), isUnknown: true },
-        { ...token('それ', 'それ', 'pronoun', 'p1', 2, []), isUnknown: true },
-        { ...token('あれ', 'あれ', 'pronoun', 'p1', 4, []), isUnknown: true },
+        { ...token('これ', 'これ', 'noun', 'p1', 0, ['代名詞']), isUnknown: true },
+        { ...token('それ', 'それ', 'noun', 'p1', 2, ['代名詞']), isUnknown: true },
+        { ...token('あれ', 'あれ', 'noun', 'p1', 4, ['代名詞']), isUnknown: true },
         token('を', 'を', 'particle', 'p1', 6, []),
         token('確認', '確認', 'noun', 'p1', 7, []),
         token('し', 'する', 'verb', 'p1', 9, []),

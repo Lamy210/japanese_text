@@ -54,8 +54,8 @@
 
 ## 実装タスク
 - [x] 段落類似度の軽量指標（`src/core/metrics/paragraph-similarity.ts` + `src/state/discourse-analysis.ts`。MorphToken から隣接段落間の内容語 Jaccard 類似度を計算し、話題急転・重複説明の件数を MetricsDashboard の「談話」セクションに表示）
-- [ ] 指示語候補スコアの拡張
-- [ ] 意味埋め込み PoC の評価
+- [x] 指示語候補スコアの拡張（CT-01/CT-03。2026-12-29 完了。wording/demonstrative-reference と wording/demonstrative-density を NLP プロバイダに登録）
+- [x] 意味埋め込み PoC の評価（2026-12-29 不採用決定。Ruri v3 ONNX はモデル過大・公式ONNX欠如のため見送り）
 
 ## 依存関係
 `integrate-japanese-linguistic-providers`、`expand-lexical-resources`。
