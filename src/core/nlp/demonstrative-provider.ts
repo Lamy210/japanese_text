@@ -60,7 +60,7 @@ function isDemonstrative(token: MorphToken): boolean {
 function isNounCandidate(token: MorphToken): boolean {
   if (token.pos !== 'noun') return false
   if (token.isUnknown) return false
-  if (token.posDetails.some(detail => ['代名詞', '非自立', '接尾'].includes(detail))) return false
+  if (token.posDetails.some(detail => ['代名詞', '非自立', '接尾', '連体詞'].includes(detail))) return false
   if (token.lemma.length < 2) return false
   return true
 }
@@ -140,20 +140,7 @@ export function findDemonstrativeReferenceCandidates(
           }
         }
 
-        // 同じ段落内で前の文からも検索 (距離が近い場合)
-        if (sentenceIndex > 0 && candidates.length === 0) {
-          const prevSentence = sentences[sentenceIndex - 1]
-          if (prevSentence !== undefined) {
-            for (let j = prevSentence.tokens.length - 1; j >= 0; j--) {
-              const prev = prevSentence.tokens[j]
-              if (prev !== undefined && isNounCandidate(prev)) {
-                candidates.push(prev)
-              }
-            }
-          }
-        }
-
-        // 候補が複数の場合のみ提示
+        // 候補が複数の場合のみ提示（同一文内の先行名詞に限定）
         if (candidates.length >= 2) {
           const distance = i > 0 ? i : 0
           const distanceNote = distance > MAX_DISTANCE_TOKENS ? ' (遠距離)' : ''

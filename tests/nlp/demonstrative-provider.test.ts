@@ -33,23 +33,19 @@ function token(
 describe('demonstrative-provider', () => {
   describe('CT-01: findDemonstrativeReferenceCandidates', () => {
     test('候補が複数の場合に検出する', () => {
-      // 「設計方針を確認しました。その結果を記録します。」
+      // 「設計と方針のその結果を記録します。」（同一文内に複数の名詞候補があるケース）
       const tokens: MorphToken[] = [
         token('設計', '設計', 'noun', 'p1', 0, []),
-        token('方針', '方針', 'noun', 'p1', 2, []),
-        token('を', 'を', 'particle', 'p1', 4, []),
-        token('確認', '確認', 'noun', 'p1', 5, []),
-        token('し', 'する', 'verb', 'p1', 7, []),
-        token('まし', 'ます', 'auxiliary', 'p1', 8, []),
-        token('た', 'た', 'auxiliary', 'p1', 10, []),
-        token('。', '。', 'symbol', 'p1', 11, []),
-        token('その', 'その', 'noun', 'p1', 12, ['連体詞']),
-        token('結果', '結果', 'noun', 'p1', 14, []),
-        token('を', 'を', 'particle', 'p1', 16, []),
-        token('記録', '記録', 'noun', 'p1', 17, []),
-        token('し', 'する', 'verb', 'p1', 19, []),
-        token('ます', 'ます', 'auxiliary', 'p1', 20, []),
-        token('。', '。', 'symbol', 'p1', 22, [])
+        token('と', 'と', 'particle', 'p1', 2, []),
+        token('方針', '方針', 'noun', 'p1', 3, []),
+        token('の', 'の', 'particle', 'p1', 5, []),
+        token('その', 'その', 'noun', 'p1', 6, ['連体詞']),
+        token('結果', '結果', 'noun', 'p1', 8, []),
+        token('を', 'を', 'particle', 'p1', 10, []),
+        token('記録', '記録', 'noun', 'p1', 11, []),
+        token('し', 'する', 'verb', 'p1', 13, []),
+        token('ます', 'ます', 'auxiliary', 'p1', 14, []),
+        token('。', '。', 'symbol', 'p1', 16, [])
       ]
 
       const diagnostics = findDemonstrativeReferenceCandidates(tokens)
