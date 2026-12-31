@@ -367,6 +367,41 @@ test.describe('SchneeWrite Phase 0+1 PoC E2E', () => {
     await expect(page.locator('.diagnostic-item', { hasText: 'typography/punctuation' }).first()).toBeVisible({ timeout: 5000 })
   })
 
+  test('Intent filter dropdown narrows diagnostics by refactor intent', async ({ page }) => {
+    const content = page.locator('.cm-content')
+    await content.click()
+    await page.keyboard.press('ControlOrMeta+A')
+    await page.keyboard.type('事前にあらかじめ準備する。')
+    await page.getByRole('button', { name: 'Lint', exact: true }).click()
+
+    // wording/redundancy は intent=shorter を持つ
+    const item = page.locator('.diagnostic-item', { hasText: 'wording/redundancy' }).first()
+    await expect(item).toBeVisible({ timeout: 10_000 })
+
+    // 意図フィルタのドロップダウンで「短く」を選択
+    const select = page.locator('.intent-filter-select')
+    await expect(select).toBeVisible()
+    await select.selectOption('shorter')
+
+    // active-filter-row に意図チップが表示される
+    const panel = page.locator('.diagnostics-panel')
+    const chip = panel.locator('.filter-chip', { hasText: '短く' })
+    await expect(chip).toBeVisible()
+
+    // 表示されている診断はすべて「短く」意図を持つもののみ
+    const visibleItems = panel.locator('.diagnostic-item')
+    const count = await visibleItems.count()
+    expect(count).toBeGreaterThanOrEqual(1)
+    for (let i = 0; i < count; i++) {
+      await expect(visibleItems.nth(i)).toContainText('短く')
+    }
+
+    // チップをクリックしてフィルタを解除
+    await chip.click()
+    await expect(panel.locator('.filter-chip', { hasText: '短く' })).toHaveCount(0)
+    await expect(select).toHaveValue('')
+  })
+
   test('IPADIC import is gated by consent and rejects a wrong archive', async ({ page }) => {
     await page.locator('button[title^="設定"]').click()
     await page.getByRole('tab', { name: '全般' }).click()
