@@ -60,6 +60,7 @@ import { nestedClauseRule } from '../fast/nested-clause'
 import { unresolvedReferenceRule } from '../fast/unresolved-reference'
 import { nonJoyoKanjiRule } from '../fast/non-joyo-kanji'
 import { paragraphDensityRule } from '../fast/paragraph-density'
+import { paragraphSplitRule } from '../fast/paragraph-split'
 import { mixedToneRule } from '../fast/mixed-tone'
 import { crossParagraphToneRule } from '../fast/cross-paragraph-tone'
 import { headingOrderRule } from '../markdown/heading-order'
@@ -150,6 +151,7 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     nestedClauseRule,
     unresolvedReferenceRule,
     paragraphDensityRule,
+    paragraphSplitRule,
     headingOrderRule,
     duplicateHeadingRule,
     emptyHeadingRule,

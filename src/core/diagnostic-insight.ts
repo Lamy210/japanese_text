@@ -75,6 +75,7 @@ const RULE_EFFECTS: Readonly<Record<string, string>> = {
   'style/sentence-split': '長い文を区切ると、係り先が追いやすく誤読を減らせます。',
   'style/particle-no-chain': '「の」の連鎖をほどくと、どの語が何を修飾しているか明確になります。',
   'style/paragraph-density': '段落を分けると、話題の切り替わりが伝わりやすくなります。',
+  'style/paragraph-split': '段落を分けると、話題の切り替わりが伝わりやすくなります。',
   'style/repeated-sentence-ending': '文末表現に変化を付けると、単調さが減り読み進めやすくなります。',
   'style/sentence-length': '文を短くすると、読み手の理解負荷を下げられます。',
   'style/weak-specification': '判断基準を具体的に書くと、実装や確認のばらつきを防げます。',
