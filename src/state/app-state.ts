@@ -19,6 +19,9 @@ import { createDefaultConfig, validateAppConfig } from '../core/config/validate'
 import type { ValidateConfigOptions } from '../core/config/validate'
 import { getPreset } from '../core/config/presets'
 import { getProseSmellForRule, type ProseSmellId } from '../core/rules/smell-mapping'
+import type { RefactorIntent } from '../core/refactor/types'
+import { getIntentMapForRule } from '../core/refactor/intent-registry'
+import { fixCandidates } from '../core/diagnostic-fixes'
 import type { DocumentSnapshot } from '../core/workspace/types'
 import type { DocumentSummary } from '../document/types'
 import type { MorphToken } from '../core/nlp/types'
@@ -79,6 +82,12 @@ const [smellFilter, setSmellFilter] = createSignal<ProseSmellId | null>(null)
 const toggleSmellFilter = (smell: ProseSmellId): void => {
   setSmellFilter((current) => (current === smell ? null : smell))
 }
+/**
+ * 意図ラベルでの絞り込み。null は絞り込みなし。
+ * 診断の ruleId が intent-registry に登録済みで、かつそのルールの全候補が
+ * 指定された意図を持つ場合のみ表示する。
+ */
+const [intentFilter, setIntentFilter] = createSignal<RefactorIntent | null>(null)
 /** Tab-memory only; deliberately never serialized to AppConfig or IndexedDB. */
 const [ignoredByDocument, setIgnoredByDocument] = createSignal<Record<string, IgnoredDiagnostic[]>>({})
 const ignoredForActiveDocument = (): readonly IgnoredDiagnostic[] => {
@@ -127,20 +136,47 @@ const derived = createRoot(() => {
 
   const filteredDiagnostics = createMemo<Diagnostic[]>(() => {
     const smell = smellFilter()
+    const intent = intentFilter()
+    const text = documentText()
     const bySmell = smell === null
       ? diagnostics()
       : diagnostics().filter((d) => getProseSmellForRule(d.ruleId) === smell)
+    const byIntent = intent === null
+      ? bySmell
+      : bySmell.filter((d) => {
+          const candidates = fixCandidates(d)
+          if (candidates.length === 0) return false
+          const map = getIntentMapForRule(d.ruleId, text.slice(d.start, d.end), candidates)
+          if (map === undefined) return false
+          for (const c of candidates) {
+            if (map.get(c) !== intent) return false
+          }
+          return true
+        })
     const filter = severityFilter()
-    if (filter === 'all') return bySmell
-    return bySmell.filter((d) => d.severity === filter)
+    if (filter === 'all') return byIntent
+    return byIntent.filter((d) => d.severity === filter)
   })
 
-  /** スメル絞り込み後の深刻度別件数 (フィルタタブの表示と一致させる) */
+  /** スメル・意図絞り込み後の深刻度別件数 (フィルタタブの表示と一致させる) */
   const filteredCounts = createMemo(() => {
     const smell = smellFilter()
+    const intent = intentFilter()
+    const text = documentText()
     const counts = { error: 0, warning: 0, info: 0 }
     for (const d of diagnostics()) {
       if (smell !== null && getProseSmellForRule(d.ruleId) !== smell) continue
+      if (intent !== null) {
+        const candidates = fixCandidates(d)
+        if (candidates.length === 0) continue
+        const map = getIntentMapForRule(d.ruleId, text.slice(d.start, d.end), candidates)
+        if (map === undefined) continue
+        let allMatch = true
+        for (const c of candidates) {
+          if (map.get(c) !== intent) { allMatch = false; break }
+        }
+        if (!allMatch) continue
+      }
       counts[d.severity]++
     }
     return counts
@@ -386,6 +422,8 @@ export const appState = {
   smellFilter,
   setSmellFilter,
   toggleSmellFilter,
+  intentFilter,
+  setIntentFilter,
   selectedDiagnosticId,
   setSelectedDiagnosticId,
   activeRuleErrors,

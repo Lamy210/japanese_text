@@ -19,7 +19,7 @@ import { getProseSmellForRule, PROSE_SMELL_META } from '../core/rules/smell-mapp
 import { describeDiagnostic } from '../core/diagnostic-insight'
 import type { RewriteEvaluation } from '../core/rewrite/evaluate'
 import { rankRewriteCandidates } from '../core/rewrite/ranking'
-import { INTENT_LABELS } from '../core/refactor/types'
+import { INTENT_LABELS, type RefactorIntent } from '../core/refactor/types'
 import { getIntentMapForRule } from '../core/refactor/intent-registry'
 
 const SEVERITY_META: Record<string, { icon: string; label: string }> = {
@@ -46,6 +46,7 @@ export function DiagnosticsPanel() {
   const counts = () => appState.filteredCounts()
   const filter = () => appState.severityFilter()
   const smell = () => appState.smellFilter()
+  const intent = () => appState.intentFilter()
   const diagnostics = () => appState.filteredDiagnostics()
   const ruleErrors = () => appState.activeRuleErrors()
   const ignored = () => appState.ignoredForActiveDocument()
@@ -104,20 +105,56 @@ export function DiagnosticsPanel() {
               </button>
             )}
           </For>
+          <select
+            class="intent-filter-select"
+            value={intent() ?? ''}
+            onChange={(e) => {
+              const v = e.currentTarget.value
+              appState.setIntentFilter(v === '' ? null : v as RefactorIntent)
+            }}
+            aria-label="意図ラベルで絞り込み"
+            title="候補の意図ラベルで診断を絞り込みます"
+          >
+            <option value="">意図で絞り込み…</option>
+            <For each={Object.entries(INTENT_LABELS) as Array<[RefactorIntent, string]>}>
+              {([key, label]) => (
+                <option value={key}>{label}</option>
+              )}
+            </For>
+          </select>
         </div>
-        <Show when={smell() !== null}>
+        <Show when={smell() !== null || intent() !== null}>
           <div class="active-filter-row">
-            <span class="active-filter-label">スメルで絞り込み中:</span>
-            <button
-              type="button"
-              class="filter-chip"
-              title="クリックで絞り込みを解除"
-              aria-label={`「${PROSE_SMELL_META[smell()!].label}」の絞り込みを解除`}
-              onClick={() => appState.setSmellFilter(null)}
-            >
-              {PROSE_SMELL_META[smell()!].label}
-              <span aria-hidden="true">✕</span>
-            </button>
+            <Show when={smell() !== null}>
+              <>
+                <span class="active-filter-label">スメルで絞り込み中:</span>
+                <button
+                  type="button"
+                  class="filter-chip"
+                  title="クリックで絞り込みを解除"
+                  aria-label={`「${PROSE_SMELL_META[smell()!].label}」の絞り込みを解除`}
+                  onClick={() => appState.setSmellFilter(null)}
+                >
+                  {PROSE_SMELL_META[smell()!].label}
+                  <span aria-hidden="true">✕</span>
+                </button>
+              </>
+            </Show>
+            <Show when={intent() !== null}>
+              <>
+                <span class="active-filter-label">意図で絞り込み中:</span>
+                <button
+                  type="button"
+                  class="filter-chip"
+                  title="クリックで絞り込みを解除"
+                  aria-label={`「${INTENT_LABELS[intent()!]}」の絞り込みを解除`}
+                  onClick={() => appState.setIntentFilter(null)}
+                >
+                  {INTENT_LABELS[intent()!]}
+                  <span aria-hidden="true">✕</span>
+                </button>
+              </>
+            </Show>
           </div>
         </Show>
         <Show when={safeFixCount() > 0}>
