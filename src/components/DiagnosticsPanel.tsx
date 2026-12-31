@@ -19,6 +19,8 @@ import { getProseSmellForRule, PROSE_SMELL_META } from '../core/rules/smell-mapp
 import { describeDiagnostic } from '../core/diagnostic-insight'
 import type { RewriteEvaluation } from '../core/rewrite/evaluate'
 import { rankRewriteCandidates } from '../core/rewrite/ranking'
+import { INTENT_LABELS } from '../core/refactor/types'
+import { getIntentMapForRule } from '../core/refactor/intent-registry'
 
 const SEVERITY_META: Record<string, { icon: string; label: string }> = {
   error: { icon: '✕', label: 'Error' },
@@ -303,8 +305,13 @@ function AlternativePicker(props: { diagnostic: Diagnostic }) {
   const [preferredIndex, setPreferredIndex] = createSignal<number | null>(null)
   /** 修正対象範囲の原文 */
   const original = (): string => appState.documentText().slice(d.start, d.end)
+  /** 候補テキスト → 意図ラベルのマップ（ルールが提供する場合のみ） */
+  const intentMap = createMemo(() => getIntentMapForRule(d.ruleId, original(), candidates()))
   /** 評価スコア降順の候補一覧 (同点は元の候補順) */
-  const ranked = createMemo(() => rankRewriteCandidates(original(), candidates(), { ruleId: d.ruleId }))
+  const ranked = createMemo(() => rankRewriteCandidates(original(), candidates(), {
+    ruleId: d.ruleId,
+    intentMap: intentMap() ?? undefined
+  }))
   /** 選択中の候補。未選択ならスコア最上位を選ぶ */
   const selectedEntry = createMemo(() => {
     const list = ranked()
@@ -316,6 +323,14 @@ function AlternativePicker(props: { diagnostic: Diagnostic }) {
   /** 保護要素・否定・条件などの安全評価 */
   const evaluation = (): RewriteEvaluation => selectedEntry()?.evaluation ?? PASS_EVALUATION
   const blocked = (): boolean => evaluation().status === 'reject'
+  /** 選択中候補の意図ラベル（候補メタデータ優先、なければルール推定） */
+  const intentLabel = createMemo(() => {
+    const entry = selectedEntry()
+    const intent = entry?.intent
+    if (intent !== undefined) return INTENT_LABELS[intent] ?? null
+    // フォールバック: ルール単位推定は廃止し、メタデータなしなら非表示
+    return null
+  })
 
   return (
     <>
@@ -351,7 +366,9 @@ function AlternativePicker(props: { diagnostic: Diagnostic }) {
           <For each={ranked()}>
             {(entry) => (
               <option value={entry.index}>
-                {entry.candidate === '' ? '(削除)' : entry.candidate}（{CANDIDATE_STATUS_LABEL[entry.evaluation.status]}）
+                {entry.candidate === '' ? '(削除)' : entry.candidate}
+                （{CANDIDATE_STATUS_LABEL[entry.evaluation.status]}
+                {entry.intent ? ` / ${INTENT_LABELS[entry.intent]}` : ''}）
               </option>
             )}
           </For>
@@ -376,6 +393,11 @@ function AlternativePicker(props: { diagnostic: Diagnostic }) {
         >
           {CANDIDATE_STATUS_LABEL[evaluation().status]}
         </span>
+        <Show when={intentLabel()}>
+          <span class="candidate-intent" title="この候補の意図">
+            {intentLabel()}
+          </span>
+        </Show>
       </Show>
     </div>
     <Show when={evaluation().status !== 'pass'}>
