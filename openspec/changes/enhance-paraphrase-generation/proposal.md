@@ -58,6 +58,10 @@ Sudachi 同義語辞書・WordNet は条件付き、Simple PPDB は継続採用�
 - [x] 意図ラベル付きランキング（commit 830030e）
 - [x] 重複文統合の安全化と類似文検出（commit aaeb4d0, 1ba3436）
 - [x] 段落分割候補（commit 1e07a62）
+- [x] 意図フィルタ UI（commit e8ccc9c）
+- [x] demonstrative-provider tsc エラー解消（commit 9f8d2a1）
+- [x] normal-text コーパス拡張（commit 331c006）
+- [x] ~~用語説明追加候補~~ — N/A: TermEntry に正式名称フィールドがなく、空欄テンプレートだけでは有用性が低いため。用語集の拡張後に再検討
 
 ## 依存関係
 `implement-diagnostic-inspector-and-rewrite-safety`、`implement-rewrite-quality-evaluation`。
