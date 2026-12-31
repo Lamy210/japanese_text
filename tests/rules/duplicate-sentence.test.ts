@@ -69,4 +69,28 @@ describe('style/duplicate-sentence', () => {
   test('minimal プリセットには含まれない', () => {
     expect(getPreset('minimal')?.rules[id]).toBeUndefined()
   })
+
+  test('直前に接続詞がある重複文は診断のみ（fixKind: none）', () => {
+    const text = '本日の会議は中止となりました。また、本日の会議は中止となりました。'
+    const diagnostics = run(text)
+    expect(diagnostics).toHaveLength(1)
+    expect(diagnostics[0]!.fixKind).toBe('none')
+    expect(diagnostics[0]!.replacement).toBeUndefined()
+  })
+
+  test('直後に指示語で始まる文がある重複文は診断のみ（fixKind: none）', () => {
+    const text = '本日の会議は中止となりました。本日の会議は中止となりました。この件は担当者にも共有済みです。'
+    const diagnostics = run(text)
+    expect(diagnostics).toHaveLength(1)
+    expect(diagnostics[0]!.fixKind).toBe('none')
+    expect(diagnostics[0]!.replacement).toBeUndefined()
+  })
+
+  test('接続詞も指示語もない重複文は suggestion のまま', () => {
+    const text = 'サーバーを再起動してください。サーバーを再起動してください。'
+    const diagnostics = run(text)
+    expect(diagnostics).toHaveLength(1)
+    expect(diagnostics[0]!.fixKind).toBe('suggestion')
+    expect(diagnostics[0]!.replacement).toBe('')
+  })
 })
