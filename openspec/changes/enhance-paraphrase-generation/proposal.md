@@ -64,6 +64,8 @@ Sudachi 同義語辞書・WordNet は条件付き、Simple PPDB は継続採用�
 - [x] ~~用語説明追加候補~~ — N/A: TermEntry に正式名称フィールドがなく、空欄テンプレートだけでは有用性が低いため。用語集の拡張後に再検討
 - [x] 曖昧要求の具体化テンプレート（commit 747c9da）— weak-specification / unclear-requirement の全26エントリに空欄テンプレートを付与。`suggestion` のみ・値は捏造しない・intent は plainer
 - [x] 意図フィルタ UI の E2E テスト追加（commit d239501）
+- [x] 表形式化・文結合・条件分離・語順変更の実現可能性調査（commit c47a1b5）— sasara (係り受け), Ruri v3 30m (埋め込み), ja-nli-v1 (NLI) がブラウザ内で利用可能。語順変更は「診断のみ」推奨。詳細は `docs/research/p26-p27-feasibility.md`
+- [x] 外部 LLM オプトイン設計メモ（commit c47a1b5）— localhost デーモン連携（パターンB）を推奨。既定オフ・送信前プレビュー・suggestion 限定。詳細は `docs/research/p26-p27-feasibility.md`
 
 ## 依存関係
 `implement-diagnostic-inspector-and-rewrite-safety`、`implement-rewrite-quality-evaluation`。
