@@ -93,4 +93,36 @@ describe('style/duplicate-sentence', () => {
     expect(diagnostics[0]!.fixKind).toBe('suggestion')
     expect(diagnostics[0]!.replacement).toBe('')
   })
+
+  test('類似文を検出して info 診断を出す（fixKind: none）', () => {
+    const text = '本日の会議は中止となりました。本日の会議は延期となりました。'
+    const diagnostics = run(text)
+    const similar = diagnostics.filter(d => d.message.includes('類似する文'))
+    expect(similar).toHaveLength(1)
+    expect(similar[0]!.fixKind).toBe('none')
+    expect(similar[0]!.message).toMatch(/\d+%/)
+  })
+
+  test('類似度が閾値未満の文は報告しない', () => {
+    const text = '本日の会議は中止となりました。明日のランチはカレーです。'
+    const diagnostics = run(text)
+    const similar = diagnostics.filter(d => d.message.includes('類似する文'))
+    expect(similar).toEqual([])
+  })
+
+  test('完全一致の文は類似文ではなく重複文として報告される', () => {
+    const text = '本日の会議は中止となりました。本日の会議は中止となりました。'
+    const diagnostics = run(text)
+    const similar = diagnostics.filter(d => d.message.includes('類似する文'))
+    const duplicate = diagnostics.filter(d => d.message.includes('同じ文が繰り返されています'))
+    expect(similar).toEqual([])
+    expect(duplicate).toHaveLength(1)
+  })
+
+  test('離れた文の類似は報告しない（隣接ウィンドウ外）', () => {
+    const text = '本日の会議は中止となりました。関係ない文が一つ入ります。もう一つ関係ない文です。本日の会議は延期となりました。'
+    const diagnostics = run(text)
+    const similar = diagnostics.filter(d => d.message.includes('類似する文'))
+    expect(similar).toEqual([])
+  })
 })

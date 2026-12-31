@@ -28,6 +28,37 @@ const CONTEXTUAL_CONNECTOR = /^(?:また|さらに|そして|なお|ただし|�
  */
 const LEADING_CONNECTOR = /^(?:また|さらに|そして|なお|ただし|しかし|したがって|ゆえに|つまり|すなわち)[、,]\s*/
 
+/**
+ * 類似文検出の Jaccard 閾値。
+ * 文字 trigram は1文字の変更が3 gram に波及するため、
+ * 研究 doc §3.5 の「60%」は意味リスク判定の目安として残しつつ、
+ * 検出用には 0.5 を使う（15文字の文で2文字違い ≈ 0.53 を拾える水準）。
+ */
+const SIMILARITY_THRESHOLD = 0.5
+
+/** 類似文を検索する隣接文のウィンドウサイズ（前後N文） */
+const NEIGHBOR_WINDOW = 2
+
+/** 文字 trigram を生成する */
+function charTrigrams(text: string): Set<string> {
+  const grams = new Set<string>()
+  for (let i = 0; i <= text.length - 3; i++) {
+    grams.add(text.slice(i, i + 3))
+  }
+  return grams
+}
+
+/** Jaccard 類似度を計算する */
+function jaccardSimilarity(a: Set<string>, b: Set<string>): number {
+  if (a.size === 0 && b.size === 0) return 1
+  let intersection = 0
+  for (const gram of a) {
+    if (b.has(gram)) intersection++
+  }
+  const union = a.size + b.size - intersection
+  return union === 0 ? 0 : intersection / union
+}
+
 function normalizeSentence(text: string): string {
   return text.trim().replace(/\s+/g, ' ')
 }
@@ -98,6 +129,53 @@ export const duplicateSentenceRule: CoreRule = {
         replacement: hasContextualNeighbor || hasLeadingConnector ? undefined : ''
       })
     }
+
+    // 類似文の検出（隣接文ウィンドウ内、完全一致を除く）
+    const eligibleSentences: Array<{ idx: number; key: string; start: number; end: number }> = []
+    for (let i = 0; i < sentences.length; i++) {
+      const s = sentences[i]!
+      const masked = ctx.maskedText.slice(s.start, s.end)
+      if (masked.includes('\uFFFF')) continue
+      const original = ctx.text.slice(s.start, s.end)
+      const ts = original.length - original.trimStart().length
+      const te = original.trimEnd().length
+      const body = original.slice(ts, te)
+      if (body.length < MIN_LENGTH) continue
+      const normalized = normalizeSentence(body).replace(LEADING_CONNECTOR, '')
+      if (normalized.length < MIN_LENGTH) continue
+      // 行頭構造マーカーのチェック
+      const bodyStart = s.start + ts
+      const lineStart = ctx.text.lastIndexOf('\n', bodyStart - 1) + 1
+      const nextNewline = ctx.maskedText.indexOf('\n', bodyStart)
+      const line = ctx.maskedText.slice(lineStart, nextNewline === -1 ? undefined : nextNewline)
+      if (SKIP_LINE_START.test(line)) continue
+      eligibleSentences.push({ idx: i, key: normalized, start: s.start + ts, end: s.start + te })
+    }
+
+    const reportedSimilarPairs = new Set<string>()
+    for (let i = 0; i < eligibleSentences.length; i++) {
+      const a = eligibleSentences[i]!
+      const trigramsA = charTrigrams(a.key)
+      for (let j = i + 1; j < eligibleSentences.length && j <= i + NEIGHBOR_WINDOW; j++) {
+        const b = eligibleSentences[j]!
+        if (a.key === b.key) continue // 完全一致は上記ループで処理済み
+        const pairKey = `${a.start}:${b.start}`
+        if (reportedSimilarPairs.has(pairKey)) continue
+        const trigramsB = charTrigrams(b.key)
+        const similarity = jaccardSimilarity(trigramsA, trigramsB)
+        if (similarity >= SIMILARITY_THRESHOLD) {
+          reportedSimilarPairs.add(pairKey)
+          const pct = Math.round(similarity * 100)
+          results.push({
+            start: b.start,
+            end: b.end,
+            message: `類似する文が近くにありました（${pct}%）:「${truncate(a.key, 20)}」。意図的な繰り返しでないか確認してください。`,
+            fixKind: 'none'
+          })
+        }
+      }
+    }
+
     return results
   }
 }
