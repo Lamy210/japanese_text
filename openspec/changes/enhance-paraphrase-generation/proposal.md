@@ -53,9 +53,9 @@ Sudachi 同義語辞書・WordNet は条件付き、Simple PPDB は継続採用�
 - 既存の Safe Fix と候補ピッカーに回帰がない。
 
 ## 実装タスク
-- [ ] 名詞化動作の動詞化候補の安全化
-- [ ] 条件節分離の候補生成
-- [ ] 意図ラベル付きランキング
+- [x] 名詞化動作の動詞化候補の安全化（commit 830030e）
+- [x] ~~条件節分離の候補生成~~ — N/A: research doc §1 の方針通り診断専用に留めるべき領域として削除
+- [x] 意図ラベル付きランキング（commit 830030e）
 
 ## 依存関係
 `implement-diagnostic-inspector-and-rewrite-safety`、`implement-rewrite-quality-evaluation`。
