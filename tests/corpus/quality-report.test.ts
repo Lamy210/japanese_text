@@ -54,7 +54,7 @@ describe('quality report builder', () => {
     expect(Object.keys(report.quality.summary.perRule)).toHaveLength(10)
     expect(report.quality.mismatches).toEqual([])
     expect(report.normalText.corpusId).toBe('normal-text-v1')
-    expect(report.normalText.cases).toBe(32)
+    expect(report.normalText.cases).toBe(38)
     expect(report.normalText.genres).toHaveLength(8)
     expect(report.normalText.diagnostics).toEqual([])
     expect(report.normalText.falseAlarmCases).toBe(0)
@@ -90,7 +90,7 @@ describe('quality report builder', () => {
     expect(markdown).toContain('| `wording/double-honorific` |')
     expect(markdown).toContain('| development |')
     expect(markdown).toContain('| holdout |')
-    expect(markdown).toContain('診断 0 件（誤警告 0 / 32、0.0%）')
+    expect(markdown).toContain('診断 0 件（誤警告 0 / 38、0.0%）')
     expect(markdown).toContain('## 3. 言い換え候補評価コーパス v1')
     expect(markdown).toContain('`rewrite-fixture-hash`')
     expect(markdown).toContain('ケース数: 17（pass 5 / warn 5 / reject 7）')
@@ -114,7 +114,7 @@ describe('quality report builder', () => {
           message: 'demo'
         }],
         falseAlarmCases: 1,
-        falseAlarmRate: 1 / 32
+        falseAlarmRate: 1 / 38
       }
     }
     const markdown = formatQualityMarkdown(withAlarm)

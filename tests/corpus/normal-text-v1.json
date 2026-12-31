@@ -33,6 +33,12 @@
     { "id": "version-consistent-1", "genre": "technical", "group": "normal", "text": "v2.0で検索を追加しました。v2.1で表示を調整しました。" },
     { "id": "units-consistent-1", "genre": "technical", "group": "normal", "text": "ファイルサイズは10MBです。詳細は https://example.com/spec を参照してください。上限は100MBです。" },
     { "id": "list-1", "genre": "business", "group": "normal", "text": "確認項目は次のとおりです。\n\n- 入力内容を確認します。\n- 送信先を確認します。\n- 実行日時を確認します。\n" },
-    { "id": "email-signature-1", "genre": "business", "group": "normal", "text": "以上、よろしくお願いいたします。\n\n開発チーム" }
+    { "id": "email-signature-1", "genre": "business", "group": "normal", "text": "以上、よろしくお願いいたします。\n\n開発チーム" },
+    { "id": "paragraph-short-no-split", "genre": "general", "group": "normal", "text": "最初に確認します。次に調査します。しかし結果は異なりました。" },
+    { "id": "paragraph-structured-separator", "genre": "technical", "group": "normal", "text": "設計方針を決定しました。\n\n## 次のステップ\n\n実装を開始します。テストを追加します。ドキュメントを更新します。" },
+    { "id": "paragraph-no-discourse-marker", "genre": "report", "group": "normal", "text": "進捗を確認しました。作業を継続します。結果を報告します。完了まで進めます。" },
+    { "id": "similar-sentences-natural-greeting", "genre": "business", "group": "normal", "text": "お世話になっております。本日は打ち合わせのお時間をいただきありがとうございます。引き続きよろしくお願いいたします。" },
+    { "id": "similar-sentences-list-context", "genre": "technical", "group": "normal", "text": "設定手順は次のとおりです。\n\n1. 設定ファイルを開きます。\n2. 値を変更します。\n3. ファイルを保存します。\n" },
+    { "id": "quote-with-discourse-marker", "genre": "general", "group": "normal", "text": "担当者から「しかしこの方針では対応できない」という指摘がありました。検討が必要です。" }
   ]
 }
