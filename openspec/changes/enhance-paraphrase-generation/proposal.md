@@ -62,6 +62,8 @@ Sudachi 同義語辞書・WordNet は条件付き、Simple PPDB は継続採用�
 - [x] demonstrative-provider tsc エラー解消（commit 9f8d2a1）
 - [x] normal-text コーパス拡張（commit 331c006）
 - [x] ~~用語説明追加候補~~ — N/A: TermEntry に正式名称フィールドがなく、空欄テンプレートだけでは有用性が低いため。用語集の拡張後に再検討
+- [x] 曖昧要求の具体化テンプレート（commit 747c9da）— weak-specification / unclear-requirement の全26エントリに空欄テンプレートを付与。`suggestion` のみ・値は捏造しない・intent は plainer
+- [x] 意図フィルタ UI の E2E テスト追加（commit d239501）
 
 ## 依存関係
 `implement-diagnostic-inspector-and-rewrite-safety`、`implement-rewrite-quality-evaluation`。
