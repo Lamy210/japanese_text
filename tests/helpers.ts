@@ -49,6 +49,7 @@ export function runSingleRule(ruleId: string, text: string, config: AppConfig): 
       column: pos.column,
       fixKind: raw.fixKind ?? 'none',
       replacement: raw.replacement,
+      alternatives: raw.alternatives,
       documentation: rule.description,
       source
     }

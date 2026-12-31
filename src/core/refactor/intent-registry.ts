@@ -86,3 +86,23 @@ registerIntentProvider({
     return map
   }
 })
+
+/** weak-specification: 曖昧な仕様の具体化テンプレートは 'plainer' */
+registerIntentProvider({
+  ruleId: 'style/weak-specification',
+  getIntentMap(_original: string, candidates: readonly string[]) {
+    const map = new Map<string, RefactorIntent>()
+    for (const c of candidates) map.set(c, 'plainer')
+    return map
+  }
+})
+
+/** unclear-requirement: 不明確な要件の具体化テンプレートは 'plainer' */
+registerIntentProvider({
+  ruleId: 'style/unclear-requirement',
+  getIntentMap(_original: string, candidates: readonly string[]) {
+    const map = new Map<string, RefactorIntent>()
+    for (const c of candidates) map.set(c, 'plainer')
+    return map
+  }
+})

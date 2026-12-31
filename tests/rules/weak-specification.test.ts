@@ -3,6 +3,7 @@ import { runSingleRule, testConfig } from '../helpers'
 import { getPreset } from '../../src/core/config/presets'
 import { collectSafeFixes } from '../../src/core/formatter/formatter'
 import { getProseSmellForRule, IMPLEMENTED_SMELLS } from '../../src/core/rules/smell-mapping'
+import { getIntentMapForRule } from '../../src/core/refactor/intent-registry'
 
 const id = 'style/weak-specification'
 const check = (text: string) => runSingleRule(id, text, testConfig())
@@ -32,8 +33,11 @@ describe('style/weak-specification: 弱い仕様表現', () => {
     const d = diagnostics[0]!
     expect(text.slice(d.start, d.end)).toBe(phrase)
     expect(d.ruleId).toBe(id)
-    // 文脈依存のため自動修正はしない
-    expect(d.fixKind).toBe('none')
+    // 空欄テンプレートを suggestion として提示する（自動適用はされない）
+    expect(d.fixKind).toBe('suggestion')
+    expect(d.alternatives).toBeDefined()
+    expect(d.alternatives!.length).toBeGreaterThanOrEqual(1)
+    expect(d.alternatives![0]).toMatch(/^\[/)
     expect(d.replacement).toBeUndefined()
     expect(collectSafeFixes(diagnostics)).toEqual([])
   })
@@ -88,5 +92,35 @@ describe('style/weak-specification: 弱い仕様表現', () => {
   test('Prose Smell「曖昧な要件」にマップされる', () => {
     expect(getProseSmellForRule(id)).toBe('weak-specification')
     expect(IMPLEMENTED_SMELLS).toContain('weak-specification')
+  })
+
+  test('P2-5: テンプレートはプレースホルダーのみで数値や日付を捏造しない', () => {
+    const diagnostics = check('適切に処理する。必要に応じて変更する。')
+    expect(diagnostics.length).toBeGreaterThanOrEqual(2)
+    for (const d of diagnostics) {
+      expect(d.fixKind).toBe('suggestion')
+      expect(d.alternatives).toBeDefined()
+      // replacement は設定しない（ピッカーUI用 alternatives のみ）
+      expect(d.replacement).toBeUndefined()
+      for (const alt of d.alternatives!) {
+        // 角括弧のプレースホルダーを含む
+        expect(alt).toMatch(/\[.+\]/)
+        // 具体的な数値や日付を含まない
+        expect(alt).not.toMatch(/\d{4}[-\/年]/)
+        expect(alt).not.toMatch(/\d+[%％秒分時間回個件]/)
+      }
+    }
+  })
+
+  test('P2-5: 候補の意図は plainer として登録されている', () => {
+    const diagnostics = check('適切に処理する。')
+    expect(diagnostics).toHaveLength(1)
+    const d = diagnostics[0]!
+    expect(d.alternatives).toBeDefined()
+    const intentMap = getIntentMapForRule(id, '適切に', d.alternatives!)
+    expect(intentMap).toBeDefined()
+    for (const alt of d.alternatives!) {
+      expect(intentMap!.get(alt)).toBe('plainer')
+    }
   })
 })

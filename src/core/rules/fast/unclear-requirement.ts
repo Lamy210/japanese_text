@@ -12,56 +12,70 @@ import type { CoreRule, RawDiagnostic } from '../../types'
 interface UnclearRequirementEntry {
   pattern: RegExp
   note: string
+  /** 空欄テンプレート（プレースホルダーのみ・値は捏造しない） */
+  template?: string
 }
 
 const ENTRIES: readonly UnclearRequirementEntry[] = [
   {
     pattern: /要検討|検討中|検討予定/g,
-    note: '検討の結果どう扱うかが不明確です。決定条件と期限を記述してください。'
+    note: '検討の結果どう扱うかが不明確です。決定条件と期限を記述してください。',
+    template: '[決定条件と期限を記述]'
   },
   {
     pattern: /(?:する|した|される)予定/g,
-    note: '実施時期や条件が不明確です。期限と判断条件を記述してください。'
+    note: '実施時期や条件が不明確です。期限と判断条件を記述してください。',
+    template: '[期限と判断条件を記述]'
   },
   {
     pattern: /可能性があ(?:る|ります)|可能性が高い/g,
-    note: '判断基準が不明確です。どの条件でそう判断するかを記述してください。'
+    note: '判断基準が不明確です。どの条件でそう判断するかを記述してください。',
+    template: '[判断条件を記述]'
   },
   {
     pattern: /なるべく|できるだけ/g,
-    note: '上限や優先順位が不明確です。達成すべき数値や条件を記述してください。'
+    note: '上限や優先順位が不明確です。達成すべき数値や条件を記述してください。',
+    template: '[達成すべき数値や条件を記述]'
   },
   {
     pattern: /必要(?:なら|であれば)/g,
-    note: '誰が何を基準に判断するかが不明確です。判断条件を記述してください。'
+    note: '誰が何を基準に判断するかが不明確です。判断条件を記述してください。',
+    template: '[判断条件を記述]の場合に'
   },
   {
     pattern: /任意(?:で|に)/g,
-    note: '必須か任意かの区別と既定値が不明確です。対象と既定動作を記述してください。'
+    note: '必須か任意かの区別と既定値が不明確です。対象と既定動作を記述してください。',
+    template: '[必須または任意を指定]（既定: [既定値を記述]）'
   },
   {
     pattern: /未定(?!義)|(?<![A-Za-z])TBD(?![A-Za-z])/g,
-    note: '値や期限が未確定です。確定時期と決定者を記述してください。'
+    note: '値や期限が未確定です。確定時期と決定者を記述してください。',
+    template: '[確定時期と決定者を記述]'
   },
   {
     pattern: /後日(?!談)|そのうち/g,
-    note: '時期が不明確です。具体的な期限を記述してください。'
+    note: '時期が不明確です。具体的な期限を記述してください。',
+    template: '[具体的な期限を記述]'
   },
   {
     pattern: /目指(?:す|します)|目標と(?:する|します)/g,
-    note: '達成基準が不明確です。測定できる指標を記述してください。'
+    note: '達成基準が不明確です。測定できる指標を記述してください。',
+    template: '[測定可能な指標を記述]'
   },
   {
     pattern: /使いやすい|分かりやすい|見やすい|読みやすい/g,
-    note: '評価基準が主観的です。誰が何を測って判断するかを記述してください。'
+    note: '評価基準が主観的です。誰が何を測って判断するかを記述してください。',
+    template: '[評価基準と測定方法を記述]'
   },
   {
     pattern: /適度(?:に|な)/g,
-    note: '程度が不明確です。上下限を数値で記述してください。'
+    note: '程度が不明確です。上下限を数値で記述してください。',
+    template: '[下限値]〜[上限値]'
   },
   {
     pattern: /別途/g,
-    note: '参照先が不明確です。どこに記載されているかを明記してください。'
+    note: '参照先が不明確です。どこに記載されているかを明記してください。',
+    template: '[参照先を明記]'
   }
 ]
 
@@ -85,12 +99,16 @@ export const unclearRequirementRule: CoreRule = {
         const span = `${start}:${end}`
         if (seenSpans.has(span)) continue
         seenSpans.add(span)
-        results.push({
+        const diagnostic: RawDiagnostic = {
           start,
           end,
           message: `不明確な要件「${match[0]}」: ${entry.note}`,
-          fixKind: 'none'
-        })
+          fixKind: entry.template ? 'suggestion' : 'none'
+        }
+        if (entry.template) {
+          diagnostic.alternatives = [entry.template]
+        }
+        results.push(diagnostic)
       }
     }
     return results.sort((a, b) => a.start - b.start || a.end - b.end)
