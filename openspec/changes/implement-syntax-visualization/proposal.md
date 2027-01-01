@@ -28,10 +28,15 @@ CodeMirror 上で品詞ハイライト・複雑性 Gutter・Markdown プレビ�
 - 描画は軽量。大文書では選択文のみ表示。
 
 ## アーキテクチャ
-`SyntaxProvider` インターフェースを定義し、簡易 Provider は fast ルールのマーカーと文分割を利用。UI はエディタ選択と連動するパネル。
+`SyntaxProvider` インターフェースを定義し、以下の2つの Provider を用意する:
+- **SimpleSyntaxProvider**: fast ルールのマーカーと文分割を利用するフォールバック実装（係り受け解析不要）
+- **SasaraSyntaxProvider**: sasara を用いた文節単位係り受け解析（optional、ロード失敗時は SimpleSyntaxProvider にフォールバック）
+
+Lindera WASM の `MorphToken` は `sasara-adapter.ts` で kuromoji トークン形式に変換して `parseSync()` に渡す。UI はエディタ選択と連動するパネル。
 
 ## OSS選定
-係り受け解析は GiNZA/KWJA をサーバー/ローカルPythonオプションとして研究調査済み。ブラウザ標準は現時点で未採用。
+- **sasara（簓）**: ブラウザ内係り受け解析の optional provider として採用検討。~460KB の線形モデル、UAS 86.7%（GSD）、0.1ms/sent。MIT（コード）/ CC BY-SA 4.0（モデル）。PoC 完了（commit `95e5635`）。詳細は `docs/research/syntax-visualization-reevaluation.md`
+- GiNZA/KWJA は引き続きサーバー/ローカル Python オプションとして研究調査済み。ブラウザ標準としては不採用（`docs/research/dependency-parsing-decision.md`）
 
 ## UI仕様
 選択文の「節構造」「条件」「主語候補」をカード表示。図は1経路のみ。
@@ -50,12 +55,18 @@ Provider なし・文が長すぎる場合は省略表示。
 
 ## 受入条件
 - 選択文の構造が説明可能で、診断ジャンプと整合する。
-- 係り受け Provider 未導入でも動作する。
+- 係り受け Provider 未導入（またはロード失敗）でも SimpleSyntaxProvider で動作する。
+- sasara 使用時は CC BY-SA 4.0 の帰属表示が Settings UI と NOTICE ファイルに含まれる。
+- ブラウザ内での sasara 推論がデバウンス時間内に完了する（既存 NLP Worker のタイムアウトに収まる）。
 
 ## 実装タスク
-- [ ] SyntaxProvider インターフェース
-- [ ] 簡易節構造抽出
-- [ ] 選択連動 UI
+- [x] ~~sasara PoC（Lindera ↔ kuromoji トークン変換アダプタ）~~ — commit `95e5635`
+- [ ] SyntaxProvider インターフェース定義
+- [ ] SimpleSyntaxProvider（fast ルールベースのフォールバック）
+- [ ] SasaraSyntaxProvider（ブラウザ内モデル配布 + Vite ビルド統合）
+- [ ] CC BY-SA 4.0 ライセンス対応（NOTICE ファイル + Settings UI 表示）
+- [ ] 節構造・条件節・主語候補の抽出ロジック（sasara Bunsetsu ツリー → SyntaxView マッピング）
+- [ ] 選択連動 UI（DiagnosticsPanel / SyntaxView カード表示）
 
 ## 依存関係
 `integrate-japanese-linguistic-providers`。
