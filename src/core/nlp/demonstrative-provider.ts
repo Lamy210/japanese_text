@@ -16,6 +16,7 @@ export const DEMONSTRATIVE_DENSITY_RULE_ID = 'wording/demonstrative-density'
 
 interface DemonstrativeDiagnostic extends RawDiagnostic {
   id: string
+  ruleId: string
 }
 
 /** 指示語 (連体詞・代名詞) */
@@ -61,7 +62,7 @@ function isNounCandidate(token: MorphToken): boolean {
   if (token.pos !== 'noun') return false
   if (token.isUnknown) return false
   if (token.posDetails.some(detail => ['代名詞', '非自立', '接尾', '連体詞'].includes(detail))) return false
-  if (token.lemma.length < 2) return false
+  if (token.lemma === null || token.lemma.length < 2) return false
   return true
 }
 
