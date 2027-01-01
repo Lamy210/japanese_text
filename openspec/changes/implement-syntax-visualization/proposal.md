@@ -63,10 +63,10 @@ Provider なし・文が長すぎる場合は省略表示。
 - [x] ~~sasara PoC（Lindera ↔ kuromoji トークン変換アダプタ）~~ — commit `95e5635`
 - [x] ~~SyntaxProvider インターフェース定義~~ — commit `ae71ad5`
 - [x] ~~SimpleSyntaxProvider（fast ルールベースのフォールバック）~~ — commit `ae71ad5`
-- [ ] SasaraSyntaxProvider（ブラウザ内モデル配布 + Vite ビルド統合）
-- [ ] CC BY-SA 4.0 ライセンス対応（NOTICE ファイル + Settings UI 表示）
-- [ ] 節構造・条件節・主語候補の抽出ロジック（sasara Bunsetsu ツリー → SyntaxView マッピング）
-- [ ] 選択連動 UI（DiagnosticsPanel / SyntaxView カード表示）
+- [x] ~~SasaraSyntaxProvider（ブラウザ内モデル配布 + Vite ビルド統合）~~ — commit `06d125d`
+- [x] ~~CC BY-SA 4.0 ライセンス対応（NOTICE ファイル + Settings UI 表示）~~ — commit `06d125d`
+- [x] ~~節構造・条件節・主語候補の抽出ロジック（sasara Bunsetsu ツリー → SyntaxView マッピング）~~ — commit `d5f68b1`
+- [x] ~~選択連動 UI（DiagnosticsPanel / SyntaxView カード表示）~~ — commit `38de637`
 
 ## 依存関係
 `integrate-japanese-linguistic-providers`。
