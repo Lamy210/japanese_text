@@ -664,6 +664,16 @@ export function SettingsDialog() {
                       lindera-ipadic/LICENSE
                     </a>{' '}をご確認ください。
                   </p>
+                  <p class="settings-note">
+                    構文可視化（係り受け解析）には sasara を使用しています。sasara のコードは MIT ライセンスですが、
+                    学習済みモデル（model.json）は UD_Japanese-GSD（Megagon Labs 監修）の派生物であり、
+                    CC BY-SA 4.0 でライセンスされています。
+                    詳細はプロジェクトルートの{' '}
+                    <a href="./NOTICE" target="_blank" rel="noopener noreferrer">NOTICE</a>{' '}
+                    ファイルおよび{' '}
+                    <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>{' '}
+                    をご確認ください。
+                  </p>
                 </fieldset>
 
                 <fieldset class="field-group">

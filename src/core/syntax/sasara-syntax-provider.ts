@@ -34,9 +34,12 @@ export class SasaraSyntaxProvider implements SyntaxProvider {
   private parser: SasaraParser | null = null
   private loadPromise: Promise<boolean> | null = null
 
+  /** ブラウザ環境でのデフォルトモデル URL（Vite プラグインで public/ にコピー済み） */
+  private static readonly DEFAULT_MODEL_URL = '/dictionaries/sasara/model.json'
+
   /**
    * sasara を非同期でロードする。
-   * ブラウザ環境では modelUrl と dicPath が必須。
+   * ブラウザ環境では modelUrl が未指定時に DEFAULT_MODEL_URL を使用する。
    * Node.js 環境（テスト等）では省略可能（自動解決）。
    */
   async load(options?: { modelUrl?: string; dicPath?: string }): Promise<boolean> {
@@ -48,8 +51,12 @@ export class SasaraSyntaxProvider implements SyntaxProvider {
         // 動的 import でバンドル時の依存を遅延解決
         const sasara = await import('sasara')
         const loadOptions: Record<string, unknown> = {}
-        if (options?.modelUrl) {
-          const response = await fetch(options.modelUrl)
+        // ブラウザ環境ではデフォルトURLでモデルをfetch、Node.jsではsasaraの自動解決に委ねる
+        const modelUrl = options?.modelUrl
+          ?? (typeof window !== 'undefined' ? SasaraSyntaxProvider.DEFAULT_MODEL_URL : undefined)
+        if (modelUrl) {
+          const response = await fetch(modelUrl)
+          if (!response.ok) throw new Error(`Failed to fetch sasara model: ${response.status}`)
           loadOptions.model = await response.json()
         }
         if (options?.dicPath) {

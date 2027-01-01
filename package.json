@@ -6,6 +6,8 @@
   "packageManager": "bun@1.4.3",
   "description": "日本語文章をコードのように静的解析する、ブラウザ完結型 Linter / Formatter",
   "scripts": {
+    "predev": "mkdir -p public/dictionaries/sasara && cp node_modules/sasara/model/model.json public/dictionaries/sasara/model.json",
+    "prebuild": "mkdir -p public/dictionaries/sasara && cp node_modules/sasara/model/model.json public/dictionaries/sasara/model.json",
     "dev": "vite --port 3000 --host --strictPort 2>&1 | tee dev.log",
     "build": "vite build",
     "build:pages": "vite build --base=/japanese_text/",

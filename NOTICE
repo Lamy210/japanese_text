@@ -1,0 +1,45 @@
+Japanese Writing Toolkit - Third-Party Notices
+================================================
+
+This product includes the following third-party components:
+
+---
+
+sasara (簓) — Japanese Bunsetsu-level Dependency Parser
+Copyright (c) iatosh
+Code licensed under the MIT License.
+
+The trained model file (model/model.json) included with sasara is a derivative
+of UD_Japanese-GSD, curated by Megagon Labs, and is licensed under the
+Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0).
+
+UD_Japanese-GSD: https://github.com/UniversalDependencies/UD_Japanese-GSD
+Megagon Labs: https://megagon.ai/
+sasara repository: https://github.com/iatosh/sasara
+CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+
+Attribution notice for the sasara model:
+"This product includes a dependency parsing model derived from UD_Japanese-GSD
+(Universal Dependencies Japanese GSD treebank), curated by Megagon Labs,
+licensed under CC BY-SA 4.0."
+
+---
+
+Simple PPDB (Japanese Paraphrase Database)
+Based on work by Kajiwara & Komachi (2017).
+Licensed under CC BY-SA 3.0.
+Source: src/assets/simple-ppdb.json
+
+---
+
+Lindera WASM + IPADIC Dictionary
+Lindera code is licensed under the MIT License.
+The IPADIC dictionary has its own license terms; see:
+https://github.com/lindera/lindera/blob/main/lindera-ipadic/LICENSE
+IPADIC dictionary files are not bundled with this application and must be
+installed separately by the user with explicit consent.
+
+---
+
+For full license texts of other dependencies, see individual package licenses
+in node_modules/ or the project's package.json.
