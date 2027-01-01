@@ -17,6 +17,7 @@ import { formatDocumentAction, persistDocumentDebounced, stepDiagnostic } from '
 import { scheduleNlpAnalysis } from '../state/nlp-controller'
 import { complexityGutter, applyComplexityScores } from '../editor/complexity-gutter'
 import { scheduleComplexityAnalysis, cancelComplexityAnalysis, complexityResult } from '../state/complexity-analysis'
+import { scheduleSyntaxAnalysis } from '../state/syntax-analysis'
 import { posHighlight, applyPosTokens, clearPosTokens } from '../editor/pos-highlight'
 import '../styles/complexity-gutter.css'
 import '../styles/pos-highlight.css'
@@ -49,7 +50,11 @@ export function EditorPane() {
       extensions: [
         ...createEditorExtensions({
           onDocumentChanged: (update) => {
-            if (update.selectionSet || update.docChanged) setEditorCursor(update.state.selection.main.head)
+            if (update.selectionSet || update.docChanged) {
+              const cursor = update.state.selection.main.head
+              setEditorCursor(cursor)
+              scheduleSyntaxAnalysis(update.state.doc.toString(), cursor)
+            }
             if (!update.docChanged) return
             const text = update.state.doc.toString()
             appState.onDocumentEdited(text)

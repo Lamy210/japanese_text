@@ -21,6 +21,7 @@ import type { RewriteEvaluation } from '../core/rewrite/evaluate'
 import { rankRewriteCandidates } from '../core/rewrite/ranking'
 import { INTENT_LABELS, type RefactorIntent } from '../core/refactor/types'
 import { getIntentMapForRule } from '../core/refactor/intent-registry'
+import { currentSyntaxView, activeSyntaxProviderId } from '../state/syntax-analysis'
 
 const SEVERITY_META: Record<string, { icon: string; label: string }> = {
   error: { icon: '✕', label: 'Error' },
@@ -184,6 +185,9 @@ export function DiagnosticsPanel() {
         </div>
       </Show>
 
+      <Show when={currentSyntaxView() !== null}>
+        <SyntaxViewCard view={currentSyntaxView()!} providerId={activeSyntaxProviderId()} />
+      </Show>
       <div class="diagnostic-list" role="list" aria-label="診断リスト">
         <Show
           when={diagnostics().length > 0}
@@ -450,6 +454,79 @@ function AlternativePicker(props: { diagnostic: Diagnostic }) {
       </details>
     </Show>
     </>
+  )
+}
+
+/** 構文ビューのカード表示。選択中の文の節・条件・主語候補を表示する */
+function SyntaxViewCard(props: { view: import('../core/syntax/types').SyntaxView; providerId: string }) {
+  const CLAUSE_TYPE_LABEL: Record<string, string> = {
+    main: '主節',
+    subordinate: '従属節',
+    conditional: '条件節',
+    relative: '連体修飾節'
+  }
+  const CONDITION_KIND_LABEL: Record<string, string> = {
+    if: '条件（もし〜なら）',
+    unless: '除外（〜以外）',
+    when: '時（〜とき）',
+    while: '並行（〜ながら）',
+    because: '理由（〜ので）',
+    although: '逆接（〜けれども）'
+  }
+  return (
+    <div class="syntax-view-card" aria-label="構文解析結果">
+      <div class="syntax-view-header">
+        <h3>構文構造</h3>
+        <span class="syntax-provider-badge" title={`Provider: ${props.providerId}`}>{props.providerId}</span>
+      </div>
+      <Show when={props.view.clauses.length > 0}>
+        <div class="syntax-section">
+          <h4>節構造</h4>
+          <ul class="syntax-clause-list">
+            <For each={props.view.clauses}>
+              {(clause) => (
+                <li class={`syntax-clause syntax-clause-${clause.type}`}>
+                  <span class="syntax-clause-type">{CLAUSE_TYPE_LABEL[clause.type] ?? clause.type}</span>
+                  <span class="syntax-clause-text">{clause.text}</span>
+                </li>
+              )}
+            </For>
+          </ul>
+        </div>
+      </Show>
+      <Show when={props.view.conditions.length > 0}>
+        <div class="syntax-section">
+          <h4>条件表現</h4>
+          <ul class="syntax-condition-list">
+            <For each={props.view.conditions}>
+              {(cond) => (
+                <li class="syntax-condition">
+                  <span class="syntax-condition-kind">{CONDITION_KIND_LABEL[cond.kind] ?? cond.kind}</span>
+                  <span class="syntax-condition-text">{cond.text}</span>
+                </li>
+              )}
+            </For>
+          </ul>
+        </div>
+      </Show>
+      <Show when={props.view.subjectCandidates.length > 0}>
+        <div class="syntax-section">
+          <h4>主語候補</h4>
+          <ul class="syntax-subject-list">
+            <For each={props.view.subjectCandidates}>
+              {(subj) => (
+                <li class="syntax-subject">
+                  <span class="syntax-subject-text">{subj.text}</span>
+                  <span class="syntax-subject-confidence" title={`信頼度: ${Math.round(subj.confidence * 100)}%`}>
+                    ({Math.round(subj.confidence * 100)}%)
+                  </span>
+                </li>
+              )}
+            </For>
+          </ul>
+        </div>
+      </Show>
+    </div>
   )
 }
 
