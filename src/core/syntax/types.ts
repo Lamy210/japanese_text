@@ -7,6 +7,7 @@
  *
  * research doc §5 / OpenSpec implement-syntax-visualization に準拠。
  */
+import type { MorphToken } from '../nlp/types'
 
 /** 節（clause）の情報 */
 export interface ClauseInfo {
@@ -82,11 +83,13 @@ export interface SyntaxProvider {
    * @param text - 文のテキスト
    * @param sentenceStart - 文書全体における文の開始オフセット
    * @param sentenceEnd - 文書全体における文の終了オフセット
-   * @returns 構情情報。解析不能な場合は null
+   * @param tokens - 形態素トークン配列（オプション）。SasaraSyntaxProvider が使用
+   * @returns 構文情報。解析不能な場合は null
    */
   analyze(
     text: string,
     sentenceStart: number,
-    sentenceEnd: number
+    sentenceEnd: number,
+    tokens?: readonly MorphToken[]
   ): SyntaxView | null
 }

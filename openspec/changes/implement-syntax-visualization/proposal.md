@@ -61,8 +61,8 @@ Provider なし・文が長すぎる場合は省略表示。
 
 ## 実装タスク
 - [x] ~~sasara PoC（Lindera ↔ kuromoji トークン変換アダプタ）~~ — commit `95e5635`
-- [ ] SyntaxProvider インターフェース定義
-- [ ] SimpleSyntaxProvider（fast ルールベースのフォールバック）
+- [x] ~~SyntaxProvider インターフェース定義~~ — commit `ae71ad5`
+- [x] ~~SimpleSyntaxProvider（fast ルールベースのフォールバック）~~ — commit `ae71ad5`
 - [ ] SasaraSyntaxProvider（ブラウザ内モデル配布 + Vite ビルド統合）
 - [ ] CC BY-SA 4.0 ライセンス対応（NOTICE ファイル + Settings UI 表示）
 - [ ] 節構造・条件節・主語候補の抽出ロジック（sasara Bunsetsu ツリー → SyntaxView マッピング）
