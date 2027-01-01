@@ -10,33 +10,7 @@
  * - 主語候補: 「は」「が」助詞の直前の名詞句
  */
 import type { SyntaxProvider, SyntaxView, ClauseInfo, ConditionInfo, SubjectCandidate } from './types'
-
-/** sentence-split.ts から再利用する接続表現 */
-const DISCOURSE_STARTERS: readonly string[] = [
-  'しかし', 'また', 'さらに', 'ただし', 'なお', 'つまり', 'すなわち', 'そこで',
-  'したがって', 'そのため', 'このため', 'その結果', '一方', 'ところが', 'もっとも',
-  'ちなみに', '例えば', 'なぜなら', 'そして', 'だが', 'ところで', '要するに',
-  '具体的には', '実際に', '同時に', '逆に', '次に', '最後に', '今後'
-]
-
-/**
- * 条件表現のパターン。
- *
- * マーカー単体にマッチさせる。`.{0,30}` のような greedy な前置きを使うと
- * 1回のマッチで複数のマーカーを飲み込み、条件節が1つの巨大なスパンに
- * マージされてしまうため使わない。
- * 「が」「から」の単体は格助詞・起点と区別できないため対象外。
- */
-const CONDITION_PATTERNS: ReadonlyArray<{ pattern: RegExp; kind: ConditionInfo['kind'] }> = [
-  // 「もし〜なら/ば/たら」はマーカーが離れるため、非貪欲で対応付けする
-  { pattern: /(?:もし|仮に).+?(?:ならば|なら|れば|たら)/g, kind: 'if' },
-  { pattern: /ならば|であれば|なら/g, kind: 'if' },
-  { pattern: /(?:場合|とき|際)(?:には|は)?/g, kind: 'when' },
-  { pattern: /ので|だから|ため(?:に)?/g, kind: 'because' },
-  { pattern: /ながら|つつ/g, kind: 'while' },
-  { pattern: /(?<!ない)(?:限り|以外)(?:は)?/g, kind: 'unless' },
-  { pattern: /けれども|けれど|けど|ものの/g, kind: 'although' }
-]
+import { DISCOURSE_STARTERS, CONDITION_PATTERNS, SUBJECT_MARKER } from './patterns'
 
 /** 同一 kind で一方が他方を包含する場合、より具体的な長いスパンだけを残す */
 function dropContainedSpans(conditions: ConditionInfo[]): ConditionInfo[] {
@@ -50,9 +24,6 @@ function dropContainedSpans(conditions: ConditionInfo[]): ConditionInfo[] {
     )
   )
 }
-
-/** 主語候補の抽出: 「は」「が」の直前名詞句 */
-const SUBJECT_MARKER = /[はが]/g
 
 export class SimpleSyntaxProvider implements SyntaxProvider {
   readonly id = 'simple'
