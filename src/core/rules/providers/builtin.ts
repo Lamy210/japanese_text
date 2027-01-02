@@ -49,6 +49,8 @@ import { duplicateSentenceRule } from '../fast/duplicate-sentence'
 import { reversedNumberRangeRule } from '../fast/reversed-number-range'
 import { ambiguousRangeBoundaryRule } from '../fast/ambiguous-range-boundary'
 import { overgeneralizationRule } from '../fast/overgeneralization'
+import { repeatedModifierRule } from '../fast/repeated-modifier'
+import { excessiveModificationRule } from '../fast/excessive-modification'
 import { orderedListNumberingRule } from '../markdown/ordered-list-numbering'
 import { tableColumnsRule } from '../markdown/table-columns'
 import { unclosedCodeFenceRule } from '../markdown/unclosed-code-fence'
@@ -68,6 +70,8 @@ import { crossParagraphToneRule } from '../fast/cross-paragraph-tone'
 import { headingOrderRule } from '../markdown/heading-order'
 import { duplicateHeadingRule } from '../markdown/duplicate-heading'
 import { emptyHeadingRule } from '../markdown/empty-heading'
+import { emphasisDensityRule } from '../markdown/emphasis-density'
+import { longHeadingRule } from '../markdown/long-heading'
 import {
   createCitationNumberRule,
   createCitationComparisonRule,
@@ -142,6 +146,8 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     reversedNumberRangeRule,
     ambiguousRangeBoundaryRule,
     overgeneralizationRule,
+    repeatedModifierRule,
+    excessiveModificationRule,
     duplicateSentenceRule,
     orderedListNumberingRule,
     tableColumnsRule,
@@ -159,6 +165,8 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     headingOrderRule,
     duplicateHeadingRule,
     emptyHeadingRule,
+    emphasisDensityRule,
+    longHeadingRule,
     createCitationNumberRule(() => config.citation),
     createCitationComparisonRule(() => config.citation),
     createCitationExternalFactRule(() => config.citation),
