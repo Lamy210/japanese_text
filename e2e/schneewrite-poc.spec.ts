@@ -402,6 +402,81 @@ test.describe('SchneeWrite Phase 0+1 PoC E2E', () => {
     await expect(select).toHaveValue('')
   })
 
+  test('Syntax view card shows clause structure for the cursor sentence', async ({ page }) => {
+    // 診断パネルが表示されていることを確認（デフォルトで開いている）
+    await expect(page.locator('.diagnostics-panel')).toBeVisible({ timeout: 10_000 })
+
+    const content = page.locator('.cm-content')
+    // 先行テストの汚染を防ぐため、明示的に全選択→削除してから入力
+    await content.click()
+    await page.keyboard.press('ControlOrMeta+A')
+    await page.keyboard.press('Backspace')
+    await page.waitForTimeout(100)
+
+    await page.keyboard.type('もし雨が降るなら、会議は中止する。')
+
+    // カーソルが文末にあることを確認（構文解析はカーソル位置の文を対象にする）
+    await content.click({ position: { x: 10, y: 10 } })
+
+    // 構文解析のデバウンス (300ms) + Intl.Segmenter 初期化 + SolidJS 描画を待つ
+    await page.waitForTimeout(2000)
+
+    const card = page.locator('.syntax-view-card')
+    await expect(card).toBeVisible({ timeout: 10_000 })
+    await expect(card.getByRole('heading', { name: '構文構造' })).toBeVisible()
+    // UI は SimpleSyntaxProvider のみを使用する（sasara は未配線）
+    await expect(card.locator('.syntax-provider-badge')).toHaveText('simple')
+
+    // 節構造は色だけでなくテキストラベルで区別される
+    const clauses = card.locator('.syntax-clause')
+    expect(await clauses.count()).toBeGreaterThanOrEqual(2)
+    await expect(clauses.first().locator('.syntax-clause-type')).not.toHaveText('')
+    await expect(card.locator('.syntax-clause-text').first()).toContainText('もし雨が降るなら')
+
+    // 条件表現「もし〜なら」が if として抽出される
+    const conditions = card.locator('.syntax-condition')
+    expect(await conditions.count()).toBeGreaterThanOrEqual(1)
+    await expect(conditions.first().locator('.syntax-condition-kind')).toContainText('条件')
+
+    // 主語候補が信頼度付きで表示される（出現順に依存せず検証）
+    const subjects = card.locator('.syntax-subject')
+    expect(await subjects.count()).toBeGreaterThanOrEqual(1)
+    await expect(card.locator('.syntax-subject-text', { hasText: '会議' })).toBeVisible()
+    await expect(card.locator('.syntax-subject-confidence').first()).toContainText('%')
+  })
+
+  test('Syntax view card follows the cursor to another sentence', async ({ page }) => {
+    // 診断パネルが表示されていることを確認
+    await expect(page.locator('.diagnostics-panel')).toBeVisible({ timeout: 10_000 })
+
+    const content = page.locator('.cm-content')
+    // 先行テストの汚染を防ぐため、明示的に全選択→削除してから入力
+    await content.click()
+    await page.keyboard.press('ControlOrMeta+A')
+    await page.keyboard.press('Backspace')
+    await page.waitForTimeout(100)
+
+    await page.keyboard.type('太郎は本を読む。花子は手紙を書く。')
+
+    // デバウンス + 描画待ち
+    await page.waitForTimeout(2000)
+
+    const card = page.locator('.syntax-view-card')
+    // scheduleSyntaxAnalysis は cursorOffset < sentence.end の半開区間で文を選ぶため、
+    // 文末（offset === end）は「文の外」となりカードはクリアされる。
+    // ArrowLeft で句点の内側へ戻し、2文目を対象にする。
+    await page.keyboard.press('ArrowLeft')
+    await expect(card).toBeVisible({ timeout: 10_000 })
+    await expect(card.locator('.syntax-subject-text', { hasText: '花子' })).toBeVisible({ timeout: 5_000 })
+
+    // Home で行頭（1文目の先頭）へ移動すると、カードが1文目に追従する
+    await page.keyboard.press('Home')
+    // カーソル移動後のデバウンス (300ms) + 描画を待つ（全体実行時の競合を考慮）
+    await page.waitForTimeout(1500)
+    await expect(card.locator('.syntax-subject-text', { hasText: '太郎' })).toBeVisible({ timeout: 5_000 })
+    await expect(card.locator('.syntax-clause-text', { hasText: '太郎は本を読む' })).toBeVisible()
+  })
+
   test('IPADIC import is gated by consent and rejects a wrong archive', async ({ page }) => {
     await page.locator('button[title^="設定"]').click()
     await page.getByRole('tab', { name: '全般' }).click()
