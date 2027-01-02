@@ -27,6 +27,11 @@ export type ProseSmellId =
   | 'paraphrase-candidate'
   | 'list-candidate'
   | 'noun-chain'
+  | 'excessive-emphasis'
+  | 'long-heading'
+  | 'ambiguous-range'
+  | 'overgeneralization'
+  | 'repeated-modifier'
 
 /** Smell ID → 表示ラベル・説明 */
 export const PROSE_SMELL_META: Record<ProseSmellId, { label: string; description: string }> = {
@@ -47,6 +52,11 @@ export const PROSE_SMELL_META: Record<ProseSmellId, { label: string; description
   'paraphrase-candidate': { label: '言い換え候補', description: 'より平易な言い換えができる表現があります' },
   'list-candidate': { label: '箇条書き候補', description: '並列した名詞の列挙は箇条書きにできます' },
   'noun-chain': { label: '名詞の連鎖', description: '名詞が連続して区切りが分かりにくい箇所があります' },
+  'excessive-emphasis': { label: '強調の過剰', description: '強調・絵文字が多用され、視覚的ノイズになっています' },
+  'long-heading': { label: '長い見出し', description: '見出しが長く、目次やアウトラインで要点をつかみにくい状態です' },
+  'ambiguous-range': { label: '曖昧な範囲', description: '範囲・境界の基準が不明確です' },
+  'overgeneralization': { label: '過剰な一般化', description: '根拠のない断定・全称表現がある可能性があります' },
+  'repeated-modifier': { label: '強調語の重複', description: '強調語・程度副詞が隣接して重複しています' },
 } as const
 
 /** ルールID → Prose Smell ID のマッピング。1つのルールが複数のSmellに対応することはない。 */
@@ -79,6 +89,12 @@ const RULE_TO_SMELL: ReadonlyMap<string, ProseSmellId> = new Map([
   ['style/duplicate-sentence', 'duplicated-statement'],
   ['style/noun-chain-morph', 'noun-chain'],
   ['style/max-kanji-continuous-length', 'noun-chain'],
+  ['markdown/emphasis-density', 'excessive-emphasis'],
+  ['markdown/long-heading', 'long-heading'],
+  ['style/ambiguous-range-boundary', 'ambiguous-range'],
+  ['wording/overgeneralization', 'overgeneralization'],
+  ['wording/repeated-modifier', 'repeated-modifier'],
+  ['style/excessive-modification', 'repeated-modifier'],
 ])
 
 /** ルールIDからProse Smell IDを取得する。該当なしの場合は undefined を返す。 */
@@ -105,4 +121,9 @@ export const IMPLEMENTED_SMELLS: readonly ProseSmellId[] = [
   'paraphrase-candidate',
   'list-candidate',
   'noun-chain',
+  'excessive-emphasis',
+  'long-heading',
+  'ambiguous-range',
+  'overgeneralization',
+  'repeated-modifier',
 ] as const

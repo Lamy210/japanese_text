@@ -50,7 +50,12 @@ const SMELL_IMPACT: Record<ProseSmellId, string> = {
   'excessive-abbreviation': '未定義の略語が読み手の理解を妨げます。',
   'paraphrase-candidate': '言い換えると簡潔で分かりやすくなる可能性があります。',
   'list-candidate': '箇条書きにすると比較・把握しやすくなります。',
-  'noun-chain': '名詞の連続で語の区切りが分かりにくくなります。'
+  'noun-chain': '名詞の連続で語の区切りが分かりにくくなります。',
+  'excessive-emphasis': '強調や絵文字の多用が視覚的なノイズとなり、内容への集中を妨げます。',
+  'long-heading': '見出しが長く、目次やアウトラインで要点を素早く把握できません。',
+  'ambiguous-range': '範囲や境界の基準が不明確で、解釈が人によって分かれます。',
+  'overgeneralization': '根拠のない断定は例外を見落とし、信頼性を損なう可能性があります。',
+  'repeated-modifier': '強調語の重複は冗長で、主張の輪郭をぼかします。'
 }
 
 const CATEGORY_PREFIX: Readonly<Record<string, string>> = {

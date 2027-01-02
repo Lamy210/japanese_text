@@ -5,7 +5,7 @@
 
 ## 1. このカタログの使い方
 
-- **実装済みルール**（81件）は `src/core/rules/providers/builtin.ts` に登録された正本から生成した一覧です。
+- **実装済みルール**（87件）は `src/core/rules/providers/builtin.ts` に登録された正本から生成した一覧です。
 - **検出候補**は研究調査（`docs/research/detection-catalog-linguistics.md`）に104件を整理し、その上位20件を「次の候補」に抜粋しています。
 - すべての診断は原文の **UTF-16 オフセット**（`start`/`end`）で位置を返します。コード・URL・Markdown構造はルールごとにマスクされます。
 - **Safe Fix** は表記・空白・句読点など機械的変換に限定し、文脈依存の修正は **Suggestion** または **none** とします。候補適用前には `src/core/rewrite/evaluate.ts` が数値・単位・日付・URL・コード・英字語・否定・条件・義務/推奨/任意の保持を検査します（fail-closed）。
@@ -144,6 +144,12 @@ NLP 由来の診断（形態素解析が必要）: `wording/simple-ppdb`、`styl
 | `wording/sa-ire` | fast | info | さ入れ言葉 (「行かさせて」「読まさせていただく」等) を検出します。五段動詞の使役形は「行かせて」「読ませて」が標準的な形です。 |
 | `wording/tautology` | fast | info | 「まず最初に」など限定的な意味の重なりを検出し、簡潔化の検討を案内します。強調として適切な場合もあるため、文法の誤りと断定せず自動置換もしません。 |
 | `wording/terminology` | fast | warning | 同一概念に対する表記ゆれを検出し、Preferred表記への統一を Safe Fix として提示します (例: Github/github → GitHub、ユーザ → ユーザー)。デフォルトの用語集は設定から編集できます。コード・URL内は検査対象外です。 |
+| `wording/overgeneralization` | fast | info | 「必ず」「すべて」「絶対に」などの過剰な一般化・断定を検出します。近傍に例外語がある場合は除外します。自動修正は行いません。 |
+| `wording/repeated-modifier` | fast | info | 「非常にとても」「さらにまた」など、程度副詞・強調語が隣接して重複している箇所を検出します。自動修正は行いません。 |
+| `style/ambiguous-range-boundary` | fast | info | 「前後」「くらい」「最大」「最小」など、範囲・境界の基準が曖昧な表現を検出します。「以上/以下/超/未満」は技術文書で頻出かつ単位自明な場合が多いため対象外です。自動修正は行いません。 |
+| `style/excessive-modification` | fast | info | 一文に修飾語・強調語が3回以上使われている箇所を検出します。主張がぼやけていないか確認してください。自動修正は行いません。 |
+| `markdown/emphasis-density` | fast | info | 段落内の強調（太字・斜体・絵文字・感嘆符）が5件以上ある場合に視覚的ノイズとして案内します。自動修正は行いません。 |
+| `markdown/long-heading` | fast | info | 見出しテキストが40文字を超える場合に、目次やアウトラインでの把握のしにくさを案内します。インライン記法は除外します。自動修正は行いません。 |
 
 ## 4. 次の検出候補（研究調査の上位20件）
 
@@ -156,7 +162,7 @@ NLP 由来の診断（形態素解析が必要）: `wording/simple-ppdb`、`styl
 | 3 | SY-04 | 係り受けの曖昧さ・遠距離 | 構文 | 係り受け解析 | info | なし | 低 | 短文・詩的表現を除外、指標中心 | 未実装 |
 | 4 | SY-05 | 並列構造の非対称 | 構文 | 形態素解析 | info | suggestion | 中 | 意図的省略・慣用句を除外 | 未実装 |
 | 5 | SY-06 | 主語・述語の距離過大 | 構文 | 形態素解析 + 係り受け | info | なし | 低 | 主語省略・受動態を区別 | 未実装 |
-| 6 | AM-05 | 範囲・境界の曖昧さ | 曖昧性 | fast regex + 数値解析 | info | suggestion | 中 | 明確な数学的用法は除外 | 部分（reversed-number-range等） |
+| 6 | AM-05 | 範囲・境界の曖昧さ | 曖昧性 | fast regex + 数値解析 | info | suggestion | 中 | 明確な数学的用法は除外 | 実装済み（ambiguous-range-boundary） |
 | 7 | AM-06 | 主語・行為者の省略 | 曖昧性 | 形態素 + 係り受け | info | なし | 低 | 文脈上明らかな場合は出さない | 未実装 |
 | 8 | CT-01 | 指示語の参照先不明・遠距離 | 文脈・照応 | 形態素 + 候補探索 | info | なし | 低 | 候補一意なら出さない | 部分（unresolved-reference） |
 | 9 | CT-03 | 指示語の多用・連続 | 文脈・照応 | fast regex / 密度 | info | なし | 低 | 会話文・引用を除外、閾値設定可 | 部分（認知負荷の参考指標） |
