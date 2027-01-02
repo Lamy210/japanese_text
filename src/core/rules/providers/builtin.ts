@@ -47,6 +47,8 @@ import { dateWeekdayRule } from '../fast/date-weekday'
 import { reversedDateRangeRule } from '../fast/reversed-date-range'
 import { duplicateSentenceRule } from '../fast/duplicate-sentence'
 import { reversedNumberRangeRule } from '../fast/reversed-number-range'
+import { ambiguousRangeBoundaryRule } from '../fast/ambiguous-range-boundary'
+import { overgeneralizationRule } from '../fast/overgeneralization'
 import { orderedListNumberingRule } from '../markdown/ordered-list-numbering'
 import { tableColumnsRule } from '../markdown/table-columns'
 import { unclosedCodeFenceRule } from '../markdown/unclosed-code-fence'
@@ -138,6 +140,8 @@ function buildBuiltinRules(config: RuntimeRulesConfig): CoreRule[] {
     dateWeekdayRule,
     reversedDateRangeRule,
     reversedNumberRangeRule,
+    ambiguousRangeBoundaryRule,
+    overgeneralizationRule,
     duplicateSentenceRule,
     orderedListNumberingRule,
     tableColumnsRule,
